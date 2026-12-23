@@ -46,7 +46,7 @@ $('#btn-check').onclick = async () => {
   const v = await post('/api/rescue', { text });
   const label = v.verdict === 'danger' ? '🔴 SAFE ILLA! Click pannaadheenga!' : v.verdict === 'suspicious' ? '🟠 Doubt iruku — careful!' : '🟢 Periya danger theriyala — still careful';
   const ids = (v.shared?.identifiers || []).map((i) => `<span class="pill">${esc(i.type)}: ${esc(i.value)}</span>`).join('');
-  $('#verdict').innerHTML = `<div class="verdict ${v.verdict}"><b>${label}</b> (score ${v.score}/100)<br>${ids || ''}<br><small>Fraud-na officer Thoon honeypot anuppi gang-a pudippaanga. Panam anupina 1930 call pannunga.</small></div>`;
+  $('#verdict').innerHTML = `<div class="verdict ${v.verdict}"><b>${label}</b> (score ${v.score}/100)<br>${ids || ''}<br><small>Fraud-na officer Netra honeypot anuppi gang-a pudippaanga. Panam anupina 1930 call pannunga.</small></div>`;
   speak(label);
 };
 $('#btn-mic').onclick = () => {

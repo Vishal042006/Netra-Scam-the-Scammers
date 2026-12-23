@@ -55,7 +55,7 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   const p = url.pathname;
   try {
-    if (p === '/api/health') return send(res, 200, { status: 'ok', app: 'valai-thoon', version: '1.0.0', engine: engineStatus() });
+    if (p === '/api/health') return send(res, 200, { status: 'ok', app: 'netra', version: '1.0.0', engine: engineStatus() });
     if (p === '/api/engine') return send(res, 200, engineStatus());
 
     // ---- Shared layer ----

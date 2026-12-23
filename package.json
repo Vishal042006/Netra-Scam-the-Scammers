@@ -1,7 +1,7 @@
 {
-  "name": "valai-thoon",
+  "name": "netra",
   "version": "1.0.0",
-  "description": "Netra — unified fraud-net patrol and honeypot agent for TN Police Hackathon 2026. Valai finds the net, Thoon traps the gang.",
+  "description": "Netra — unified fraud-net patrol and honeypot agent for TN Police Hackathon 2026. Netra scams the scammers.",
   "main": "server.js",
   "type": "commonjs",
   "license": "MIT",
