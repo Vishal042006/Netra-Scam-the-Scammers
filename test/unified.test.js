@@ -29,7 +29,7 @@ test('unified server health + tabs served', async () => {
   const port = server.address().port;
   try {
     const health = await (await fetch(`http://127.0.0.1:${port}/api/health`)).json();
-    assert.equal(health.status, 'ok'); assert.equal(health.app, 'valai-thoon');
+    assert.equal(health.status, 'ok'); assert.equal(health.app, 'netra');
     const html = await (await fetch(`http://127.0.0.1:${port}/`)).text();
     for (const tab of ['Public', 'Officer', 'Thoon Honeypot', 'Net Map']) assert.ok(html.includes(tab), tab);
     const personas = await (await fetch(`http://127.0.0.1:${port}/api/personas`)).json();
