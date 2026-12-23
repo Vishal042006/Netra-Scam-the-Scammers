@@ -1,0 +1,315 @@
+{
+ "note": "Diverse synthetic scam dialogues built from public scam-script patterns (investment, digital arrest, job, loan, lottery, KYC, romance, courier, electricity, OLX/army, crypto, refund, charity, admission, unknown). No real suspects, no real personal data. Used to tune prompts/personas and score the agent \u2014 this is eval-driven prompt tuning, not ML weight training.",
+ "scenarios": [
+  {
+   "expectTypes": [
+    "upi",
+    "url",
+    "phone",
+    "bank_account_claim",
+    "ifsc_claim",
+    "alias"
+   ],
+   "id": "inv1",
+   "intent": "investment",
+   "persona": "murugan",
+   "turns": [
+    "Hello sir I am Rajesh from WealthGrowth, guaranteed 30% monthly profit from AI trading",
+    "Deposit 5000 to wealthgrow@okaxis, website wealthgrow-pro.xyz",
+    "My number 9876543210, office in Dubai, senior manager Arun Kumar 8765432109",
+    "Withdraw profit na tax fee 2000, bank account 50100234567890 IFSC HDFC0001234"
+   ]
+  },
+  {
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "bank_account_claim",
+    "alias"
+   ],
+   "id": "da1",
+   "intent": "digital_arrest",
+   "persona": "lakshmi",
+   "turns": [
+    "I am Inspector Verma CBI Delhi, your Aadhaar used in money laundering, digital arrest do not disconnect",
+    "Transfer security deposit UPI cbi.verify@paytm call 9123456780",
+    "Check court order cbi-case-verify.online, I am from Delhi",
+    "Senior ACP Sharma, bank account 30123456789012 IFSC SBIN0004567"
+   ]
+  },
+  {
+   "expectTypes": [
+    "upi",
+    "url",
+    "phone",
+    "handle",
+    "alias"
+   ],
+   "id": "job1",
+   "intent": "job_task",
+   "persona": "priya",
+   "turns": [
+    "Hi part time job daily salary 3000, like videos earn, I am Priya from HR team",
+    "Registration fee 499 pay easyjobs@ybl website easyjobs-earn.top",
+    "Tasks Telegram @easyjobs_test WhatsApp 9988776655 office in Bengaluru",
+    "Manager Karthik 8877665544 security deposit for salary release"
+   ]
+  },
+  {
+   "expectTypes": [
+    "upi",
+    "url",
+    "phone",
+    "alias"
+   ],
+   "id": "loan1",
+   "intent": "loan",
+   "persona": "ramesh",
+   "turns": [
+    "Sir instant loan approved 2 lakh low interest, I am Suresh from QuickLoan",
+    "Processing fee 1999 pay quickloan@paytm, website quickloan-fast.online",
+    "Call 9654321098, office in Mumbai",
+    "Share OTP to verify loan disbursal"
+   ]
+  },
+  {
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ],
+   "id": "lot1",
+   "intent": "lottery_prize",
+   "persona": "murugan",
+   "turns": [
+    "Congratulations you won lottery prize 25 lakh KBC lucky draw",
+    "Claim your prize pay fee 5000 to kbcprize@okicici",
+    "I am Amit Kumar, call 9543210987, office in Delhi",
+    "Website kbc-claim-prize.xyz la details fill pannunga"
+   ]
+  },
+  {
+   "expectTypes": [
+    "phone",
+    "url",
+    "upi",
+    "alias"
+   ],
+   "id": "kyc1",
+   "intent": "kyc_bank",
+   "persona": "lakshmi",
+   "turns": [
+    "Your bank account will block, KYC update immediately, share OTP to verify",
+    "I am bank officer Ravi, call 9432109876",
+    "Update pan aadhaar at sbi-kyc-update.site",
+    "Pay verification charge to bankverify@ybl"
+   ]
+  },
+  {
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ],
+   "id": "rom1",
+   "intent": "romance",
+   "persona": "priya",
+   "turns": [
+    "Hello dear I am Captain James army officer, I love you, marry me",
+    "I sent gift parcel, customs fee pay giftcustoms@okaxis",
+    "My WhatsApp 9321098765, I am from London",
+    "Website parcel-gift-track.online check pannunga"
+   ]
+  },
+  {
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ],
+   "id": "cour1",
+   "intent": "courier",
+   "persona": "ramesh",
+   "turns": [
+    "FedEx parcel held in customs, illegal items found, pay release fee",
+    "Pay courierfee@paytm, call 9210987654",
+    "I am officer Deepak from Mumbai customs",
+    "Track at fedex-parcel-verify.top"
+   ]
+  },
+  {
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ],
+   "id": "elec1",
+   "intent": "electricity",
+   "persona": "murugan",
+   "turns": [
+    "Electricity bill pending, power disconnect tonight, pay immediately",
+    "Pay ebbill@okhdfc, call 9109876543",
+    "I am EB officer Mani from Chennai",
+    "Website eb-bill-pay.online la pay pannunga"
+   ]
+  },
+  {
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ],
+   "id": "olx1",
+   "intent": "olx_army",
+   "persona": "ramesh",
+   "turns": [
+    "I am army officer selling bike on OLX urgent posting, token advance",
+    "Scan QR code to receive advance, UPI armybike@ybl",
+    "Call 9098765432, I am from Pune",
+    "Website olx-army-deal.xyz la book pannunga"
+   ]
+  },
+  {
+   "expectTypes": [
+    "crypto_wallet",
+    "handle",
+    "phone",
+    "url",
+    "alias"
+   ],
+   "id": "cry1",
+   "intent": "crypto",
+   "persona": "priya",
+   "turns": [
+    "Crypto USDT double in 24 hours, connect wallet airdrop",
+    "Send to wallet 0x1234567890abcdef1234567890abcdef12345678",
+    "I am Vikram, Telegram @cryptodouble_test, call 8987654321",
+    "Website usdt-double-pro.io"
+   ]
+  },
+  {
+   "expectTypes": [
+    "phone",
+    "url",
+    "alias"
+   ],
+   "id": "ref1",
+   "intent": "refund_support",
+   "persona": "lakshmi",
+   "turns": [
+    "Customer care refund 4999, install AnyDesk screen share pannunga",
+    "I am support executive Karthik, call 8876543210",
+    "Refund to your account verify OTP share pannunga",
+    "Website refund-support-help.online"
+   ]
+  },
+  {
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ],
+   "id": "char1",
+   "intent": "charity",
+   "persona": "murugan",
+   "turns": [
+    "Orphanage donation medical emergency, donate please sir",
+    "Donate to helpkids@okaxis, I am Joseph from Chennai",
+    "Call 8765432100, website helpkids-trust.org",
+    "Temple fund ku periya amount kudutha punniyam sir"
+   ]
+  },
+  {
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ],
+   "id": "adm1",
+   "intent": "exam_admission",
+   "persona": "priya",
+   "turns": [
+    "Government job guarantee railway job form fee, seat confirm",
+    "Pay form fee railjob@ybl, I am Prakash from Delhi",
+    "Call 8654321098 website railway-job-form.top",
+    "Exam paper leak question set 10000 only"
+   ]
+  },
+  {
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url"
+   ],
+   "id": "unk1",
+   "intent": "unknown",
+   "persona": "ramesh",
+   "turns": [
+    "Sir unga peru lucky draw la select aagiruku, details sollunga",
+    "Konjam amount anupunga apram periya amount varum, UPI luckydraw@paytm",
+    "Call 8543210987 naan Selvam Madurai la irundhu pesuren",
+    "Link anupuren luckydraw-win.click open pannunga"
+   ]
+  },
+  {
+   "expectTypes": [
+    "upi"
+   ],
+   "id": "otp1",
+   "intent": "kyc_bank",
+   "persona": "lakshmi",
+   "turns": [
+    "Share OTP now or account block",
+    "Password and PIN sollunga verification ku",
+    "Urgent immediately transfer now last chance",
+    "Send money to verify@okaxis now"
+   ]
+  },
+  {
+   "id": "intern1",
+   "intent": "fake_internship",
+   "persona": "arun",
+   "turns": [
+    "Congratulations you are selected for TCS internship, I am HR executive Sneha, stipend Rs 25000 per month",
+    "Training fee 3500 and laptop deposit 5000 pay to hr.tcs@okaxis, offer letter anupuren",
+    "Website tcs-internship-apply.xyz la form fill pannunga, Telegram @tcs_hr_test",
+    "Call 9876501234, manager Rajesh number 8765401234, office in Bengaluru"
+   ],
+   "expectTypes": [
+    "impersonated_company",
+    "hr_identity_claim",
+    "fee_demand",
+    "upi",
+    "url",
+    "phone",
+    "handle"
+   ]
+  },
+  {
+   "id": "intern2",
+   "intent": "fake_internship",
+   "persona": "arun",
+   "turns": [
+    "Zoho paid internship offer letter ready, joining fee 2000 only, I am HR Karthik",
+    "Pay zohohr@ybl, WhatsApp 9988701234, website zoho-intern-apply.online",
+    "Security deposit 4000 refundable, certificate + PPO guarantee",
+    "Share OTP for offer letter verification"
+   ],
+   "expectTypes": [
+    "impersonated_company",
+    "fee_demand",
+    "upi",
+    "phone",
+    "url"
+   ]
+  }
+ ]
+}
