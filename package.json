@@ -1,7 +1,7 @@
 {
   "name": "netra",
-  "version": "3.0.0",
-  "description": "Netra AI Spy v3 incoming-first \u2014 Scam the Scammers. Scammer message/call comes to Netra (WhatsApp/Telegram webhook, public forward, voice call); Netra auto-creates case, officer approves, AI talks as innocent victim, collects gang identity/payment/network for TN Police.",
+  "version": "4.0.0",
+  "description": "Netra AI Spy v4 \u2014 Scam the Scammers. Incoming-first WhatsApp/Telegram/voice honeypot + 2026 trend detectors (APK malware, mule recruitment, deepfake family, UPI collect) + live OpenPhish feed cross-check + money-trail/mule freeze ranking for TN Police.",
   "main": "server.js",
   "type": "commonjs",
   "license": "MIT",

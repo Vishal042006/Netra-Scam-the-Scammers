@@ -8,6 +8,7 @@ const { extractAll } = require('../shared');
 const { classify } = require('../thoon/core');
 const { classifyIntent } = require('../thoon/agent');
 const { newSpyCase, approveSpy, handleIncoming } = require('../spy/spy');
+const { detectTrends } = require('./trends');
 
 // ---------- Scam-script classification (message + call transcripts) ----------
 const SCRIPT_MARKERS = [
@@ -37,8 +38,10 @@ function classifyScamScript(text) {
     .map(([key, , label]) => ({ key, label }));
   const confidence = Math.min(0.97,
     (intent === 'unknown' ? 0.25 : 0.55) + markers.length * 0.09);
-  return { intent, classification: classify(t), script: SCRIPT_LABELS[intent] || SCRIPT_LABELS.unknown,
-    confidence: Math.round(confidence * 100) / 100, markers };
+  const trends = detectTrends(t);
+  return { intent, classification: classify(t),
+    script: trends.length && intent === 'unknown' ? trends[0].label : (SCRIPT_LABELS[intent] || SCRIPT_LABELS.unknown),
+    confidence: Math.round(Math.min(0.97, confidence + trends.length * 0.05) * 100) / 100, markers, trends };
 }
 
 // ---------- Incoming risk verdict (public forward + queue triage) ----------
@@ -55,6 +58,7 @@ function incomingRisk(text, identifiers) {
   if (/otp|password|pin|cvv|screen share/i.test(t)) add(25, 'Asks OTP/password/screen-share');
   if (/urgent|immediately|block|arrest|last chance|today only/i.test(t)) add(15, 'Urgency/fear pressure');
   if (/fee|deposit|pay|transfer/i.test(t) && (types.has('upi') || types.has('url'))) add(15, 'Fee/payment demand with link or UPI');
+  for (const tr of script.trends || []) add(tr.points, '2026 trend: ' + tr.label);
   score = Math.min(100, score);
   const verdict = score >= 45 ? 'danger' : score >= 20 ? 'suspicious' : 'likely-safe';
   const verdictTanglish = verdict === 'danger'
@@ -62,7 +66,8 @@ function incomingRisk(text, identifiers) {
     : verdict === 'suspicious'
       ? '🟠 Doubt iruku — careful. Panam / OTP anupaadheenga, officer check pannuvaanga.'
       : '🟢 Periya danger theriyala — aana OTP/panam yaarukum anupaadheenga.';
-  return { score, verdict, verdictTanglish, reasons, script };
+  return { score, verdict, verdictTanglish, reasons, script, trends: script.trends || [],
+    trendAdvice: (script.trends || []).map((x) => x.advice) };
 }
 
 function autoEngageEnabled(env = process.env) {
@@ -156,6 +161,7 @@ async function publicForward(store, body = {}, ctx = {}, opts = {}) {
   const risk = result.case.incomingRisk;
   return { ...result, verdict: risk.verdict, score: risk.score,
     verdictTanglish: risk.verdictTanglish, reasons: risk.reasons, script: risk.script,
+    trends: risk.trends || [], trendAdvice: risk.trendAdvice || [],
     nextStep: 'Officer approve panna Netra andha scammer kitta pesi full details collect pannum. Panam anupirundha udane 1930 call pannunga.' };
 }
 

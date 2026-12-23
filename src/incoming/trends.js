@@ -1,0 +1,51 @@
+'use strict';
+// Netra v4 — 2026 scam-trend detectors (research-backed, see README sources).
+// Rising vectors in India/TN 2025-26 that v3 script markers missed:
+//  1. APK malware lures on WhatsApp (wedding invite / RTO e-challan / PM-Kisan /
+//     KYC app / reward-points) — installs SMS/OTP-stealing malware.
+//  2. Mule-account recruitment ("rent your bank account, 4-6% commission") —
+//     TN cases show gangs buying account kits + SIMs to layer victim money.
+//  3. Deepfake / family-emergency voice ("amma, naan trouble, new number").
+//  4. UPI collect-request / QR "approve to receive money" fraud.
+// Deterministic rules; every hit carries a reason + Tanglish public advice.
+
+const TRENDS = [
+  { key: 'apk_malware', label: 'APK malware lure (fake app file)',
+    re: /\.apk\b|install (this|the) app|app download pann|wedding invitation.*(file|app|download)|shaadi.*\.apk|rto challan|e-?challan.*(app|download|apk)|pm ?kisan.*(app|apk|install)|pm ?awas.*app|reward points.*(redeem|expire).*(app|apk|download)|kyc app|mparivahan.*apk|gas bill app/i,
+    points: 45,
+    advice: '⚠️ APK file install pannaadheenga! Wedding card / challan / KYC ellaam app file-a varadhu. Install pannirundha: flight mode ON, app uninstall, bank-ku call panni UPI/card block, panam poirundha 1930.',
+    collect: 'app file name, sender number, app peru, permission kettaangala' },
+  { key: 'mule_recruitment', label: 'Mule-account recruitment (rent your bank account)',
+    re: /rent.*(bank )?account|account.*rent|unga account.*use|your account.*commission|commission.*account|account kit|current account.*commission|bank account.*\d+\s*%|sim card.*commission|account.*(kudunga|give).*(commission|salary|monthly)/i,
+    points: 30,
+    advice: '⚠️ Unga bank account-a rent-ku kudukaadheenga — adhu money-laundering crime, account owner dhaan police kitta maatuvaar. Commission aasai kaatunaalum vendaam.',
+    collect: 'commission %, endha bank, account kit kekuraangala, yaaru senior, payment eppadi' },
+  { key: 'deepfake_family', label: 'Family-emergency / voice-clone impersonation',
+    re: /(amma|appa|mummy|papa).{0,40}(trouble|accident|hospital|police|kidnap|emergency|panam|money|urgent)|new number.*save|en (new|pudhu) number|phone (lost|broken|tholanj)|voice note.*emergency|son.*accident.*money|daughter.*hospital.*pay/i,
+    points: 30,
+    advice: '⚠️ Family voice maari irundhaalum, pazhaya number-ku call panni confirm pannunga. AI voice clone ippo easy. Confirm pannama panam anupaadheenga.',
+    collect: 'endha relation claim, new number, panam evlo, enga anupanum, video call varuvaangala' },
+  { key: 'upi_collect', label: 'UPI collect-request / QR approve-to-receive fraud',
+    re: /collect request|approve.*(receive|get) (money|payment|amount)|scan.*qr.*(receive|get money)|enter.*pin.*receive|upi pin.*(receive|credit)|request.*accept panna panam varum/i,
+    points: 30,
+    advice: '⚠️ Panam vaanguradhuku QR scan / PIN / approve theva illa. Approve panna unga account-la irundhu dhaan panam pogum.',
+    collect: 'collect request amount, UPI id, QR image, buyer claim peru' },
+  { key: 'usdt_layering', label: 'Crypto / USDT conversion layering',
+    re: /usdt|binance wallet|convert.*crypto|dollar.*convert.*transfer|crypto.*wallet address/i,
+    points: 15,
+    advice: '⚠️ Panatha USDT/crypto-va maatha sonna, adhu money trail maraikura velai. Anupaadheenga.',
+    collect: 'wallet address, exchange peru, conversion rate claim' },
+];
+
+function detectTrends(text) {
+  const t = String(text || '');
+  return TRENDS.filter((x) => x.re.test(t))
+    .map(({ key, label, points, advice, collect }) => ({ key, label, points, advice, collect }));
+}
+
+// Catalogue for officer UI / abstract: what is rising + why Netra watches it.
+function trendCatalogue() {
+  return TRENDS.map(({ key, label, advice, collect }) => ({ key, label, advice, collect }));
+}
+
+module.exports = { TRENDS, detectTrends, trendCatalogue };

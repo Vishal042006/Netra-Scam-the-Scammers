@@ -236,7 +236,10 @@ function intelHtml(c) {
   return `<div class="rec"><b>${esc(script.script || c.classification || '—')}</b>` +
     (script.confidence ? ` <span class="pill">confidence ${Math.round(script.confidence * 100)}%</span>` : '') +
     (c.incomingRisk ? `<span class="pill ${c.incomingRisk.verdict === 'danger' ? 'crit' : c.incomingRisk.verdict === 'suspicious' ? 'high' : 'low'}">risk ${c.incomingRisk.score}/100</span>` : '') +
-    ((script.markers || []).map((m) => `<div>• ${esc(m.label)}</div>`).join('')) + '</div>' +
+    ((script.markers || []).map((m) => `<div>• ${esc(m.label)}</div>`).join('')) +
+    ((script.trends || []).map((t) => `<div class="warn">🔥 2026 trend: <b>${esc(t.label)}</b><br><small>${esc(t.advice)}</small></div>`).join('')) +
+    (c.feedCheck ? `<div>${c.feedCheck.feedListed ? '🔴 <b>Live threat-feed listed!</b> ' + c.feedCheck.matched.map((m) => esc(m.domain)).join(', ') : '🟢 Feed check: listed illa'} <small>(${esc(c.feedCheck.feed.source)}, ${c.feedCheck.feed.indicatorCount} indicators${c.feedCheck.feed.cached ? ', cached ' + esc(String(c.feedCheck.feed.fetchedAt).slice(0,10)) : ', live'})</small></div>` : '') +
+    ((c.feedCheck?.lookalikes || []).map((l) => `<div>⚠️ ${esc(l.why)}: ${esc(l.domain)}</div>`).join('')) + '</div>' +
     ((c.extracted || []).map((e) => `<span class="pill">${esc(e.type)}: ${esc(e.value)}</span>`).join('') ||
       '<p class="muted">Intel pesum bodhu collect aagum…</p>');
 }
@@ -300,7 +303,7 @@ $('#fwd-send').onclick = async () => {
   const r = await post('/api/incoming/forward', { text, channel: 'whatsapp', reporter: 'public' });
   incomingCase = r.case;
   $('#fwd-verdict').innerHTML = `<div class="verdict ${esc(r.verdict)}"><b>${esc(r.verdictTanglish)}</b><br>` +
-    `<small>Score ${r.score}/100 · ${esc(r.script.script)} · ${(r.reasons || []).map(esc).join('; ')}<br>${esc(r.nextStep)}</small></div>`;
+    `<small>Score ${r.score}/100 · ${esc(r.script.script)} · ${(r.reasons || []).map(esc).join('; ')}<br>${(r.trendAdvice || []).map(esc).join('<br>')}${r.feedCheck?.feedListed ? '<br>🔴 Link live threat-feed-la iruku!' : ''}<br>${esc(r.nextStep)}</small></div>`;
   speak(r.verdictTanglish.replace(/[^a-zA-Z0-9 .,!?-]/g, ''));
   renderIncoming(); renderIncomingQueue();
 };
@@ -393,3 +396,15 @@ $('#v-end').onclick = async () => {
   voiceCase = await post(`/api/voice/${voiceCase.id}/end`);
   renderVoice(); renderIncomingQueue();
 };
+
+// v4 money-trail / mule freeze ranking
+async function renderMoneyTrail() {
+  const el = $('#money-trail'); if (!el) return;
+  try {
+    const t = await api('/api/money-trail');
+    el.innerHTML = `<p class="muted">Mentioned amount (claims): ₹${t.totalAmountMentionedInr.toLocaleString('en-IN')} · payment nodes ${t.counts.paymentNodes} · repeat hubs ${t.counts.repeatHubs}</p>` +
+      (t.freezeCandidates.map((n) => `<div class="rec"><b>${esc(n.type)}: ${esc(n.value)}</b> <span class="pill ${n.freezeScore >= 70 ? 'crit' : 'high'}">freeze ${n.freezeScore}</span><br><small>${n.reasons.map(esc).join('; ')} · cases ${n.sightings}</small></div>`).join('') || '<p class="muted">Payment intel collect aana inga freeze ranking varum…</p>');
+  } catch { /* noop */ }
+}
+const mtBtn = $('#mt-refresh'); if (mtBtn) mtBtn.onclick = renderMoneyTrail;
+renderMoneyTrail(); setInterval(renderMoneyTrail, 15000);

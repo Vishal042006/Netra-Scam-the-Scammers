@@ -1,86 +1,22 @@
 {
- "fetchedAt": "2026-12-23T12:36:44.127Z",
+ "fetchedAt": "2026-12-23T15:12:50.244050Z",
  "source": "OpenPhish community feed (https://openphish.com/feed.txt)",
- "note": "Real phishing URLs captured at build time as offline fallback. Passive use only - do not visit.",
+ "note": "Real phishing URLs captured live 2026-12-23 as offline fallback. Passive use only - do not visit.",
  "indicators": [
-  {
-   "url": "https://www.roblox.com.et/games/120926508889714/eating-rocks-simulator?privateServerLinkCode=29776265187243320540779985243582",
-   "source": "OpenPhish community feed (cached snapshot)"
-  },
-  {
-   "url": "https://www.roblox.com.pt/communities/295563282319/One-Three-Family",
-   "source": "OpenPhish community feed (cached snapshot)"
-  },
-  {
-   "url": "https://jihadelyoussfi15-dotcom.github.io/google/",
-   "source": "OpenPhish community feed (cached snapshot)"
-  },
-  {
-   "url": "http://www.my-netflix-clone-sigma.vercel.app/",
-   "source": "OpenPhish community feed (cached snapshot)"
-  },
-  {
-   "url": "http://amazon-clone-demo.netlify.app/",
-   "source": "OpenPhish community feed (cached snapshot)"
-  },
-  {
-   "url": "https://www.roblox.com.ss/games/121948669846036/sword-fight-on-a-baseplate?privateServerLinkCode=74471640224314647751407397468734",
-   "source": "OpenPhish community feed (cached snapshot)"
-  },
-  {
-   "url": "http://isamazonclone.netlify.app/",
-   "source": "OpenPhish community feed (cached snapshot)"
-  },
-  {
-   "url": "https://onyx-yield-9185.pages.dev/assets/trademark",
-   "source": "OpenPhish community feed (cached snapshot)"
-  },
-  {
-   "url": "http://roblox.ly/communities/7996011318/vei-hood",
-   "source": "OpenPhish community feed (cached snapshot)"
-  },
-  {
-   "url": "http://www.roblox.ly/users/1396113425/profile)",
-   "source": "OpenPhish community feed (cached snapshot)"
-  },
-  {
-   "url": "http://sumithacker12.github.io/Netflix-clone",
-   "source": "OpenPhish community feed (cached snapshot)"
-  },
-  {
-   "url": "https://amazon-shopping-website.vercel.app/products/mens-shoes",
-   "source": "OpenPhish community feed (cached snapshot)"
-  },
-  {
-   "url": "https://huynhphucuong11.github.io/JS_DEMO_AMAZON",
-   "source": "OpenPhish community feed (cached snapshot)"
-  },
-  {
-   "url": "https://vikas7350.github.io/Netflix_clone",
-   "source": "OpenPhish community feed (cached snapshot)"
-  },
-  {
-   "url": "http://googlesupportt.netlify.app/",
-   "source": "OpenPhish community feed (cached snapshot)"
-  },
-  {
-   "url": "http://netflix-clown-blush.vercel.app/",
-   "source": "OpenPhish community feed (cached snapshot)"
-  },
-  {
-   "url": "http://netflixgpt-sigma.vercel.app/",
-   "source": "OpenPhish community feed (cached snapshot)"
-  },
-  {
-   "url": "http://netflix-app-u4o2.vercel.app/",
-   "source": "OpenPhish community feed (cached snapshot)"
-  },
   {
    "url": "https://reyyi58476jlmbnzcas.s3.us-east-2.amazonaws.com/gh8wafzm3hgrtw/en/index.html",
    "source": "OpenPhish community feed (cached snapshot)"
   },
   {
    "url": "https://site-58q8vydfd.godaddysites.com/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://www.roblox.com.et/games/120926508889714/eating-rocks-simulator?privateServerLinkCode=29776265187243320540779985243582",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://www.roblox.com.pt/communities/295563282319/One-Three-Family",
    "source": "OpenPhish community feed (cached snapshot)"
   },
   {
@@ -108,6 +44,14 @@
    "source": "OpenPhish community feed (cached snapshot)"
   },
   {
+   "url": "https://whateep.sbs/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://pcksirlse.top/query/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
    "url": "https://vemzari-kulmero-dorkavi.pages.dev/",
    "source": "OpenPhish community feed (cached snapshot)"
   },
@@ -116,7 +60,15 @@
    "source": "OpenPhish community feed (cached snapshot)"
   },
   {
+   "url": "https://www.my-wame.homes/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
    "url": "https://shiv-show.github.io/prac/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://portal.sflclinic.org/?rid=TyR2i16",
    "source": "OpenPhish community feed (cached snapshot)"
   },
   {
@@ -140,6 +92,18 @@
    "source": "OpenPhish community feed (cached snapshot)"
   },
   {
+   "url": "https://fiverr.project-new.web.id/project/gig",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://jihadelyoussfi15-dotcom.github.io/google/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://walmartbestmy.com/register?inviteCode=PWIG6P",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
    "url": "https://eng-start-terezor.pages.dev/robots.txt",
    "source": "OpenPhish community feed (cached snapshot)"
   },
@@ -149,6 +113,10 @@
   },
   {
    "url": "https://mavlori-zermari-dazkelo.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://trk-us.ilfax.com/loader_only.php?rc=R-CT-P-SC&transaction_id=48CEA97D-F0F0-82A3-A977-10451444F242&pl=1026550259&pc_session_id=3s22qlfrigsjsms544tecbsfb0-65547&sid=3s22qlfrigsjsms544tecbsfb0-65547&pc_synd_id=amz_knc_us_g1_sh463_pp_pr_biz&partner=amz_knc_us_g1_sh463_pp_pr_biz",
    "source": "OpenPhish community feed (cached snapshot)"
   },
   {
@@ -208,7 +176,39 @@
    "source": "OpenPhish community feed (cached snapshot)"
   },
   {
+   "url": "http://dearly-lucy-300.rehost.page/extra.html",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://midasbuy-reward-get-official.cc.cd/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
    "url": "https://eojo4g6zmz-bmvux1x-niqdkxu-brukg67.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://mydpd.igweb.help/track-ch/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://mydpd.elycf.cc/track-ch/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://www.ikonuc.com/app/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://www.ikonuc.com/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://s.teaqwo.homes/p/caq-avp/jmencser/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://bookingdirect.inhote18.com/1362911369",
    "source": "OpenPhish community feed (cached snapshot)"
   },
   {
@@ -217,6 +217,22 @@
   },
   {
    "url": "https://as2updk-8458884365-jikamgq-nkwucau.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://coinbase-signin.web.app/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://s.teaqwo.homes/p/bas-avp/jmencser/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://hsbc.ratereset.net/customer/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://hsbc.ratereset.net/index.html",
    "source": "OpenPhish community feed (cached snapshot)"
   },
   {
@@ -241,6 +257,950 @@
   },
   {
    "url": "https://instagramfollowers146.blogspot.com/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://158-158-108-227.cprapid.com/ch/rewards.php",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://nlenergiesave.anime-voice.com/chnews-helsanaprime-new645656565#aGVVV2d1VWp5bTlOUnErc1dSVjkwRVJZcC9SamppUVdic3dJbDR5RGhENEp2SEplZUtEY01Za3NIL3VsdzBOamt5N0Zqem4wd3luN3lGS1BUUHJ0Y1RYTytGTWdYOWpvZjAyUGE1SkxSUWM9",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://fgv-wittenbach.ch/Support-Center110182/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://site-d0rkpgv5k.godaddysites.com/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://bricksandbusiness.com/Kunden-Support1928290",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://site-iowja6lcx.godaddysites.com/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://rfp.butiernational.com/b4638c9dccaab",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://rfp.butiernational.com/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://site-6vfrzktlf.godaddysites.com/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://site-x8kr51zpg.godaddysites.com/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://www.thrft66.org/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://poljhncreditfed-lowed-expansion.wasmer.app/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://roblox.com.kz/users/2105083327/profile",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://www.roblox.com.pt/games/100968599141301/4nn1s-PIace?privateServerLinkCode=41754874596653477738451683929195",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://www.my-netflix-clone-sigma.vercel.app/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://xsobn-4iv-eumi-abasb-11122026-aa.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://mfacebooks.com.vn/08-de-on-tap-cuoi-hoc-ky-i?3xj&pi8",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://amazon-clone-demo.netlify.app/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://winnnbossaoficialhjdjdtg.blogspot.com/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://f.digitalmaillane.com/igit/4/959avj1Xhx6e4o7iysX2u9XdlegwisXhsxXwumX5iXyXr",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://accessible-imaginations-398465.framer.app/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://accounts.g.auth.test198.icu/v3/signin/identifier?continue=https://accounts.g.auth.test198.icu/&followup=https://accounts.g.auth.test198.icu/&passive=1209600&flowName=GlifWebSignIn&flowEntry=ServiceLogin&dsh=S-1004352606:1798010044156958",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://accounts.g.auth.test198.icu/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://rapids-preserve-harley-defendant.trycloudflare.com/public/index?ref=business-support-center-DASDFDSYUYEE43FJDSHFSDFsetting%25popup%3Fclient_id=889943718806-ual26tplnot2ea8b7n5t4p77keo8eb",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://4vdx5-r81d-ejbs2-1mm2-l7584.pages.dev/rtyu-iopj-qewr-thjm/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://marvelous-naiad-21f3ee.netlify.app/login",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://4vdx5-r81d-ejbs2-1mm2-l7584.pages.dev/form_submit_appealappeals/submit-appeal-form/return",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://4vdx5-r81d-ejbs2-1mm2-l7584.pages.dev/appeal_form",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://resplendent-souffle-d9c72f.netlify.app/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://view-9750r8d86.redirectportalpanel.xyz/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://www.roblox.com.ss/games/121948669846036/sword-fight-on-a-baseplate?privateServerLinkCode=74471640224314647751407397468734",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://www.roblox.com.ss/games/6150462444/Free-HeadAdmin?privateServerLinkCode=74471640224314647751407397468734",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://authentication.ms/E.8XAPBflmxiyYpLb7PQ?/VGhlIG5leHQgZ2VuZXJhdGlvbiBvZiBzZWN1cml0eSBhd2FyZW5lc3MgaXMgZGVzaWduZWQgZm9yIGVtcGxveWVlcyBhbmQgYnVpbHQgZm9yIGVudGVycHJpc2VzLiBPdXIgaW5kdXN0cnktbGVhZGluZyByZXN1bHRzIGFyZSBwb3dlcmVkIGJ5IGNvZ25pdGl2ZSBhdXRvbWF0aW9uLg",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://www.roblox.com.ss/users/6515654099/profile",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://isamazonclone.netlify.app/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://velzuko-mavzani-zavlori.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://zermelo-kavzani-rulvori.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://zavmari-kavdani-mavzelo.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://dorkelo-mavlori-zulkari.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://rulzelo-zulmero-dazvani.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://kavkari-zulkelo-zavdani.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://kervzelo-rulmari-mavdani.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://dazvuko-mavlori-rulmari.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://dazvani-zulkelo-ruldani.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://soft-taiyaki-997cbd-vb1004grs-2406mqt.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://kervlori-dazkari-rulmuko.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://rulzelo-mavkari-velzari.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://sp28ct5-zemak-biz-kelun-vorti.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://ruldoro-zermari-kavkari.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://onyx-yield-9185.pages.dev/assets/trademark",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://onyx-yield-9185.pages.dev/assets/terms-of-service",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://sanatxtripathi.github.io/Sem_1_Project_E-commerce",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://aramex.track-wb.com/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://aramex.track-wl.com/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://aramex.track-wc.com/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://aramex.track-wf.com/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://aramex.track-wz.com/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://aramex.track-wj.com/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://aramex.track-wv.com/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://aramex.track-wk.com/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://aramex.track-wn.com/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://aramex.track-wx.com/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://en-trezorwalet.pages.dev/robots.txt",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://amzn-clone-yp.netlify.app/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://kbh9uih1.pages.dev/deals?ref_=nav_cs_gb",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://brave-window-182851.framer.app/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://instagram-login-page-navy.vercel.app/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://www.instagram-login-page-navy.vercel.app/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://soravitgranville.com/Public/kindeditor-415/attached/file/20250605/20250605202413_32552.html",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://trezorsuite--visit--en.pages.dev/robots.txt",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://www.pemenangshopee324.blogspot.com/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://new.medicalneighbor.com/oky/signin.html#test@outlook.com",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://roblox.ly/communities/7996011318/vei-hood",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://www.roblox.ly/users/1396113425/profile)",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://facebookteamhelp.blogspot.com/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://www.facebookteamhelp.blogspot.com/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://termination-oblivion-233c.60390626.workers.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://md5dev.online/olds/index.html.html",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://hwy.pages.dev////%22https:////tapestry.tapad.com//tapestry//1?ta_partner_id=950&ta_redirect=t.myvisualiq.net/sync?prid=1001&ao=0&pruuid=tapad_$%7Bids:key%7D%5C%5C%5C%22/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://bn3e-8.karlyramo544307gwh9bpfk.workers.dev/verify?r=%2F&hl=pt",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://id67.business-partner-center.com/meta.html",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://qhmdcs8tc1-fdb7bf2f70.vercel.app/ads-optimizer-5095952970801342.html",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://qhmdcs8tc1-fdb7bf2f70.vercel.app/ads-campaign-engine-4635876549168680.html",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://sumithacker12.github.io/Netflix-clone",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://amazon-shopping-website.vercel.app/products/mens-shoes",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://amazon-shopping-website.vercel.app/products/mens-shirts",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://huynhphucuong11.github.io/JS_DEMO_AMAZON",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://cvc-flypage97336.com/68551525",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://urlto.me/2gX1c",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://binance.cryptoagent.top/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://9bfx-laoj-fyx-84m-d4wd-4jo.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://q9cj8-dkw8-nko-ami-n7n-g3v59c.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://vb4z0b-9m5q-5npi-yluo-i1m8.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://xrd2u-1pygn-e7r1b-vp89-e98u.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://rvljh72lowi-ydktryd-6q7p4g-rvl13c.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://sp28ct11-ravzaro-biz-kelmiko.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://6au1-c7nmr1-swoo-r0f-iri.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://zlkyt32bfrn-bgrfdskr-2l3g4g-zlk65c.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://ydktr5a34gp-rvljhmja-0u9s6c-ydkq83c.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://kervkelo-zulmari-cu12.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://coda-top.eventzones.de/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://www.roblox.ss/games/2753915549/Blox-Fruits?privateServerLinkCode=18863373236683021449322659974860",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://ipfs-io-ipfs.onrender.com/clieilcessdevweb.html",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://bridge-support.systeme.io/start",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://dhlreggio.andrewebsite.it/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://rbcode.net/v/65e745debf912fa45867686f5e9c54f9",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://www.verification-review-center.vercel.app/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://mfacebock.com.vn/quynhnhu8986?a9o&MDL",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://s.team-ck.cc/p/sst-cgj/lcthghaf/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://s.teaqwa.homes/p/ehv-avp/jmencser/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://mavdelo-zermari-rulkavi.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://velzani-zulvori-kervelo.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://vkjlykfz-xqxqktjg-6eg9lg3152-mlib67d.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://dazvori-mavlani-zermelo.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://rulvani-velkumo-zavmero-3e8.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://ravdari-kavmuko-zermelo-d4m.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://bamiltb-alvzmwcaa-38ssr25-dplmzzi-resicw11tl.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://rulmero-dazkumo-zorkelo.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://zavmero-kuzlavi-vemzari.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://zulzari-dorkumo-kavvori.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://zavzani-kavmuko-dorkelo.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://565422056-kguneqblck-agdwzhk-mlce60x.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://zulvori-kavdari-mavzelo.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://qhmdcs8tc1-fdb7bf2f70.vercel.app/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://monnari-kerdelo-vemmori.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://tioys-j8s-v180-pmfv8-06122026-aa.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://my-cloud-drive3.com/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://apparent-diplodocus-357051.framer.app/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://bulkreplace.com/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://goaexplocation.com/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://page-timegtbv73.pages.dev/customer-preferences/country?ie=UTF8&preferencesReturnUrl=/customer-preferences/edit?ie=UTF8&ref_=footer_cop&preferencesReturnUrl=/mm&ref_=footer_icp_cp/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://www.roblox.com.ss/communities/7271236538/condo-cons/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://b0kvr4ao-uvbsfhmxqwa-hljvsozj-1931144.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://gsf8dnpg0u-cjfdsjswgnzw-nrfbfpt-g29pg7r.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://0w04pbau-wxeskzgmjli-dj51duo7xt-vrqabivpexq.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://2s33pxg0rgu-77489825902-n033qqi14-iurjpof.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://2mofck2-1dcki6h2t-b2128ja8zx3-kz8cg0b9vi.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://19bdm85-a1ntd7z-czb4jlaw-2751134430.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://r6b5bpy-viobpukn-fehiajdcixme-ge87fn1hc9b7.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://r4q48vyd-q30ffdx-aipm45rb59-71ygicmosg5.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://yu1nymw08-77hs2e1w-dgkqormnbd-qyiexkobz4w.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://zavdari-kavluko-dorkelo.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://binance.spcx14f.com/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://sup-robertgaulin359.pages.dev/help/contact/25578976421038",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://sp13ct-lormor-biz-frandik-zavsel.pages.dev/appeals/submit-appeal-form/return/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://www.roblox.com.pt/users/609650260788/profile",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://ceroppse.click/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://moosehallisf.org/wp-admin/usaa",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://unl.one/2grZx.link",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://jb-nj.typedream.app/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://rulzani-zavmuko-dazvori.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://cn-latiolai-sklace.pages.dev/form_submit_appealappeals/submit-appeal-form/return/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://gmniicinlogxn.gitbook.io/us",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://gmniicinlogxn.gitbook.io/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://q4ijfk-iemq-6kt-cud-wff-8b9u6.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://zermari-velmuko-kervzani.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://s9f-mh7-j062f-b3467-v84-26txb3.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://rulmari-zavzelo-kervdani.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://rulmuko-mavdoro-zuldani.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://rovexiaservices.com/home/login.php",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://rovexiaservices.com/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://www.roblox.com.et/users/1382373839/profile",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://www.verification-protection-center.vercel.app/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://info-facebook.blogspot.com/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://www.dhlreggio.andrewebsite.it/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://kraken.plat-forme.com/api/auth/google/callback",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://vikas7350.github.io/Netflix_clone",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://tara-facebook.blogspot.com/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://z-facebook.blogspot.com/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://eu-facebook.blogspot.com/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://facebooklogin-page.blogspot.com/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://brasil-facebook.blogspot.com/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://ns2.coinbex.app/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://microsoftsignin.azurewebsites.net/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://metamaskeswallet.gitbook.io/us/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://coinbase-rewards.weebly.com/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://www.www-uspstracking.com/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://bas.api.usps.zda.com/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://instagramlogin68.blogspot.com/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://whatsapp.waplusapks.net/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://facebook-vn-com.blogspot.com/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://icloud.delacion.com/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://ktp3ze-2.innapreston544306gwtjh64s.workers.dev/facebook.com-1024553743",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://ktp3ze-2.innapreston544306gwtjh64s.workers.dev/facebook.com-1024553743.html",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://googlesupportt.netlify.app/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://instagram-jennifer.blogspot.com/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://netflix-clown-blush.vercel.app/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://coinbase-signin.firebaseapp.com/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://netflixgpt-sigma.vercel.app/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://instagram-zeta.vercel.app/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://instagram5.vercel.app/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://kie3ei-3.lulitagood544305gw10tr7g.workers.dev/facebook.com-1024553743",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://us-trezr-start.pages.dev/robots.txt/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://netflix-app-u4o2.vercel.app/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://abc45-2.colemancarlo418htj2.workers.dev/facebook.com-1024553743",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://binance-pnl.vercel.app/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://abc45-2.colemancarlo418htj2.workers.dev/facebook.com-1024553743.html",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://coinbaseupdate.weebly.com/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://rulzani-kervumo-zorkelo.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://instagramloginsignup.vercel.app/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://coinbase-109015.square.site/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://loginservice.cloud/E.VFa0REa9Ubbi?/linkedin/slink?code=afSN103785",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://www.roblox.com.et/games/118372546535316/1-Bubble-Gum-Escape?privateServerLinkCode=27114116549588106773334845736290",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://auth.re/E.hnjgUtu3yCQWk0o?/linkedin/slink?code=afSN103785",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://checkthatout.com/c/WELLSFARGO/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://steamcommnnunity.com/tradeoffer/new/?partner=93487593&token=R82vFy35p",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://glittery-dodol-d87481.netlify.app/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://www.mentallevel.es/downloadpath/adobenstaller.html",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://instagram-clone-tan-one.vercel.app/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://instagram-clone-tan-one.vercel.app/auth",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://www.roblox.ly/users/4535928399/profile",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://securepayment.att-mobility.com/securepayment/data/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://wondrous-panda-013605.netlify.app/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://m.xpjtep.top/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://ssmbox3.cc/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://mtmsckxloguzz.gitbook.io/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://9lse3-wx50f4-pm2zb-9r7ta.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://96268647237-gpytybrlu-pdxtun9t5fh-pwzvqhn.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://sp29ct-favik-biz-korun-zemro.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://zermelo-rulmari-kervdoro.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://mavlori-rulmari-zavkari.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://m9560z-sigj-hm0-l9d9-d6wh61.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://vulaedqd-7749l2qi-uup6t3o-tmrszespb.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://zavkari-mavzani-kervzelo.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://5098855702-016094402-hghpcmrjsank-odpnjsrh4mxq.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://zv09ajanhpi6-sgwvhjsuqgsh-032620606837-jycrwhbx-4032813.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://izld0v-gyd-jv5-fhdvkp-vevoi.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://lw8qwczu16j-3ceueg1yat3h-ntkcjan-ubr5b7mlux-sozmsct.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://dazvuko-kervdani-zermelo.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://bodqepvl-xtj89s4bqwrs-ncuclbdbasx-osgqazx.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://zulkelo-dazmuko-velzari.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://qavrexa-kxt-zolquni-r7x4hc35.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://rqn-a7u3yo-4dd78-0pro-wx9.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://rsm-byd-6hpy-ny7tw-7rrq7d.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "https://sgtpvspjshe-jvc1u52dd-onb1adjm-245465661900-039133162676.pages.dev/",
+   "source": "OpenPhish community feed (cached snapshot)"
+  },
+  {
+   "url": "http://zavzelo-rulmuko-kervmari.pages.dev/",
    "source": "OpenPhish community feed (cached snapshot)"
   }
  ]

@@ -20,6 +20,9 @@ const { verifyWhatsAppWebhook, parseWhatsAppWebhook, parseTelegramUpdate,
   connectorStatus, startTelegramPolling } = require('./src/spy/connectors');
 const { routeIncoming, publicForward, autoEngageEnabled } = require('./src/incoming/incoming');
 const { newVoiceCase, approveVoice, voiceTurn, endVoiceCall } = require('./src/incoming/voice');
+const { trendCatalogue, detectTrends } = require('./src/incoming/trends');
+const { checkText } = require('./src/incoming/feedcheck');
+const { moneyTrail } = require('./src/incoming/moneytrail');
 
 const PORT = process.env.PORT || 4175;
 let state = null;            // Valai pipeline result
@@ -62,7 +65,7 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   const p = url.pathname;
   try {
-    if (p === '/api/health') return send(res, 200, { status: 'ok', app: 'netra', version: '3.0.0', mode: 'incoming-first',
+    if (p === '/api/health') return send(res, 200, { status: 'ok', app: 'netra', version: '4.0.0', mode: 'incoming-first+trends+feedcheck+moneytrail',
       autoEngage: autoEngageEnabled(), engine: engineStatus() });
     if (p === '/api/engine') return send(res, 200, engineStatus());
 
@@ -248,7 +251,8 @@ const server = http.createServer(async (req, res) => {
     function makeReport(c) {
       const corr = correlate(allCases());
       const report = { policeIntelligence: policeReport(c, corr), case: c, correlations: corr,
-        script: c.script || null, incomingRisk: c.incomingRisk || null,
+        script: c.script || null, incomingRisk: c.incomingRisk || null, feedCheck: c.feedCheck || null,
+        moneyTrail: moneyTrail({ cases: allCases(), records: state?.records || [] }),
         callTranscript: c.call?.transcript || null, callSummary: c.call?.summary || null,
         sharedProfile: buildProfile({ records: state?.records || [], clusters: state?.clusters || [], cases: allCases() }),
         audit: auditLog.filter((a) => String(a.detail).includes(c.id)), exportedAt: new Date().toISOString(),
@@ -261,10 +265,29 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { cases, pending: cases.filter((c) => c.status === 'pending_approval').length,
         autoEngage: autoEngageEnabled(), connectors: connectorStatus() });
     }
+    // v4: research-backed trend catalogue + live feed cross-check + money trail
+    if (p === '/api/trends') return send(res, 200, { trends: trendCatalogue(),
+      note: '2026 India/TN rising vectors: APK malware, mule recruitment, deepfake family emergency, UPI collect, USDT layering.' });
+    if (p === '/api/check' && req.method === 'POST') {
+      const b = await readBody(req);
+      const feedCheck = await checkText(b.text || '');
+      return send(res, 200, { feedCheck, trends: detectTrends(b.text || '') });
+    }
+    if (p === '/api/money-trail')
+      return send(res, 200, moneyTrail({ cases: allCases(), records: state?.records || [] }));
+    async function enrichFeed(c) {
+      try { c.feedCheck = await checkText(c.messages.map((m) => m.text).join(' ') + ' ' + (c.context || ''));
+        if (c.feedCheck.feedListed && c.incomingRisk) {
+          c.incomingRisk.score = Math.min(100, c.incomingRisk.score + 30);
+          c.incomingRisk.verdict = 'danger';
+          c.incomingRisk.reasons.push('Link/domain listed in live threat feed (' + c.feedCheck.feed.source + ')');
+        } } catch { /* feed check is enrichment, never blocks intake */ }
+      return c;
+    }
     if (p === '/api/incoming/forward' && req.method === 'POST') {
       const b = await readBody(req);
       try {
-        const r = await publicForward(spyCases, b, ctx());
+        const r = await publicForward(spyCases, b, ctx()); await enrichFeed(r.case); r.feedCheck = r.case.feedCheck;
         audit('incoming-forward', `${r.case.id} verdict=${r.verdict} score=${r.score}`);
         return send(res, 201, r);
       } catch (e) { return send(res, 400, { error: e.message }); }
@@ -276,7 +299,7 @@ const server = http.createServer(async (req, res) => {
       const r = await routeIncoming(spyCases,
         { channel: b.channel || 'whatsapp', from: b.from || '919000011111', name: b.name || 'Demo sender',
           text: b.text, messageId: b.messageId || '', source: 'simulate', personaId: b.personaId },
-        ctx(), { autoEngage: !!b.autoEngage });
+        ctx(), { autoEngage: !!b.autoEngage }); await enrichFeed(r.case);
       audit('incoming-simulate', `${r.case.id} replied=${r.replied} auto=${!!r.autoEngaged}`);
       return send(res, 201, r);
     }
@@ -307,7 +330,7 @@ const server = http.createServer(async (req, res) => {
     async function routeWebhook(msgs) {
       const results = [];
       for (const msg of msgs) {
-        const r = await routeIncoming(spyCases, { ...msg, source: 'webhook' }, ctx());
+        const r = await routeIncoming(spyCases, { ...msg, source: 'webhook' }, ctx()); await enrichFeed(r.case);
         audit('incoming-webhook', `${r.case.id} ${msg.channel} created=${r.created} replied=${r.replied} dup=${!!r.duplicate}`);
         results.push({ caseId: r.case.id, status: r.case.status, created: r.created,
           replied: r.replied, duplicate: !!r.duplicate, autoEngaged: !!r.autoEngaged });

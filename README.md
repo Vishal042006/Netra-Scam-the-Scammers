@@ -23,7 +23,7 @@ One app, one server, one shared identifier graph:
 ```bash
 cd valai-thoon
 npm start          # http://localhost:4175  (zero dependencies, Node >= 18)
-npm test           # 24 tests
+npm test           # 40 tests
 ```
 
 ## Gemini (human-like honeypot replies)
@@ -154,3 +154,28 @@ Voice: Start call → Answer → sample script / mic / type → Netra pesum.
 `POST /api/incoming/simulate {text, channel?, from?, autoEngage?}` ·
 `POST /api/voice/start {from?, personaId?}` ·
 `POST /api/voice/:id/approve|turn {transcript}|end|report`
+
+## v4 (2026-12-23) — trends + live feed-check + money trail
+Research (Dec 2026): investment scams ≈75% of India fraud losses, digital-arrest
+top single-incident loss, APK-malware lures (wedding invite / RTO e-challan /
+PM-Kisan / KYC app) spreading on WhatsApp, TN mule-account networks bought for
+4–6% commission then layered into USDT, deepfake family-emergency voice rising.
+Sources: MHA/NCRP figures via PIB & Parliament replies; QuickHeal Fraud Trends
+India Mid-2026; TN ED/crypto-fraud and Krishnagiri mule-account case reporting
+(Dec 2026); police APK warnings (Himachal/Kerala). Figures are as reported by
+those sources — re-verify before presentation.
+
+New in v4:
+1. **2026 trend detectors** (`src/incoming/trends.js`) — APK malware, mule-account
+   recruitment, deepfake family emergency, UPI collect-request, USDT layering.
+   Wired into script classification, incoming risk score, public-forward
+   Tanglish advice, and honeypot refusal goals (never install APK / rent account).
+2. **Live feed cross-check** (`src/incoming/feedcheck.js`) — every incoming/
+   forward/webhook link matched against the live OpenPhish community feed
+   (300 URLs, 30-min cache; dated cached snapshot fallback, labelled).
+   Brand look-alike domains flagged. Passive string match — URLs never visited.
+   `POST /api/check {text}`, `GET /api/trends`.
+3. **Money-trail / mule freeze ranking** (`src/incoming/moneytrail.js`) —
+   aggregates UPI/bank/crypto nodes across spy+incoming+patrol, ranks freeze
+   priority (repeat sightings = possible mule hub), sums amounts mentioned.
+   `GET /api/money-trail`, panel in Incoming tab, included in police report.

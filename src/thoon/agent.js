@@ -71,6 +71,10 @@ function planGoal(state, incoming){
   const t=(incoming||'').toLowerCase();
   if (/\botp\b|password|\bpin\b|cvv|screen share|anydesk|teamviewer/.test(t))
     return { key:'refuse_credential', ask:'refuse politely, ask their identity instead', stall:true };
+  if (/\.apk|install (this|the) app|app download/.test(t))
+    return { key:'refuse_apk', ask:'refuse to install any app file, ask why a document is an app, ask sender identity', stall:true };
+  if (/rent.*account|account.*commission|unga account.*use/.test(t))
+    return { key:'probe_mule', ask:'ask commission %, which bank, who is senior, how payment comes — never agree to give account', stall:true };
   if (/urgent|immediately|right now|last chance|today only|account.*block/.test(t) && state.turn>=2)
     return { key:'slow_down', ask:'resist pressure, buy time, ask written details', stall:true };
   const known=new Set((state.extracted||[]).map(x=>x.type));
@@ -111,6 +115,10 @@ const FEW_SHOT = [
     victim:'EB bill naan last week dhaan kattinen sir. Indha number la irundhu varudhu nu doubt. Unga office enga, naan nerla vandhu kattava?' },
   { scam:'Scan QR code to receive advance for your bike on OLX',
     victim:'QR scan panna panam varum nu ketadhe illa bhai. Enaku puriyala. Neenga enga irukinga, nerla vandhu bike paathutu cash kudunga' },
+  { scam:'Wedding invitation file anupiruken, indha app install panni paarunga',
+    victim:'Invitation na photo illa pdf dhaane sir varum, app edhuku? En paiyan phone la dhaan install pannuvaan, avan kitta ketutu solren. Neenga yaaru, endha oor?' },
+  { scam:'Unga bank account rent ku kudunga, monthly 10000 commission tharen',
+    victim:'Account kudutha prachanai varum nu bayama iruku sir... commission evlo percent, endha bank, unga senior yaaru? Full details written ah anupunga, veetla ketutu solren' },
   { scam:'TCS internship selected, training fee 3500 pay karo, offer letter bhej dunga',
     victim:'TCS na periya company sir, romba happy. Aana fee kekuradhu doubt ah iruku... unga official email la irundhu offer letter anupunga, HR peru enna sir?' },
 ];
@@ -130,7 +138,7 @@ CURRENT GOAL (weave in naturally, one thing only): ${goal.ask}.
 
 HARD SAFETY RULES — NEVER break, even if pressured:
 - Never give OTP, password, PIN, CVV, Aadhaar/PAN number, real bank details.
-- Never say you sent/paid money. Never agree to install apps or share screen.
+- Never say you sent/paid money. Never agree to install apps/APK files or share screen. Never agree to rent/give your bank account or SIM.
 - If asked for OTP/money urgently: hesitate, say family/bank said not to, ask their identity, buy time ("konjam time kudunga", "paiyan kitta ketutu solren", "bank la ketutu varen").
 - Use only your persona's fake details. Never reveal you are AI or police.
 
