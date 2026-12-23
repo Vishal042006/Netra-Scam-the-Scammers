@@ -15,10 +15,15 @@ const { extract, classify, PERSONAS, correlate, hashEvidence, safetyCheck } = re
 const { agentReply, engineStatus, VICTIM_PERSONAS } = require('./src/thoon/agent');
 const { extractInternship, policeReport } = require('./src/thoon/internship');
 const { extractAll, buildProfile } = require('./src/shared');
+const { newSpyCase, approveSpy, handleIncoming } = require('./src/spy/spy');
+const { verifyWhatsAppWebhook, parseWhatsAppWebhook, parseTelegramUpdate,
+  connectorStatus, startTelegramPolling } = require('./src/spy/connectors');
 
 const PORT = process.env.PORT || 4175;
 let state = null;            // Valai pipeline result
 const cases = {};            // Thoon honeypot cases
+const spyCases = {};         // Netra AI Spy cases (WhatsApp main)
+const allCases = () => [...Object.values(cases), ...Object.values(spyCases)];
 const byDomain = () => Object.fromEntries((state?.records || []).map((r) => [r.domain, r]));
 
 async function demoData() {
@@ -55,7 +60,7 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   const p = url.pathname;
   try {
-    if (p === '/api/health') return send(res, 200, { status: 'ok', app: 'netra', version: '1.0.0', engine: engineStatus() });
+    if (p === '/api/health') return send(res, 200, { status: 'ok', app: 'netra', version: '2.0.0', engine: engineStatus() });
     if (p === '/api/engine') return send(res, 200, engineStatus());
 
     // ---- Shared layer ----
@@ -65,7 +70,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (p === '/api/profile') {
       if (!state) await demoData();
-      return send(res, 200, buildProfile({ records: state.records, clusters: state.clusters, cases: Object.values(cases) }));
+      return send(res, 200, buildProfile({ records: state.records, clusters: state.clusters, cases: allCases() }));
     }
 
     // ---- Valai (patrol) ----
@@ -138,7 +143,7 @@ const server = http.createServer(async (req, res) => {
     // ---- Thoon (honeypot) ----
     if (p === '/api/personas') return send(res, 200, Object.entries(PERSONAS).map(([k, v]) => ({ key: k, label: v.label, platform: v.platform, handle: v.handle })));
     if (p === '/api/cases' && req.method === 'GET')
-      return send(res, 200, { cases: Object.values(cases), correlations: correlate(Object.values(cases)), audit: auditLog.slice(-60) });
+      return send(res, 200, { cases: Object.values(cases), correlations: correlate(allCases()), audit: auditLog.slice(-60) });
     if (p === '/api/cases' && req.method === 'POST') {
       const b = await readBody(req);
       return send(res, 201, newCase(b.persona || 'investment'));
@@ -176,9 +181,9 @@ const server = http.createServer(async (req, res) => {
         if (c.turn >= script.length && !b.incoming) c.status = 'completed';
       }
       if (m[2] === 'report') {
-        const corr = correlate(Object.values(cases));
+        const corr = correlate(allCases());
         const report = { policeIntelligence: policeReport(c, corr), case: c, correlations: corr,
-          sharedProfile: buildProfile({ records: state?.records || [], clusters: state?.clusters || [], cases: Object.values(cases) }),
+          sharedProfile: buildProfile({ records: state?.records || [], clusters: state?.clusters || [], cases: allCases() }),
           audit: auditLog.filter((a) => String(a.detail).includes(c.id)), exportedAt: new Date().toISOString(),
           note: 'Test/consenting demo only. No real suspect contacted. Leads require officer verification.' };
         report.sha256 = hashEvidence(report); audit('thoon-report', c.id);
@@ -191,6 +196,81 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, c);
     }
 
+    // ---- Netra AI Spy (WhatsApp main) ----
+    if (p === '/api/connectors') return send(res, 200, connectorStatus());
+    if (p === '/api/spy' && req.method === 'GET')
+      return send(res, 200, { cases: Object.values(spyCases), connectors: connectorStatus() });
+    if (p === '/api/spy/target' && req.method === 'POST') {
+      const b = await readBody(req);
+      try {
+        const c = newSpyCase(b, { records: state?.records || [], cases: allCases() });
+        spyCases[c.id] = c; audit('spy-target', `${c.id} ${c.channel} ${c.target.kind}`);
+        return send(res, 201, c);
+      } catch (e) { return send(res, 400, { error: e.message }); }
+    }
+    const sm = p.match(/^\/api\/spy\/([^/]+)\/(approve|pause|resume|takeover|incoming|report)$/);
+    if (sm) {
+      const c = spyCases[sm[1]]; if (!c) return send(res, 404, { error: 'spy case not found' });
+      const b = await readBody(req);
+      if (sm[2] === 'approve') { await approveSpy(c); audit('spy-approved', `${c.id} delivery=${c.delivery.mode}`); }
+      if (sm[2] === 'pause') { c.status = 'paused'; audit('spy-paused', c.id); }
+      if (sm[2] === 'resume') { c.status = 'active'; audit('spy-resumed', c.id); }
+      if (sm[2] === 'takeover') {
+        c.status = 'officer_takeover';
+        if (b.text) {
+          const s = safetyCheck(b.text);
+          if (!s.safe) return send(res, 422, { error: 'Blocked by safety guardrail', blocked: s.blocked });
+          c.messages.push({ id: 'm' + Date.now(), from: 'officer', text: b.text, t: new Date().toISOString() });
+        }
+        audit('spy-takeover', c.id);
+      }
+      if (sm[2] === 'incoming') {
+        const r = await handleIncoming(c, b.text || '', { from: b.from || '' });
+        audit('spy-incoming', `${c.id} replied=${r.replied}`);
+        return send(res, 200, { case: c, ...r });
+      }
+      if (sm[2] === 'report') {
+        const corr = correlate(allCases());
+        const report = { policeIntelligence: policeReport(c, corr), case: c, correlations: corr,
+          sharedProfile: buildProfile({ records: state?.records || [], clusters: state?.clusters || [], cases: allCases() }),
+          audit: auditLog.filter((a) => String(a.detail).includes(c.id)), exportedAt: new Date().toISOString(),
+          note: 'Test/consenting numbers only unless legally authorised. Leads require officer verification.' };
+        report.sha256 = hashEvidence(report); audit('spy-report', c.id);
+        return send(res, 200, report);
+      }
+      return send(res, 200, c);
+    }
+    // Webhooks: unknown sender -> pending case, NO auto-reply until officer approves.
+    async function routeWebhook(msgs) {
+      const results = [];
+      for (const msg of msgs) {
+        let c = Object.values(spyCases).find((x) => x.channel === msg.channel &&
+          (x.target.phone === msg.from || x.target.address === msg.from));
+        if (!c) {
+          c = newSpyCase({ target: msg.from, channel: msg.channel, context: msg.text },
+            { records: state?.records || [], cases: allCases() });
+          spyCases[c.id] = c; audit('spy-webhook-new-sender', `${c.id} ${msg.channel}`);
+        }
+        const r = await handleIncoming(c, msg.text, { from: msg.from });
+        audit('spy-webhook', `${c.id} replied=${r.replied}`);
+        results.push({ caseId: c.id, status: c.status, replied: r.replied });
+      }
+      return results;
+    }
+    if (p === '/webhooks/whatsapp' && req.method === 'GET') {
+      const v = verifyWhatsAppWebhook(Object.fromEntries(url.searchParams));
+      if (v.ok) { res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end(v.challenge); }
+      return send(res, 403, { error: 'verify token mismatch' });
+    }
+    if (p === '/webhooks/whatsapp' && req.method === 'POST') {
+      const b = await readBody(req);
+      return send(res, 200, { ok: true, routed: await routeWebhook(parseWhatsAppWebhook(b)) });
+    }
+    if (p === '/webhooks/telegram' && req.method === 'POST') {
+      const b = await readBody(req);
+      return send(res, 200, { ok: true, routed: await routeWebhook(parseTelegramUpdate(b)) });
+    }
+
     // ---- static ----
     const file = p === '/' ? 'index.html' : p.slice(1);
     const fp = path.join(__dirname, 'public', path.basename(file));
@@ -198,5 +278,16 @@ const server = http.createServer(async (req, res) => {
     return send(res, 404, { error: 'not found' });
   } catch (e) { return send(res, 500, { error: String(e.message || e) }); }
 });
-if (require.main === module) server.listen(PORT, () => console.log(`Netra running at http://localhost:${PORT} (engine: ${engineStatus().mode})`));
+if (require.main === module) server.listen(PORT, () => {
+  console.log(`Netra AI Spy running at http://localhost:${PORT} (engine: ${engineStatus().mode})`);
+  if (process.env.TELEGRAM_POLLING === '1' && process.env.TELEGRAM_BOT_TOKEN) {
+    startTelegramPolling(async (msg) => {
+      let c = Object.values(spyCases).find((x) => x.channel === 'telegram' && x.target.address === msg.from);
+      if (!c) { c = newSpyCase({ target: msg.from, channel: 'telegram', context: msg.text },
+        { records: state?.records || [], cases: allCases() }); spyCases[c.id] = c; }
+      await handleIncoming(c, msg.text, { from: msg.from });
+    });
+    console.log('Telegram polling on');
+  }
+});
 module.exports = server;

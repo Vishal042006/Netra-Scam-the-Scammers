@@ -41,3 +41,9 @@ textarea,input,select{width:100%;padding:13px;border-radius:13px;border:1px soli
 svg{width:100%;height:auto}footer{text-align:center;opacity:.75}
 .heat{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .heat div{background:rgba(255,255,255,.06);border-radius:14px;padding:12px}
+.spy-big{flex:2;font-size:20px;padding:16px}.spy-sel{width:auto;flex:1;min-width:170px}
+.wa-chat{background:#0b141a;border:1px solid #1f2c34;border-radius:16px;padding:14px;min-height:300px;max-height:520px;overflow:auto}
+.wa-chat .msg{max-width:82%;border-radius:10px;padding:9px 12px;box-shadow:0 1px 1px rgba(0,0,0,.4)}
+.wa-chat .scammer_sim{background:#202c33;color:#e9edef;margin-right:auto}
+.wa-chat .honeypot_ai{background:#005c4b;color:#e7ffdb;margin-left:auto}
+.wa-chat .officer{background:#1d4ed8;color:#fff;margin-left:auto}

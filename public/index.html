@@ -5,9 +5,9 @@
 <body>
 <div class="aurora"><i></i><i></i><i></i></div>
 <header>
-  <div class="brand"><div class="logo">🕸️🪤</div><div>
-    <h1>VALAI <span>+ THOON</span></h1>
-    <p>Netra — Scam the Scammers: AI talks, finds the network, gives full details to police · TN Police Hackathon 2026</p></div>
+  <div class="brand"><div class="logo">🕵️</div><div>
+    <h1>NETRA <span>AI SPY</span></h1>
+    <p>Scam the Scammers: give suspect number/link — Netra spy talks, finds the network, gives full details to police · TN Police Hackathon 2026</p></div>
     <div class="engine" id="engine" title="LLM engine">engine…</div></div>
   <div class="head-actions">
     <button id="btn-demo" class="primary">▶ Load live feed demo</button>
@@ -18,14 +18,53 @@
   <div id="feed-status" class="feed-status" aria-live="polite"></div>
   <div id="stats" class="stats"></div>
   <nav class="tabs" role="tablist">
-    <button data-tab="public" class="active">🏠 Public / மக்கள்</button>
+    <button data-tab="spy" class="active">🕵️ Spy Console</button>
+    <button data-tab="public">🏠 Public / மக்கள்</button>
     <button data-tab="officer">👮 Officer</button>
     <button data-tab="thoon">🪤 Netra Honeypot</button>
     <button data-tab="map">🗺️ Net Map</button>
   </nav>
 </header>
 <main>
-<section id="tab-public" class="tab active">
+<section id="tab-spy" class="tab active">
+  <div class="warn">⚠️ <b>Test / consenting numbers only.</b> Officer approves before Netra sends anything. AI never sends money, OTP, password. Real operations need legal authorisation.</div>
+  <div class="glass panel spy-target">
+    <h3>🎯 Suspect number / link kudunga — Netra spy poi pesum</h3>
+    <div class="row wrap">
+      <input id="spy-target" class="spy-big" placeholder="+91 98765 43210  ·  wa.me/91…  ·  t.me/…  ·  fake-site.xyz">
+      <select id="spy-channel" class="spy-sel">
+        <option value="whatsapp" selected>💬 WhatsApp (main)</option>
+        <option value="telegram">✈️ Telegram</option>
+        <option value="demo">🧪 Demo chat</option>
+      </select>
+      <select id="spy-persona" class="spy-sel"><option value="">Auto victim persona</option></select>
+    </div>
+    <textarea id="spy-context" rows="2" placeholder="Context (optional): avanga anupuna message / internship / investment details paste pannunga…"></textarea>
+    <div class="row wrap"><button id="spy-deploy" class="primary big">🕵️ Deploy Spy (investigate first)</button>
+    <span id="connector-status" class="muted"></span></div>
+  </div>
+  <div class="grid3">
+    <div class="glass panel"><h3>Spy cases</h3><div id="spy-cases"></div></div>
+    <div class="glass panel"><h3>💬 Live conversation</h3>
+      <div id="spy-status" class="muted">Target kudunga → investigation → Officer Approve → Netra pesum.</div>
+      <div class="row wrap">
+        <button id="s-approve" class="primary">✅ Approve &amp; send opening</button>
+        <button id="s-pause" class="btn">⏸ Pause</button>
+        <button id="s-resume" class="btn">▶ Resume</button>
+        <button id="s-report" class="btn">📄 Police report</button>
+      </div>
+      <div id="spy-chat" class="wa-chat"></div>
+      <div class="row"><input id="spy-incoming" placeholder="Scammer reply paste pannunga (demo / simulated incoming)…">
+      <button id="s-incoming" class="primary">Simulate incoming</button></div>
+      <div class="row"><input id="spy-takeover" placeholder="Officer takeover message…">
+      <button id="s-takeover" class="btn">Takeover</button></div>
+    </div>
+    <div class="glass panel"><h3>🧠 Intel panel</h3><div id="spy-intel"></div>
+      <h3>🔗 Investigation / linked</h3><div id="spy-linked"></div></div>
+  </div>
+</section>
+
+<section id="tab-public" class="tab">
   <h2 class="public-title">வணக்கம் 🙏 <span>Doubt message-a forward / paste pannunga — safe-a nu solluvom</span></h2>
   <div class="big-grid">
     <button class="big-btn safe" data-focus="public-text"><span>🔗</span>Indha link safe-a?<small>இந்த link பாதுகாப்பா?</small></button>

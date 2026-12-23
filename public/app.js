@@ -153,3 +153,75 @@ async function renderMap() {
   $('#heat').innerHTML = '<div class="heat">' + (state.heat || []).map((h) => `<div><b>${esc(h.district)}</b><br>${h.domains} domains · max risk ${h.maxRisk}</div>`).join('') + '</div>';
 }
 loadEngine(); loadPersonas().catch(() => {});
+
+// ---- Netra AI Spy console ----
+let spyCase = null, spyTimer = null;
+async function loadConnectors() {
+  try {
+    const c = await api('/api/connectors');
+    $('#connector-status').innerHTML =
+      `<span class="pill ${c.whatsapp.configured ? 'low' : 'high'}">WhatsApp: ${esc(c.whatsapp.mode)}</span>` +
+      `<span class="pill ${c.telegram.configured ? 'low' : 'high'}">Telegram: ${esc(c.telegram.mode)}</span>`;
+    const e = await api('/api/engine');
+    $('#spy-persona').innerHTML = '<option value="">Auto victim persona</option>' +
+      (e.victimPersonas || []).map((p) => `<option value="${esc(p.id)}">${esc(p.name)} ${p.age}, ${esc(p.city)} — ${esc(p.job)}</option>`).join('');
+  } catch { /* noop */ }
+}
+function renderSpy() {
+  if (!spyCase) return; const c = spyCase;
+  $('#spy-status').innerHTML = `<b>${esc(c.label)}</b> · <span class="pill">${esc(c.status)}</span>` +
+    `<span class="pill">${esc(c.classification)}</span><span class="pill">victim: ${esc(c.victimPersona?.name)} ${c.victimPersona?.age}, ${esc(c.victimPersona?.city)}</span>` +
+    `<span class="pill">delivery: ${esc(c.delivery?.mode || 'not_sent')}</span>` +
+    (c.status === 'pending_approval' ? `<div class="warn">Opening ready: “${esc(c.opening)}”<br>Approve panna dhaan send aagum.</div>` : '');
+  $('#spy-chat').innerHTML = c.messages.map((m) =>
+    `<div class="msg ${esc(m.from)}">${esc(m.text)}<small>${m.from === 'honeypot_ai' ? '🕵️ Netra spy' : m.from === 'officer' ? '👮 Officer' : '🎯 Suspect'}${m.goal ? ' · ' + esc(m.goal) : ''}${m.delivery ? ' · ' + esc(m.delivery) : ''}</small></div>`).join('')
+    || '<p class="muted">Innum message illa. Approve pannunga.</p>';
+  $('#spy-chat').scrollTop = 1e9;
+  $('#spy-intel').innerHTML = c.extracted.map((e) => `<span class="pill">${esc(e.type)}: ${esc(e.value)}</span>`).join('')
+    || '<p class="muted">Intel collect aagum pesum bodhu…</p>';
+  const linked = c.investigation?.linked || [];
+  $('#spy-linked').innerHTML = linked.length
+    ? linked.map((l) => `<div class="rec">⚡ ${esc(l.source)} ${esc(l.domain || l.label || '')} — matched ${esc((l.matched || []).join(', '))}<br><small>${esc(l.note)}</small></div>`).join('')
+    : '<p class="muted">Patrol/case cross-match innum illa.</p>';
+}
+async function renderSpyCases() {
+  const { cases } = await api('/api/spy');
+  $('#spy-cases').innerHTML = cases.map((c) =>
+    `<div class="rec"><b>${esc(c.label)}</b><br><span class="pill">${esc(c.status)}</span><span class="pill">${esc(c.classification)}</span><br><button onclick="pickSpy('${esc(c.id)}')">Open</button></div>`).join('')
+    || '<p class="muted">No spy cases yet.</p>';
+}
+window.pickSpy = async (id) => { const { cases } = await api('/api/spy'); spyCase = cases.find((c) => c.id === id); renderSpy(); };
+$('#spy-deploy').onclick = async () => {
+  const target = $('#spy-target').value.trim(); if (!target) return alert('Suspect number/link kudunga');
+  try {
+    spyCase = await post('/api/spy/target', { target, channel: $('#spy-channel').value,
+      context: $('#spy-context').value, personaId: $('#spy-persona').value || undefined });
+    renderSpy(); renderSpyCases();
+  } catch (e) { alert(e.message); }
+};
+async function spyAct(action, body) {
+  if (!spyCase) return alert('First target kudunga');
+  try {
+    const r = await post(`/api/spy/${spyCase.id}/${action}`, body);
+    spyCase = r.case || r; renderSpy(); renderSpyCases();
+    if (action === 'incoming' && r.replied === false) alert(r.reason);
+  } catch (e) { alert(e.message); }
+}
+$('#s-approve').onclick = () => spyAct('approve');
+$('#s-pause').onclick = () => spyAct('pause');
+$('#s-resume').onclick = () => spyAct('resume');
+$('#s-incoming').onclick = () => { const t = $('#spy-incoming').value.trim(); if (t) { $('#spy-incoming').value = ''; spyAct('incoming', { text: t }); } };
+$('#spy-incoming').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#s-incoming').click(); });
+$('#s-takeover').onclick = () => spyAct('takeover', { text: $('#spy-takeover').value });
+$('#s-report').onclick = async () => {
+  if (!spyCase) return alert('First target kudunga');
+  const r = await api(`/api/spy/${spyCase.id}/report`);
+  $('#spy-intel').innerHTML = `<div class="rec"><b>Police Intelligence Report</b><pre style="white-space:pre-wrap;font-size:12px">${esc(JSON.stringify(r.policeIntelligence, null, 2))}</pre><small>SHA-256 ${esc(r.sha256)}</small></div>`;
+};
+// Live refresh so real WhatsApp/Telegram webhook replies appear in console.
+spyTimer = setInterval(async () => {
+  if (!spyCase || !$('#tab-spy').classList.contains('active')) return;
+  try { const { cases } = await api('/api/spy'); const fresh = cases.find((c) => c.id === spyCase.id);
+    if (fresh && fresh.messages.length !== spyCase.messages.length) { spyCase = fresh; renderSpy(); } } catch { /* noop */ }
+}, 4000);
+loadConnectors().then(renderSpyCases).catch(() => {});

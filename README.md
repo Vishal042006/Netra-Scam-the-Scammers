@@ -72,3 +72,52 @@ test/                24 tests (valai + thoon + unified)
 2. **Officer:** Load live feed demo → risk queue, clusters, 79(3)(b) notice.
 3. **Thoon:** create Investment case → Approve → Next message ×4 → identifiers collect live → Police report.
 4. **Net Map:** show gang graph + ⚡ cross-links + freeze list.
+
+---
+
+# 🕵️ Netra AI Spy v2 — number kudunga, spy pesum
+
+**Main goal: Scam the Scammers.** Officer enters suspect phone/link →
+Netra investigates (extraction, classification, patrol/case cross-links) →
+officer approves → Netra auto-converses as an innocent victim (Gemini
+persona, Tanglish, emotion/goal planner) → collects identity, UPI/bank,
+links, phones, network roles → police intelligence report + freeze list.
+
+| Channel | How |
+|---|---|
+| 💬 **WhatsApp (main)** | Meta Cloud API: webhook receive + send. Env `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID`, `WHATSAPP_VERIFY_TOKEN` |
+| ✈️ Telegram | Bot API webhook or polling. Env `TELEGRAM_BOT_TOKEN` (+ `TELEGRAM_POLLING=1` local) |
+| 🧪 Demo chat | No keys needed: officer pastes/simulates scammer replies in Spy Console, agent replies autonomously |
+
+Safety: **officer approval before first send**; unknown webhook sender →
+pending case, no auto-reply; never OTP/password/money (hard gate after LLM);
+pause/resume/takeover; audit log. **Test/consenting numbers only** — real
+operations need officer + legal authorisation. WhatsApp Cloud API can only
+message numbers that opted in / are added as test recipients, and free-form
+replies need the 24-hour customer-service window (else template message).
+
+## WhatsApp Cloud API test-number setup (10 min)
+1. developers.facebook.com → Create App (Business) → add **WhatsApp** product.
+2. WhatsApp → API Setup: note **Phone number ID** and temporary **access token**
+   (later: System User permanent token). Add your own/team numbers as test recipients.
+3. Set env on Render/host: `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID`,
+   `WHATSAPP_VERIFY_TOKEN` (any secret string you choose).
+4. Meta App → WhatsApp → Configuration → Webhook callback URL:
+   `https://<your-host>/webhooks/whatsapp`, verify token = same value → Verify.
+   Subscribe to **messages** field.
+5. Message the test number from an added recipient → case appears in Spy
+   Console as pending → Approve → Netra replies on WhatsApp automatically.
+   Or enter a test recipient number as target → Approve sends the opening.
+
+## Telegram BotFather setup (2 min)
+1. Telegram → @BotFather → `/newbot` → copy token.
+2. Set `TELEGRAM_BOT_TOKEN`. Either set webhook:
+   `https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://<your-host>/webhooks/telegram`
+   or local: `TELEGRAM_POLLING=1 npm start`.
+3. Chat with the bot → pending spy case → Approve → auto-conversation.
+
+## Spy API
+`GET /api/connectors` · `GET /api/spy` · `POST /api/spy/target`
+`{target, channel: whatsapp|telegram|demo, context, personaId?}` ·
+`POST /api/spy/:id/approve|pause|resume|takeover|incoming|report` ·
+`GET|POST /webhooks/whatsapp` · `POST /webhooks/telegram`
