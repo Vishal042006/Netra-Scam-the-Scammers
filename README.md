@@ -121,3 +121,36 @@ replies need the 24-hour customer-service window (else template message).
 `{target, channel: whatsapp|telegram|demo, context, personaId?}` ·
 `POST /api/spy/:id/approve|pause|resume|takeover|incoming|report` ·
 `GET|POST /webhooks/whatsapp` · `POST /webhooks/telegram`
+
+---
+
+# 📥 Netra v3 — incoming-first (message/call varum, Netra pesum)
+
+**Number kudukka theva illa.** Scammer message/call Netra-ku varum:
+
+1. **Incoming WhatsApp/Telegram** (webhook/polling) → auto-case, intel extract,
+   scam-script classification, risk score. Duplicate webhook deliveries ignored.
+2. **Officer Approve & Auto-Engage** (one click) → Netra andha message-ke badhil
+   pesum innocent victim maari; adutha messages-kum auto-reply.
+   `NETRA_AUTO_ENGAGE=1` pre-authorises this for **test numbers only**
+   (default off — officer approval first).
+3. **Public forward intake** — makkal doubt message forward/paste panraanga →
+   Tanglish verdict + score + case ready for officer. Reporter is never the
+   engage target; target comes from the forwarded message itself.
+4. **Voice call demo** — caller pesuradhu browser speech recognition (ta-IN)
+   transcript aagum → script classification (digital arrest/KYC/internship…) +
+   intel extraction → Netra **Tamil TTS voice-la badhil pesum**. Mic recording
+   stays in the officer browser (playback); transcript + intel saved as the
+   call-recording record. Sample call scripts built in for judges.
+   Real telephony (inbound number) needs lawful authorisation + a telephony
+   provider; `src/incoming/voice.js` accepts transcript turns from any STT.
+
+Demo without keys: Incoming tab → paste scammer message (simulate webhook) →
+Approve & Auto-Engage → keep sending scammer replies → intel/report.
+Voice: Start call → Answer → sample script / mic / type → Netra pesum.
+
+## Incoming / voice API
+`GET /api/incoming` · `POST /api/incoming/forward {text, channel?, reporter?}` ·
+`POST /api/incoming/simulate {text, channel?, from?, autoEngage?}` ·
+`POST /api/voice/start {from?, personaId?}` ·
+`POST /api/voice/:id/approve|turn {transcript}|end|report`

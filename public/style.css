@@ -47,3 +47,5 @@ svg{width:100%;height:auto}footer{text-align:center;opacity:.75}
 .wa-chat .scammer_sim{background:#202c33;color:#e9edef;margin-right:auto}
 .wa-chat .honeypot_ai{background:#005c4b;color:#e7ffdb;margin-left:auto}
 .wa-chat .officer{background:#1d4ed8;color:#fff;margin-left:auto}
+.call-panel{border-color:#f59e0b66}.call-panel audio{width:100%;margin:8px 0}
+#voice-transcript{min-height:220px}.sample-call{font-size:14px}

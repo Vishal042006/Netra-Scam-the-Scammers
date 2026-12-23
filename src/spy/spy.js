@@ -34,7 +34,10 @@ function parseTarget(input) {
 // records and earlier cases -> linked identifiers (lead, not proof).
 function investigate(target, context, { records = [], cases = [] } = {}) {
   const text = [target.raw, context || ''].join(' ');
-  const { identifiers } = extractAll(text, 'target-intake');
+  // A 12-digit phone must not double-count as a bank account claim.
+  const identifiers = extractAll(text, 'target-intake').identifiers
+    .filter((i) => !(i.type === 'bank_account_claim' && target.phone &&
+      String(i.value).replace(/\D/g, '') === target.phone));
   const seed = new Set(identifiers.map((i) => String(i.value).toLowerCase()));
   if (target.phone) { seed.add(target.phone); seed.add(target.phone.slice(-10)); }
   if (target.domain) seed.add(target.domain);
@@ -79,7 +82,7 @@ function openingMessage(persona, intent, context) {
   return `Sir, unga message vandhuchu, enakku sariya puriyala. Konjam details sollunga sir, naan ${persona.city} la irundhu ${persona.name} pesuren`;
 }
 
-function newSpyCase({ target: targetInput, channel = 'whatsapp', context = '', personaId } = {}, ctx = {}) {
+function newSpyCase({ target: targetInput, channel = 'whatsapp', context = '', personaId, origin = 'target' } = {}, ctx = {}) {
   const target = parseTarget(targetInput);
   if (!target.raw) throw new Error('Target phone/link required');
   if (channel === 'whatsapp' && !target.phone && target.kind !== 'text')
@@ -88,9 +91,9 @@ function newSpyCase({ target: targetInput, channel = 'whatsapp', context = '', p
   const persona = pickPersona(investigation.intent, personaId);
   const id = 'spy-' + Date.now().toString(36) + Math.floor(Math.random() * 999);
   return {
-    id, kind: 'spy', channel, target, context,
+    id, kind: 'spy', channel, target, context, origin,
     label: `Spy · ${channel} · ${target.phone || target.handle || target.domain || target.raw.slice(0, 30)}`,
-    platform: channel === 'whatsapp' ? 'WhatsApp' : channel === 'telegram' ? 'Telegram' : 'Demo chat',
+    platform: channel === 'whatsapp' ? 'WhatsApp' : channel === 'telegram' ? 'Telegram' : channel === 'voice' ? 'Voice call' : 'Demo chat',
     handle: target.handle || target.phone || '',
     status: 'pending_approval', // officer MUST approve before any message is sent
     turn: 0, messages: [], extracted: [...investigation.identifiers],
@@ -109,16 +112,29 @@ async function deliver(spyCase, text, env = process.env, fetchFn) {
   return { sent: false, mode: 'demo', reason: 'Demo channel — message shown in spy console only' };
 }
 
-// Officer approves -> spy sends opening message (real channel if configured).
+// Officer approves -> auto-engage. Incoming-first: if the scammer already
+// messaged/called, Netra replies to THAT message; else it sends the opening.
 async function approveSpy(spyCase, env = process.env, fetchFn) {
   spyCase.status = 'active';
+  spyCase.autoEngage = true;
+  spyCase.approvedAt = new Date().toISOString();
   if (!spyCase.messages.some((m) => m.from === 'honeypot_ai')) {
-    const s = safetyCheck(spyCase.opening);
-    if (!s.safe) throw new Error('Opening blocked by safety guardrail');
-    spyCase.delivery = await deliver(spyCase, spyCase.opening, env, fetchFn);
-    spyCase.messages.push({ id: 'm' + Date.now(), from: 'honeypot_ai', text: spyCase.opening,
-      goal: 'opening: build trust, invite details', delivery: spyCase.delivery.mode,
-      t: new Date().toISOString() });
+    const lastIncoming = [...spyCase.messages].reverse().find((m) => m.from === 'scammer_sim');
+    if (lastIncoming) {
+      const hp = await agentReply(spyCase, lastIncoming.text);
+      spyCase.turn++; spyCase.intent = hp.intent; spyCase.engine = hp.engine;
+      spyCase.delivery = await deliver(spyCase, hp.reply, env, fetchFn);
+      spyCase.messages.push({ id: 'm' + Date.now(), from: 'honeypot_ai', text: hp.reply,
+        goal: hp.goal, intent: hp.intent, engine: hp.engine, emotion: hp.emotion,
+        delivery: spyCase.delivery.mode, t: new Date().toISOString() });
+    } else {
+      const s = safetyCheck(spyCase.opening);
+      if (!s.safe) throw new Error('Opening blocked by safety guardrail');
+      spyCase.delivery = await deliver(spyCase, spyCase.opening, env, fetchFn);
+      spyCase.messages.push({ id: 'm' + Date.now(), from: 'honeypot_ai', text: spyCase.opening,
+        goal: 'opening: build trust, invite details', delivery: spyCase.delivery.mode,
+        t: new Date().toISOString() });
+    }
   }
   return spyCase;
 }

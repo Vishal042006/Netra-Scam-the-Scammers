@@ -7,7 +7,7 @@
 <header>
   <div class="brand"><div class="logo">🕵️</div><div>
     <h1>NETRA <span>AI SPY</span></h1>
-    <p>Scam the Scammers: give suspect number/link — Netra spy talks, finds the network, gives full details to police · TN Police Hackathon 2026</p></div>
+    <p>Scam the Scammers: scammer message/call vandha podhum — number kudukka theva illa. Netra pesi, network kandupidichu, full details police-ku kudukum · TN Police Hackathon 2026</p></div>
     <div class="engine" id="engine" title="LLM engine">engine…</div></div>
   <div class="head-actions">
     <button id="btn-demo" class="primary">▶ Load live feed demo</button>
@@ -18,7 +18,8 @@
   <div id="feed-status" class="feed-status" aria-live="polite"></div>
   <div id="stats" class="stats"></div>
   <nav class="tabs" role="tablist">
-    <button data-tab="spy" class="active">🕵️ Spy Console</button>
+    <button data-tab="incoming" class="active">📥 Incoming / Voice</button>
+    <button data-tab="spy">🕵️ Spy Console</button>
     <button data-tab="public">🏠 Public / மக்கள்</button>
     <button data-tab="officer">👮 Officer</button>
     <button data-tab="thoon">🪤 Netra Honeypot</button>
@@ -26,7 +27,66 @@
   </nav>
 </header>
 <main>
-<section id="tab-spy" class="tab active">
+<section id="tab-incoming" class="tab active">
+  <div class="warn">📥 <b>Incoming-first:</b> scammer WhatsApp/Telegram message illa call Netra-ku varum → auto-case + intel extract → officer <b>Approve &amp; Auto-Engage</b> → Netra adhuve pesi full details collect pannum. Number type panna theva illa. Test/consenting only; AI never OTP/panam anupaadhu.</div>
+  <div class="grid3">
+    <div class="glass panel"><h3>📥 Incoming queue <span id="incoming-pending" class="pill high"></span></h3>
+      <div id="incoming-cases"><p class="muted">Incoming message/call vandha inga varum…</p></div>
+      <h3>🧪 Demo incoming (webhook maari)</h3>
+      <textarea id="sim-text" rows="3" placeholder="Scammer message inga paste pannunga — e.g. TCS internship selected, training fee 3500 pay to hr@okaxis"></textarea>
+      <div class="row wrap"><button id="sim-send" class="primary">📥 Incoming message anupu</button>
+      <label class="muted"><input type="checkbox" id="sim-auto" style="width:auto"> Officer pre-authorise auto-engage</label></div>
+    </div>
+    <div class="glass panel"><h3>↪️ Public forward — makkal forward panraanga</h3>
+      <p class="muted">Doubt message-a forward/paste pannunga. Netra verdict sollum, case create pannum, officer approve panna andha scammer kitta pesum.</p>
+      <textarea id="fwd-text" rows="4" placeholder="Forwarded WhatsApp / SMS message inga paste pannunga…"></textarea>
+      <div class="row wrap"><button id="fwd-send" class="primary big">↪️ Forward to Netra</button></div>
+      <div id="fwd-verdict" aria-live="assertive"></div>
+      <h3>💬 Selected case conversation</h3>
+      <div id="incoming-status" class="muted">Queue-la case select pannunga.</div>
+      <div class="row wrap"><button id="i-approve" class="primary">✅ Approve &amp; Auto-Engage</button>
+      <button id="i-report" class="btn">📄 Police report</button></div>
+      <div id="incoming-chat" class="wa-chat"></div>
+      <div class="row"><input id="incoming-next" placeholder="Scammer adutha message (demo)…">
+      <button id="i-next" class="primary">Incoming</button></div>
+    </div>
+    <div class="glass panel"><h3>🧠 Intel + scam script</h3><div id="incoming-intel"></div></div>
+  </div>
+
+  <div class="glass panel call-panel">
+    <h3>📞 Voice call demo — scammer call panna, Netra pesum</h3>
+    <p class="muted">Caller pesuradhu mic-la (Tamil) illa type panni anupunga → Netra script kandupidichu, details extract panni, <b>Tamil voice-la badhil pesum</b>. Recording indha browser-laye irukum; transcript + intel save aagum.</p>
+    <div class="row wrap">
+      <input id="voice-from" placeholder="Caller number (optional, demo)" style="flex:1">
+      <select id="voice-persona" class="spy-sel"><option value="">Auto victim persona</option></select>
+      <select id="voice-lang" class="spy-sel"><option value="ta-IN">🎤 Tamil (ta-IN)</option><option value="en-IN">English (en-IN)</option></select>
+      <label class="muted"><input type="checkbox" id="voice-speak" checked style="width:auto"> Netra voice-la pesum</label>
+    </div>
+    <div class="row wrap">
+      <button id="v-start" class="primary big">📞 Call varudhu — Start</button>
+      <button id="v-approve" class="primary big">✅ Answer / Approve</button>
+      <button id="v-mic" class="btn big">🎤 Caller pesunga</button>
+      <button id="v-record" class="btn">⏺ Record mic</button>
+      <button id="v-end" class="btn danger">📴 End call</button>
+      <span id="voice-timer" class="pill">00:00</span><span id="voice-status" class="muted"></span>
+    </div>
+    <audio id="voice-audio" controls hidden></audio>
+    <div class="row wrap">
+      <button class="btn sample-call" data-text="I am Inspector Verma, CBI Delhi. Your Aadhaar used in money laundering case. Digital arrest, do not disconnect, do not tell family.">▶ Sample: Digital arrest</button>
+      <button class="btn sample-call" data-text="Sir, your bank account KYC pending, account block aagum. OTP sollunga, verify pannidalam.">▶ Sample: KYC / OTP</button>
+      <button class="btn sample-call" data-text="Congratulations, TCS internship selected. Training fee 3500 pay pannunga hr.tcs@okaxis ku, offer letter anupuren.">▶ Sample: Fake internship</button>
+    </div>
+    <div class="row"><input id="voice-text" placeholder="Caller pesinadhu type pannunga (mic illana)…">
+    <button id="v-turn" class="primary">Caller sonnaachu →</button></div>
+    <div class="grid3">
+      <div><h3>📝 Call recording transcript</h3><div id="voice-transcript" class="wa-chat"></div></div>
+      <div><h3>🎭 Scam script</h3><div id="voice-script"></div></div>
+      <div><h3>🧠 Call intel</h3><div id="voice-intel"></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="tab-spy" class="tab">
   <div class="warn">⚠️ <b>Test / consenting numbers only.</b> Officer approves before Netra sends anything. AI never sends money, OTP, password. Real operations need legal authorisation.</div>
   <div class="glass panel spy-target">
     <h3>🎯 Suspect number / link kudunga — Netra spy poi pesum</h3>

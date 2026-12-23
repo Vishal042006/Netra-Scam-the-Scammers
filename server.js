@@ -18,6 +18,8 @@ const { extractAll, buildProfile } = require('./src/shared');
 const { newSpyCase, approveSpy, handleIncoming } = require('./src/spy/spy');
 const { verifyWhatsAppWebhook, parseWhatsAppWebhook, parseTelegramUpdate,
   connectorStatus, startTelegramPolling } = require('./src/spy/connectors');
+const { routeIncoming, publicForward, autoEngageEnabled } = require('./src/incoming/incoming');
+const { newVoiceCase, approveVoice, voiceTurn, endVoiceCall } = require('./src/incoming/voice');
 
 const PORT = process.env.PORT || 4175;
 let state = null;            // Valai pipeline result
@@ -60,7 +62,8 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   const p = url.pathname;
   try {
-    if (p === '/api/health') return send(res, 200, { status: 'ok', app: 'netra', version: '2.0.0', engine: engineStatus() });
+    if (p === '/api/health') return send(res, 200, { status: 'ok', app: 'netra', version: '3.0.0', mode: 'incoming-first',
+      autoEngage: autoEngageEnabled(), engine: engineStatus() });
     if (p === '/api/engine') return send(res, 200, engineStatus());
 
     // ---- Shared layer ----
@@ -240,20 +243,74 @@ const server = http.createServer(async (req, res) => {
       }
       return send(res, 200, c);
     }
-    // Webhooks: unknown sender -> pending case, NO auto-reply until officer approves.
+    // ---- Netra v3 incoming-first: message/call comes TO Netra ----
+    const ctx = () => ({ records: state?.records || [], cases: allCases() });
+    function makeReport(c) {
+      const corr = correlate(allCases());
+      const report = { policeIntelligence: policeReport(c, corr), case: c, correlations: corr,
+        script: c.script || null, incomingRisk: c.incomingRisk || null,
+        callTranscript: c.call?.transcript || null, callSummary: c.call?.summary || null,
+        sharedProfile: buildProfile({ records: state?.records || [], clusters: state?.clusters || [], cases: allCases() }),
+        audit: auditLog.filter((a) => String(a.detail).includes(c.id)), exportedAt: new Date().toISOString(),
+        note: 'Test/consenting numbers only unless legally authorised. Leads require officer verification.' };
+      report.sha256 = hashEvidence(report);
+      return report;
+    }
+    if (p === '/api/incoming' && req.method === 'GET') {
+      const cases = Object.values(spyCases).filter((c) => c.origin && c.origin !== 'target');
+      return send(res, 200, { cases, pending: cases.filter((c) => c.status === 'pending_approval').length,
+        autoEngage: autoEngageEnabled(), connectors: connectorStatus() });
+    }
+    if (p === '/api/incoming/forward' && req.method === 'POST') {
+      const b = await readBody(req);
+      try {
+        const r = await publicForward(spyCases, b, ctx());
+        audit('incoming-forward', `${r.case.id} verdict=${r.verdict} score=${r.score}`);
+        return send(res, 201, r);
+      } catch (e) { return send(res, 400, { error: e.message }); }
+    }
+    if (p === '/api/incoming/simulate' && req.method === 'POST') {
+      // Demo incoming (judges, no webhook keys): same pipeline as real webhook.
+      const b = await readBody(req);
+      if (!b.text) return send(res, 400, { error: 'Incoming message text venum' });
+      const r = await routeIncoming(spyCases,
+        { channel: b.channel || 'whatsapp', from: b.from || '919000011111', name: b.name || 'Demo sender',
+          text: b.text, messageId: b.messageId || '', source: 'simulate', personaId: b.personaId },
+        ctx(), { autoEngage: !!b.autoEngage });
+      audit('incoming-simulate', `${r.case.id} replied=${r.replied} auto=${!!r.autoEngaged}`);
+      return send(res, 201, r);
+    }
+    // Voice call demo: caller speaks -> transcript -> script/intel -> TTS reply
+    if (p === '/api/voice/start' && req.method === 'POST') {
+      const b = await readBody(req);
+      const c = newVoiceCase(b, ctx()); spyCases[c.id] = c;
+      audit('voice-start', c.id);
+      return send(res, 201, c);
+    }
+    const vm = p.match(/^\/api\/voice\/([^/]+)\/(approve|turn|end|report)$/);
+    if (vm) {
+      const c = spyCases[vm[1]];
+      if (!c || c.origin !== 'voice_call') return send(res, 404, { error: 'voice case not found' });
+      const b = await readBody(req);
+      if (vm[2] === 'approve') { const r = await approveVoice(c); audit('voice-approved', c.id); return send(res, 200, r); }
+      if (vm[2] === 'turn') {
+        try { const r = await voiceTurn(c, b.transcript || b.text || '');
+          audit('voice-turn', `${c.id} replied=${r.replied} script=${r.script.script}`);
+          return send(res, 200, r);
+        } catch (e) { return send(res, 400, { error: e.message }); }
+      }
+      if (vm[2] === 'end') { endVoiceCall(c); audit('voice-end', c.id); return send(res, 200, c); }
+      if (vm[2] === 'report') { audit('voice-report', c.id); return send(res, 200, makeReport(c)); }
+    }
+    // Webhooks: unknown sender -> auto-case (pending). Officer approve ->
+    // auto-engage reply; NETRA_AUTO_ENGAGE=1 pre-authorises test numbers.
     async function routeWebhook(msgs) {
       const results = [];
       for (const msg of msgs) {
-        let c = Object.values(spyCases).find((x) => x.channel === msg.channel &&
-          (x.target.phone === msg.from || x.target.address === msg.from));
-        if (!c) {
-          c = newSpyCase({ target: msg.from, channel: msg.channel, context: msg.text },
-            { records: state?.records || [], cases: allCases() });
-          spyCases[c.id] = c; audit('spy-webhook-new-sender', `${c.id} ${msg.channel}`);
-        }
-        const r = await handleIncoming(c, msg.text, { from: msg.from });
-        audit('spy-webhook', `${c.id} replied=${r.replied}`);
-        results.push({ caseId: c.id, status: c.status, replied: r.replied });
+        const r = await routeIncoming(spyCases, { ...msg, source: 'webhook' }, ctx());
+        audit('incoming-webhook', `${r.case.id} ${msg.channel} created=${r.created} replied=${r.replied} dup=${!!r.duplicate}`);
+        results.push({ caseId: r.case.id, status: r.case.status, created: r.created,
+          replied: r.replied, duplicate: !!r.duplicate, autoEngaged: !!r.autoEngaged });
       }
       return results;
     }
@@ -282,10 +339,8 @@ if (require.main === module) server.listen(PORT, () => {
   console.log(`Netra AI Spy running at http://localhost:${PORT} (engine: ${engineStatus().mode})`);
   if (process.env.TELEGRAM_POLLING === '1' && process.env.TELEGRAM_BOT_TOKEN) {
     startTelegramPolling(async (msg) => {
-      let c = Object.values(spyCases).find((x) => x.channel === 'telegram' && x.target.address === msg.from);
-      if (!c) { c = newSpyCase({ target: msg.from, channel: 'telegram', context: msg.text },
-        { records: state?.records || [], cases: allCases() }); spyCases[c.id] = c; }
-      await handleIncoming(c, msg.text, { from: msg.from });
+      await routeIncoming(spyCases, { ...msg, source: 'webhook' },
+        { records: state?.records || [], cases: allCases() });
     });
     console.log('Telegram polling on');
   }

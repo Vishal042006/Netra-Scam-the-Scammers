@@ -1,7 +1,7 @@
 {
   "name": "netra",
-  "version": "2.0.0",
-  "description": "Netra AI Spy \u2014 Scam the Scammers. Officer gives suspect phone/link; Netra investigates, then auto-converses on WhatsApp/Telegram as an innocent victim and collects gang identity, payment accounts and network for TN Police.",
+  "version": "3.0.0",
+  "description": "Netra AI Spy v3 incoming-first \u2014 Scam the Scammers. Scammer message/call comes to Netra (WhatsApp/Telegram webhook, public forward, voice call); Netra auto-creates case, officer approves, AI talks as innocent victim, collects gang identity/payment/network for TN Police.",
   "main": "server.js",
   "type": "commonjs",
   "license": "MIT",

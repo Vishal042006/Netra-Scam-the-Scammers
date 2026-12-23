@@ -163,8 +163,10 @@ async function loadConnectors() {
       `<span class="pill ${c.whatsapp.configured ? 'low' : 'high'}">WhatsApp: ${esc(c.whatsapp.mode)}</span>` +
       `<span class="pill ${c.telegram.configured ? 'low' : 'high'}">Telegram: ${esc(c.telegram.mode)}</span>`;
     const e = await api('/api/engine');
-    $('#spy-persona').innerHTML = '<option value="">Auto victim persona</option>' +
+    const personaOpts = '<option value="">Auto victim persona</option>' +
       (e.victimPersonas || []).map((p) => `<option value="${esc(p.id)}">${esc(p.name)} ${p.age}, ${esc(p.city)} — ${esc(p.job)}</option>`).join('');
+    $('#spy-persona').innerHTML = personaOpts;
+    const vp = $('#voice-persona'); if (vp) vp.innerHTML = personaOpts;
   } catch { /* noop */ }
 }
 function renderSpy() {
@@ -225,3 +227,169 @@ spyTimer = setInterval(async () => {
     if (fresh && fresh.messages.length !== spyCase.messages.length) { spyCase = fresh; renderSpy(); } } catch { /* noop */ }
 }, 4000);
 loadConnectors().then(renderSpyCases).catch(() => {});
+
+// ---- Netra v3 incoming-first + voice call demo ----
+let incomingCase = null, voiceCase = null, voiceTimerInt = null, voiceSec = 0;
+let mediaRecorder = null, recordedChunks = [];
+function intelHtml(c) {
+  const script = c.script || {};
+  return `<div class="rec"><b>${esc(script.script || c.classification || '—')}</b>` +
+    (script.confidence ? ` <span class="pill">confidence ${Math.round(script.confidence * 100)}%</span>` : '') +
+    (c.incomingRisk ? `<span class="pill ${c.incomingRisk.verdict === 'danger' ? 'crit' : c.incomingRisk.verdict === 'suspicious' ? 'high' : 'low'}">risk ${c.incomingRisk.score}/100</span>` : '') +
+    ((script.markers || []).map((m) => `<div>• ${esc(m.label)}</div>`).join('')) + '</div>' +
+    ((c.extracted || []).map((e) => `<span class="pill">${esc(e.type)}: ${esc(e.value)}</span>`).join('') ||
+      '<p class="muted">Intel pesum bodhu collect aagum…</p>');
+}
+function renderIncoming() {
+  if (!incomingCase) return; const c = incomingCase;
+  $('#incoming-status').innerHTML = `<b>${esc(c.label)}</b> · <span class="pill">${esc(c.status)}</span>` +
+    `<span class="pill">${esc(c.origin || '')}</span><span class="pill">victim: ${esc(c.victimPersona?.name)} ${c.victimPersona?.age}, ${esc(c.victimPersona?.city)}</span>` +
+    (c.status === 'pending_approval' ? '<div class="warn">Approve panna Netra indha message-ku badhil pesi, adutha messages-kum auto-reply pannum.</div>' : '');
+  $('#incoming-chat').innerHTML = c.messages.map((m) =>
+    `<div class="msg ${esc(m.from)}">${esc(m.text)}<small>${m.from === 'honeypot_ai' ? '🕵️ Netra' : m.from === 'officer' ? '👮 Officer' : '🎯 Scammer'}${m.goal ? ' · ' + esc(m.goal) : ''}</small></div>`).join('')
+    || '<p class="muted">Message innum illa.</p>';
+  $('#incoming-chat').scrollTop = 1e9;
+  $('#incoming-intel').innerHTML = intelHtml(c);
+}
+async function renderIncomingQueue() {
+  try {
+    const { cases, pending, autoEngage } = await api('/api/incoming');
+    $('#incoming-pending').textContent = pending ? pending + ' pending approval' : '';
+    $('#incoming-cases').innerHTML = (autoEngage ? '<div class="warn">Auto-engage pre-authorised (NETRA_AUTO_ENGAGE=1, test numbers)</div>' : '') +
+      (cases.slice().reverse().map((c) =>
+        `<div class="rec"><b>${esc(c.label)}</b><br><span class="pill">${esc(c.status)}</span>` +
+        `<span class="pill">${esc(c.script?.script || c.classification)}</span>` +
+        (c.incomingRisk ? `<span class="pill">risk ${c.incomingRisk.score}</span>` : '') +
+        `<br><button onclick="pickIncoming('${esc(c.id)}')">Open</button>` +
+        (c.status === 'pending_approval' ? ` <button class="primary" onclick="approveIncoming('${esc(c.id)}')">✅ Approve &amp; Auto-Engage</button>` : '') +
+        '</div>').join('') || '<p class="muted">Incoming message/call vandha inga varum…</p>');
+    if (incomingCase) {
+      const fresh = cases.find((c) => c.id === incomingCase.id);
+      if (fresh && fresh.messages.length !== incomingCase.messages.length) { incomingCase = fresh; renderIncoming(); }
+    }
+  } catch { /* noop */ }
+}
+window.pickIncoming = async (id) => {
+  const { cases } = await api('/api/incoming');
+  incomingCase = cases.find((c) => c.id === id); renderIncoming();
+};
+window.approveIncoming = async (id) => {
+  incomingCase = await post(`/api/spy/${id}/approve`);
+  renderIncoming(); renderIncomingQueue();
+};
+$('#i-approve').onclick = () => { if (incomingCase) approveIncoming(incomingCase.id); else alert('Queue-la case select pannunga'); };
+$('#i-next').onclick = async () => {
+  const t = $('#incoming-next').value.trim(); if (!t || !incomingCase) return;
+  $('#incoming-next').value = '';
+  const r = await post(`/api/spy/${incomingCase.id}/incoming`, { text: t });
+  incomingCase = r.case || r; renderIncoming(); renderIncomingQueue();
+  if (r.replied === false) alert(r.reason);
+};
+$('#i-report').onclick = async () => {
+  if (!incomingCase) return alert('Case select pannunga');
+  const r = await api(`/api/spy/${incomingCase.id}/report`);
+  $('#incoming-intel').innerHTML = `<div class="rec"><b>Police Intelligence Report</b><pre style="white-space:pre-wrap;font-size:12px">${esc(JSON.stringify(r.policeIntelligence, null, 2))}</pre><small>SHA-256 ${esc(r.sha256)}</small></div>`;
+};
+$('#sim-send').onclick = async () => {
+  const text = $('#sim-text').value.trim(); if (!text) return alert('Scammer message paste pannunga');
+  const r = await post('/api/incoming/simulate', { text, channel: 'whatsapp', autoEngage: $('#sim-auto').checked });
+  incomingCase = r.case; $('#sim-text').value = ''; renderIncoming(); renderIncomingQueue();
+};
+$('#fwd-send').onclick = async () => {
+  const text = $('#fwd-text').value.trim(); if (!text) return alert('Forward message paste pannunga');
+  const r = await post('/api/incoming/forward', { text, channel: 'whatsapp', reporter: 'public' });
+  incomingCase = r.case;
+  $('#fwd-verdict').innerHTML = `<div class="verdict ${esc(r.verdict)}"><b>${esc(r.verdictTanglish)}</b><br>` +
+    `<small>Score ${r.score}/100 · ${esc(r.script.script)} · ${(r.reasons || []).map(esc).join('; ')}<br>${esc(r.nextStep)}</small></div>`;
+  speak(r.verdictTanglish.replace(/[^a-zA-Z0-9 .,!?-]/g, ''));
+  renderIncoming(); renderIncomingQueue();
+};
+setInterval(() => { if ($('#tab-incoming').classList.contains('active')) renderIncomingQueue(); }, 4000);
+renderIncomingQueue();
+
+// Voice call demo: browser STT (ta-IN) + TTS Tamil + local mic recording
+function speakTamil(text) {
+  if (!$('#voice-speak').checked) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ta-IN'; u.rate = 0.95;
+    const v = speechSynthesis.getVoices().find((x) => x.lang && x.lang.startsWith('ta'));
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  } catch { /* TTS unsupported */ }
+}
+function renderVoice() {
+  if (!voiceCase) return; const c = voiceCase;
+  $('#voice-status').textContent = `${c.label} · ${c.status} · victim: ${c.victimPersona?.name}, ${c.victimPersona?.city}`;
+  const tr = c.call?.transcript || [];
+  $('#voice-transcript').innerHTML = tr.map((t) =>
+    `<div class="msg ${t.speaker === 'netra' ? 'honeypot_ai' : 'scammer_sim'}">${esc(t.text)}` +
+    `<small>${t.speaker === 'netra' ? '🕵️ Netra pesudhu' : '📞 Caller'} · ${Math.floor(t.tSec / 60)}:${String(t.tSec % 60).padStart(2, '0')}${t.goal ? ' · ' + esc(t.goal) : ''}</small></div>`).join('')
+    || '<p class="muted">Call transcript inga varum…</p>';
+  $('#voice-transcript').scrollTop = 1e9;
+  $('#voice-script').innerHTML = intelHtml({ ...c, extracted: [] });
+  $('#voice-intel').innerHTML = (c.extracted || []).map((e) => `<span class="pill">${esc(e.type)}: ${esc(e.value)}</span>`).join('')
+    || '<p class="muted">Pesum bodhu UPI/phone/link collect aagum…</p>';
+  if (c.call?.summary) $('#voice-intel').innerHTML +=
+    `<div class="rec"><b>Call summary</b><pre style="white-space:pre-wrap;font-size:12px">${esc(JSON.stringify(c.call.summary, null, 2))}</pre></div>`;
+}
+function startVoiceTimer() {
+  voiceSec = 0; clearInterval(voiceTimerInt);
+  voiceTimerInt = setInterval(() => { voiceSec++;
+    $('#voice-timer').textContent = String(Math.floor(voiceSec / 60)).padStart(2, '0') + ':' + String(voiceSec % 60).padStart(2, '0');
+  }, 1000);
+}
+$('#v-start').onclick = async () => {
+  voiceCase = await post('/api/voice/start', { from: $('#voice-from').value.trim(),
+    personaId: $('#voice-persona').value || undefined });
+  startVoiceTimer(); renderVoice(); renderIncomingQueue();
+  $('#voice-status').textContent += ' — Answer/Approve pannunga, aprom caller pesalam.';
+};
+$('#v-approve').onclick = async () => {
+  if (!voiceCase) return alert('First Call Start pannunga');
+  const r = await post(`/api/voice/${voiceCase.id}/approve`);
+  voiceCase = r.case; renderVoice(); speakTamil(r.spokenReply);
+};
+async function voiceTurnSend(text) {
+  if (!voiceCase) return alert('First Call Start pannunga');
+  if (!text) return;
+  const r = await post(`/api/voice/${voiceCase.id}/turn`, { transcript: text });
+  voiceCase = r.case; renderVoice(); renderIncomingQueue();
+  if (r.replied) speakTamil(r.spokenReply); else alert(r.reason);
+}
+$('#v-turn').onclick = () => { const t = $('#voice-text').value.trim(); $('#voice-text').value = ''; voiceTurnSend(t); };
+$('#voice-text').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#v-turn').click(); });
+document.querySelectorAll('.sample-call').forEach((b) => b.onclick = () => voiceTurnSend(b.dataset.text));
+$('#v-mic').onclick = () => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return alert('Indha browser-la voice recognition illa (Chrome use pannunga) — type panni anupunga');
+  const r = new SR(); r.lang = $('#voice-lang').value; r.interimResults = true;
+  r.onresult = (e) => {
+    const t = [...e.results].map((x) => x[0].transcript).join('');
+    $('#voice-text').value = t;
+    if (e.results[e.results.length - 1].isFinal) { $('#voice-text').value = ''; voiceTurnSend(t); }
+  };
+  r.onerror = (e) => alert('Mic error: ' + e.error + ' — permission check pannunga, illa type pannunga');
+  r.start(); $('#voice-status').textContent = '🎤 Kekuren… caller pesunga (' + r.lang + ')';
+};
+$('#v-record').onclick = async () => {
+  if (mediaRecorder && mediaRecorder.state === 'recording') { mediaRecorder.stop(); $('#v-record').textContent = '⏺ Record mic'; return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    recordedChunks = []; mediaRecorder = new MediaRecorder(stream);
+    mediaRecorder.ondataavailable = (e) => recordedChunks.push(e.data);
+    mediaRecorder.onstop = () => {
+      const url = URL.createObjectURL(new Blob(recordedChunks, { type: 'audio/webm' }));
+      const a = $('#voice-audio'); a.src = url; a.hidden = false;
+      stream.getTracks().forEach((t) => t.stop());
+    };
+    mediaRecorder.start(); $('#v-record').textContent = '⏹ Stop recording';
+  } catch { alert('Mic permission illa — recording skip, transcript dhaan record'); }
+};
+$('#v-end').onclick = async () => {
+  if (!voiceCase) return;
+  clearInterval(voiceTimerInt); try { speechSynthesis.cancel(); } catch { /* noop */ }
+  voiceCase = await post(`/api/voice/${voiceCase.id}/end`);
+  renderVoice(); renderIncomingQueue();
+};
