@@ -1,15 +1,16 @@
+const { intelCoverage, detectTactics } = require('./intel');
 // Fake internship / paid internship / job scam specialization.
 // Extracts company impersonation, HR identity, fee structure + standard ids,
 // and builds a police intelligence report from a case.
 const COMPANIES=['TCS','Infosys','Wipro','HCL','Tech Mahindra','Cognizant','Accenture','Amazon','Google','Microsoft','Zoho','Freshworks','Flipkart','Swiggy','Zomato','Paytm','PhonePe','Razorpay','Target','Visa','Adobe','Oracle','IBM','Capgemini','LTIMindtree','Mphasis','Hexaware','Virtusa','Persistent','Coforge','SBI','HDFC','ICICI','Axis Bank'];
 function extractInternship(text,msgId){
   const out=[];const add=(type,value,cls='claim')=>{if(value&&!out.some(x=>x.type===type&&x.value.toLowerCase()===String(value).toLowerCase()))out.push({type,value:String(value),classification:cls,sourceMessageId:msgId,evidence:text.slice(0,240)})};
-  for(const co of COMPANIES){ if(new RegExp('\\b'+co.replace(/ /g,'\\s')+'\\b','i').test(text)) add('impersonated_company',co); }
-  const hr=text.match(/(?:I am|myself|HR(?:\s+executive)?|recruiter|talent acquisition)[:\s]+([A-Z][a-z]+(?:\s[A-Z][a-z]+)?)/);
+  for(const co of COMPANIES){ const re=new RegExp('(?<![@\\w])'+co.replace(/ /g,'\\s')+'(?![\\w])','i'); if(re.test(text)) add('impersonated_company',co); }
+  const hr=text.match(/(?:HR(?:\s+executive|\s+manager)?|recruiter|talent acquisition)[:\s]+([A-Z][a-z]+(?:\s[A-Z][a-z]+)?)/);
   if(hr)add('hr_identity_claim',hr[1]);
   const feeRe=/(training fee|registration fee|security deposit|laptop deposit|offer letter fee|joining fee|caution deposit|kit fee|id card fee|verification fee|processing fee|refundable deposit)[^\d₹Rs]{0,30}(?:Rs\.?|₹)?\s*([\d,]{3,7})/gi;
   let m; while((m=feeRe.exec(text))) add('fee_demand',`${m[1].toLowerCase()}: ₹${m[2]}`,'observed');
-  const stipend=text.match(/(?:stipend|salary|pay)[^\d₹Rs]{0,25}(?:Rs\.?|₹)?\s*([\d,]{4,7})\s*(?:per month|\/month|monthly)?/i);
+  const stipend=text.match(/(?:stipend|salary)[^\d₹Rs]{0,25}(?:Rs\.?|₹)?\s*([\d,]{4,7})\s*(?:per month|\/month|monthly)?/i);
   if(stipend)add('promised_stipend','₹'+stipend[1]);
   if(/offer letter/i.test(text))add('offer_letter_claim',/fake|sample/i.test(text)?'offer letter mentioned (verify authenticity)':'offer letter promised/sent','claim');
   if(/internship/i.test(text))add('scam_vector','internship');
@@ -46,8 +47,15 @@ function policeReport(c,correlations){
     ...by('hr_identity_claim').map(v=>({role:'HR impersonator',identity:v})),
     ...by('handle').map(v=>({role:'channel handle',identity:v}))];
   const script=(c.messages||[]).filter(m=>m.from==='scammer_sim').map(m=>m.text);
+  const coverage=intelCoverage(c.extracted||[]);
+  const tactics=detectTactics(script.join('\n'));
+  const timeline=(c.messages||[]).map(m=>({t:m.t||null,from:m.from,text:String(m.text||'').slice(0,300),
+    goal:m.goal||null,intent:m.intent||null}));
+  const evidenceTable=(c.extracted||[]).map(e=>({type:e.type,value:e.value,
+    classification:e.classification||'observed',sourceMessageId:e.sourceMessageId||null,
+    quote:String(e.evidence||'').slice(0,200)}));
   return {
-    title:'Thoon Police Intelligence Report',
+    title:'Netra Police Intelligence Report',
     caseId:c.id, classification:c.classification, intent:c.intent||null,
     impersonatedCompanies:by('impersonated_company'),
     gangNetwork:{roles,channels:[...new Set([...by('channel'),c.platform])],
@@ -59,6 +67,12 @@ function policeReport(c,correlations){
     victimTargeting:{vector:by('scam_vector'),personaPlayed:c.victimPersona?`${c.victimPersona.name}, ${c.victimPersona.age}, ${c.victimPersona.city}, ${c.victimPersona.job}`:null,
       likelyTargets:'students/freshers seeking internships, especially paid-internship seekers'},
     scriptEvidence:script,
+    intelCoverage:{score:coverage.score,captured:coverage.captured,
+      missing:coverage.missing.map(m=>({key:m.key,label:m.label,nextAsk:m.ask}))},
+    tacticsUsed:tactics, timeline, evidenceTable,
+    amountsMentioned:by('amount_demand'), deadlinesClaimed:by('deadline_claim'),
+    accountHolderClaims:by('account_holder_claim'), companyClaims:by('company_claim'),
+    networkContacts:by('network_contact'),
     linkedClusters:correlations||[],
     extracted:c.extracted,
     recommendation:'Verify impersonated company via official domain; freeze-list money accounts for bank/UPI dispute; takedown websites/handles after officer verification. Leads only — not proof of identity.',

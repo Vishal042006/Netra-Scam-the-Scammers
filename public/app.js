@@ -257,6 +257,10 @@ function showReport(el, r) {
       <dt>Case</dt><dd>${esc(intel.caseId || r.case?.id || '—')}</dd>
       <dt>Classification</dt><dd>${esc(intel.classification || r.case?.classification || '—')}</dd>
       <dt>Identifiers</dt><dd>${esc((intel.identifiers || r.case?.extracted || []).map((i) => `${i.type}: ${i.value}`).join(', ') || 'None extracted')}</dd>
+      ${intel.intelCoverage ? `<dt>Intel captured</dt><dd>${intel.intelCoverage.score}/100${intel.intelCoverage.missing?.length ? ' · still missing: ' + esc(intel.intelCoverage.missing.map((m) => m.key).join(', ')) : ' · checklist complete'}</dd>` : ''}
+      ${intel.tacticsUsed?.length ? `<dt>Tactics used</dt><dd>${esc(intel.tacticsUsed.map((t) => t.label).join('; '))}</dd>` : ''}
+      ${r.networkTrace ? `<dt>Network trace</dt><dd>${r.networkTrace.counts.nodes} nodes · ${r.networkTrace.counts.hubs} repeat/cross-source hubs · ${r.networkTrace.counts.moneyNodes} money nodes</dd>` : ''}
+      ${r.networkTrace?.exposure?.length ? `<dt>Exposure actions</dt><dd>${esc(r.networkTrace.exposure.slice(0, 6).map((e) => `${e.identifier} → ${e.action}`).join(' | '))}</dd>` : ''}
       <dt>Exported</dt><dd>${esc(fmtTime(r.exportedAt))}</dd>
       <dt>Evidence SHA-256</dt><dd class="hash">${esc(r.sha256 || '—')}</dd>
     </dl><p class="fineprint">${esc(r.note || 'Officer verification is required before enforcement.')}</p></article>`;
@@ -385,6 +389,8 @@ function intelHtml(c) {
     ${script.confidence ? `<span class="pill">pattern confidence ${Math.round(script.confidence * 100)}%</span>` : ''}
     ${c.incomingRisk ? `<span class="pill ${c.incomingRisk.verdict === 'danger' ? 'crit' : 'high'}">risk ${c.incomingRisk.score}/100</span>` : ''}
     ${(script.markers || []).map((m) => `<p>• ${esc(m.label)}</p>`).join('')}
+    ${c.coverage ? `<p><b>Intel captured ${c.coverage.score}/100</b>${c.coverage.missing?.length ? ' · Netra still needs: ' + esc(c.coverage.missing.join(', ')) : ' · checklist complete'}${c.phase ? ' · phase: ' + esc(c.phase.replace(/_/g, ' ')) : ''}</p>` : ''}
+    ${c.tactics?.length ? `<p>Pressure detected: ${esc(c.tactics.map((t) => t.label).join('; '))}</p>` : ''}
     ${(script.trends || []).map((t) => `<p class="warn-inline"><b>${esc(t.label)}.</b> ${esc(t.advice)}</p>`).join('')}
     ${feed ? `<p>${feed.feedListed ? '<b>Listed in a live threat feed.</b>' : 'Not found in the current threat feed.'} <span class="muted">${esc(feed.feed.source)}, ${feed.feed.indicatorCount} indicators.</span></p>` : ''}
     </article><h4>Extracted identifiers</h4>${pills(c.extracted || [], 'No identifiers extracted yet.')}`;

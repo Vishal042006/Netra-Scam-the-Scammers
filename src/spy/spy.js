@@ -122,7 +122,7 @@ async function approveSpy(spyCase, env = process.env, fetchFn) {
     const lastIncoming = [...spyCase.messages].reverse().find((m) => m.from === 'scammer_sim');
     if (lastIncoming) {
       const hp = await agentReply(spyCase, lastIncoming.text);
-      spyCase.turn++; spyCase.intent = hp.intent; spyCase.engine = hp.engine;
+      spyCase.turn++; spyCase.intent = hp.intent; spyCase.engine = hp.engine; spyCase.coverage = hp.coverage; spyCase.tactics = hp.tactics; spyCase.phase = hp.phase;
       spyCase.delivery = await deliver(spyCase, hp.reply, env, fetchFn);
       spyCase.messages.push({ id: 'm' + Date.now(), from: 'honeypot_ai', text: hp.reply,
         goal: hp.goal, intent: hp.intent, engine: hp.engine, emotion: hp.emotion,
@@ -151,7 +151,7 @@ async function handleIncoming(spyCase, text, { from = '', env = process.env, fet
   if (spyCase.status !== 'active')
     return { replied: false, reason: 'Case ' + spyCase.status + ' — officer approval required, no reply sent', extracted: ex };
   const hp = await agentReply(spyCase, text);
-  spyCase.turn++; spyCase.intent = hp.intent; spyCase.engine = hp.engine;
+  spyCase.turn++; spyCase.intent = hp.intent; spyCase.engine = hp.engine; spyCase.coverage = hp.coverage; spyCase.tactics = hp.tactics; spyCase.phase = hp.phase;
   const delivery = await deliver(spyCase, hp.reply, env, fetchFn);
   spyCase.messages.push({ id: mid + '-r', from: 'honeypot_ai', text: hp.reply, goal: hp.goal,
     intent: hp.intent, engine: hp.engine, emotion: hp.emotion, typingDelayMs: hp.typingDelayMs,

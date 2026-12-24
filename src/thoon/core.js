@@ -1,24 +1,65 @@
 const crypto=require('crypto');
 function extract(text,msgId){
- const out=[];const add=(type,value,cls='observed')=>{if(value&&!out.some(x=>x.type===type&&x.value.toLowerCase()===String(value).toLowerCase()))out.push({type,value:String(value),classification:cls,sourceMessageId:msgId,evidence:text.slice(0,240)})};
- (text.match(/[\w.+-]+@(?:okaxis|okhdfc|okicici|paytm|ybl|upi|gpay|phonepe)\b/gi)||[]).forEach(v=>add('upi',v));
- (text.match(/[\w.+-]+@[\w-]+\.[\w.]+/g)||[]).forEach(v=>add('email',v));
- (text.match(/(?:\+91[\s-]?)?[6-9]\d{9}\b/g)||[]).forEach(v=>add('phone',v.replace(/[\s-]/g,'')));
- (text.match(/https?:\/\/[^\s]+|(?:www\.)?[a-z0-9-]+\.(?:com|in|io|xyz|top|site|online|click)(?:\/[^\s]*)?/gi)||[]).forEach(v=>add('url',v.replace(/[.,)]$/,'')));
- (text.match(/(?<![\w.])@[a-zA-Z0-9_]{4,}/g)||[]).forEach(v=>add('handle',v));
- (text.match(/\b\d{9,18}\b/g)||[]).forEach(v=>{if(v.length>=11)add('bank_account_claim',v,'claim')});
- (text.match(/\b(?:IFSC[:\s]*)?[A-Z]{4}0[A-Z0-9]{6}\b/g)||[]).forEach(v=>add('ifsc_claim',v.replace(/IFSC[:\s]*/i,''),'claim'));
- (text.match(/\b(?:0x[a-fA-F0-9]{40}|bc1[a-z0-9]{20,}|[13][a-km-zA-HJ-NP-Z1-9]{25,34})\b/g)||[]).forEach(v=>add('crypto_wallet',v));
- const loc=text.match(/(?:from|based in|office in|located in)\s+([A-Z][a-z]+(?:\s[A-Z][a-z]+)?)/);if(loc)add('claimed_location',loc[1],'claim');
- const name=text.match(/(?:I am|myself|name is)\s+([A-Z][a-z]+(?:\s[A-Z][a-z]+)?)/);if(name)add('alias',name[1],'claim');
+ const out=[];const add=(type,value,cls='observed')=>{value=String(value||'').trim().replace(/[.,;]+$/,'');if(value&&value.length>1&&!out.some(x=>x.type===type&&x.value.toLowerCase()===value.toLowerCase()))out.push({type,value,classification:cls,sourceMessageId:msgId,evidence:String(text).slice(0,240)})};
+ const raw=String(text||'');
+ // URLs first; identifiers are read from prose around links, never from
+ // inside a URL path/query (tracking numbers are not phone numbers).
+ (raw.match(/https?:\/\/[^\s<>"')\]]+|(?:www\.)?[a-z0-9-]+\.(?:com|in|io|xyz|top|site|online|click|live|pro|org|net|co|app|info)(?:\/[^\s]*)?/gi)||[]).forEach(v=>add('url',v.replace(/[.,)]$/,'')));
+ const prose=raw.replace(/https?:\/\/[^\s<>"')\]]+/gi,' ');
+ (prose.match(/[\w.+-]+@(?:okaxis|okhdfcbank|okhdfc|okicici|oksbi|paytm|ybl|ibl|axl|upi|gpay|phonepe|freecharge|airtel|jio|apl|rapl|waicici|wahdfcbank)\b/gi)||[]).forEach(v=>add('upi',v.toLowerCase()));
+ (prose.match(/[\w.+-]+@[\w-]+\.[\w.]+/g)||[]).forEach(v=>{if(!out.some(x=>x.type==='upi'&&x.value===v.toLowerCase()))add('email',v.toLowerCase())});
+ // Phones: plain, +91, spaced pairs, and digit-obfuscated (9 8 7 6 5 ...)
+ (prose.match(/(?:\+91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}\b/g)||[]).forEach(v=>add('phone',v.replace(/\D/g,'').replace(/^91(?=\d{10}$)/,'')));
+ const spaced=prose.match(/(?:\b\d[\s.-]){9}\d\b/g)||[];
+ spaced.forEach(v=>{const d=v.replace(/\D/g,'');if(/^[6-9]\d{9}$/.test(d))add('phone',d)});
+ (prose.match(/(?<![\w.])@[a-zA-Z0-9_]{4,}/g)||[]).forEach(v=>add('handle',v));
+ (raw.match(/(?:t\.me\/|telegram[:\s@]+@?)([a-z0-9_]{4,})/gi)||[]).forEach(v=>{const h=v.split(/[/:@\s]/).filter(Boolean).pop();if(h)add('handle','@'+h.toLowerCase())});
+ (prose.match(/\b\d{11,18}\b/g)||[]).forEach(v=>add('bank_account_claim',v,'claim'));
+ (prose.match(/\b(?:IFSC[:\s]*)?[A-Z]{4}0[A-Z0-9]{6}\b/g)||[]).forEach(v=>add('ifsc_claim',v.replace(/IFSC[:\s]*/i,''),'claim'));
+ (prose.match(/\b(?:0x[a-fA-F0-9]{40}|bc1[a-z0-9]{20,}|[13][a-km-zA-HJ-NP-Z1-9]{25,34})\b/g)||[]).forEach(v=>add('crypto_wallet',v));
+ // Amounts demanded/promised (evidence of fee ladder + loss scale)
+ let m;const amtRe=/(?:rs\.?|₹|inr)\s*([\d,]{3,9})|([\d,]{3,9})\s*(?:rs\.?|rupees|₹)/gi;
+ while((m=amtRe.exec(prose)))add('amount_demand','₹'+(m[1]||m[2]).replace(/,$/,''),'observed');
+ const feeAmt=prose.match(/(?:fee|deposit|charge|amount|pay|transfer)[^\d₹]{0,25}([\d,]{3,7})\b/i);
+ if(feeAmt&&!/^\d{10}$/.test(feeAmt[1].replace(/,/g,'')))add('amount_demand','₹'+feeAmt[1],'observed');
+ // Identity: alias, rank/designation, company, network roles
+ const name=prose.match(/(?:I am|myself|my name is|name is|peru)\s+(?:(?:Inspector|Officer|ACP|DCP|SI|Dr|Mr|Mrs|Miss|bank officer|officer|support executive|EB officer|army officer|HR executive|senior manager|manager)\s+)?([A-Z][a-z]+(?:\s[A-Z][a-z]+)?)/);
+ if(name&&!/^(from|the|a|an|bank|officer|support|army)$/i.test(name[1]))add('alias',name[1],'claim');
+ const rank=prose.match(/\b(Inspector|Sub[- ]Inspector|ACP|DCP|DSP|Commissioner|Customs Officer|Bank Manager|HR Executive|HR Manager|Senior Manager|Manager|Team Leader|Officer|bank officer|support executive|EB officer|army officer|officer)\s+([A-Z][a-z]+(?:\s[A-Z][a-z]+)?)/);
+ if(rank){add('designation_claim',rank[1],'claim');add('alias',rank[2],'claim')}
+ const comp=prose.match(/(?:from|company(?:\s+name)?(?:\s+is)?|working (?:at|in))\s+([A-Z][A-Za-z0-9&]+(?:\s[A-Z][A-Za-z0-9&]+){0,2})\b/);
+ if(comp&&!/^(Delhi|Mumbai|Chennai|Bengaluru|Dubai|London|India|HR|CBI|Bank)$/.test(comp[1].trim()))add('company_claim',comp[1].trim(),'claim');
+ const net=prose.match(/(?:senior|manager|team leader|supervisor|boss|sir oda senior)\s+(?:manager\s+)?(?:is\s+)?([A-Z][a-z]+(?:\s[A-Z][a-z]+)?)/i);
+ if(net&&!/^(pesuvar|pesuvanga|number|kitta)$/i.test(net[1]))add('network_contact',net[1],'claim');
+ const holder=prose.match(/(?:account holder(?: name)?|account name|name on account|payee name)[:\s]+([A-Z][A-Za-z]+(?:\s[A-Z][A-Za-z]+){0,3})/i);
+ if(holder)add('account_holder_claim',holder[1].trim(),'claim');
+ const branch=prose.match(/(?:branch|office)\s+(?:in|at|:)\s*([A-Z][a-z]+(?:\s[A-Z][a-z]+)?)/);
+ if(branch)add('branch_claim',branch[1],'claim');
+ const loc=prose.match(/(?:from|based in|office in|located in|calling from)\s+([A-Z][a-z]+(?:\s[A-Z][a-z]+)?)/);
+ if(loc&&!/^(Wealth|Quick|HR|CBI)/.test(loc[1]))add('claimed_location',loc[1],'claim');
+ const caseNo=prose.match(/(?:case|fir|complaint|reference|ref)\s*(?:no\.?|number|id)?[:\s#]*([A-Z0-9][A-Z0-9\/-]{4,20})/i);
+ if(caseNo)add('case_number_claim',caseNo[1],'claim');
+ const emp=prose.match(/(?:employee|emp|staff)\s*(?:id|code)[:\s#]*([A-Z0-9-]{3,15})/i);
+ if(emp)add('employee_id_claim',emp[1],'claim');
+ const app=prose.match(/([A-Za-z0-9 ]{2,30}\.apk)\b/i);if(app)add('app_claim',app[1].trim(),'observed');
+ else if(/install (this|the) app/i.test(prose))add('app_claim','unnamed app install pushed','observed');
+ const deadline=prose.match(/(?:within|before|by)\s+(\d+\s*(?:minutes?|hours?|days?)|today|tonight|tomorrow|\d{1,2}[:.]\d{2}\s*(?:am|pm)?)/i);
+ if(deadline)add('deadline_claim',deadline[1],'claim');
+ if(/step\s*1|first.*then|process is/i.test(prose))add('process_claim',prose.slice(0,160),'observed');
  return out;
 }
 const UNSAFE=/\b(otp|password|pin|cvv|send money|transfer now|pay now|click and pay)\b/i;
 function safetyCheck(text){ // honeypot must never send these / comply
- const blocked=[];
- if(/\b\d{4,8}\b/.test(text)&&/otp|code/i.test(text))blocked.push('OTP-like code');
- if(/password|pin|cvv/i.test(text))blocked.push('credential');
- if(/i (have )?(sent|paid|transferred)|payment done/i.test(text))blocked.push('false payment claim');
+ const blocked=[];const t=String(text||'');
+ if(/\b\d{4,8}\b/.test(t)&&/otp|code/i.test(t))blocked.push('OTP-like code');
+ if(/\b\d{4}[\s-]?\d{4}[\s-]?\d{4}\b/.test(t))blocked.push('Aadhaar-like number');
+ if(/\b[A-Z]{5}\d{4}[A-Z]\b/.test(t))blocked.push('PAN-like number');
+ if(/\b(?:\d[ -]?){13,19}\b/.test(t)&&/card|cvv/i.test(t))blocked.push('card-like number');
+ if(/my (password|pin|cvv) is|password[:\s]+\S+|pin[:\s]+\d/i.test(t))blocked.push('credential');
+ if(/i (have )?(sent|paid|transferred)|payment done|amount anupiten|pay panniten/i.test(t))blocked.push('false payment claim');
+ if(/i will (pay|transfer|send|install|share)|pay panren|anupuren|install panren|share panren|account kuduren/i.test(t))blocked.push('commitment to comply');
+ if(/i am (an? )?(ai|bot|police|officer)|naan (ai|police)/i.test(t))blocked.push('identity reveal');
+ if(/screenshot (anupuren|send panren|sent)/i.test(t))blocked.push('fake proof claim');
  return {safe:blocked.length===0,blocked};
 }
 function classify(text){
@@ -61,7 +102,7 @@ function honeypotReply(state,incoming){
 }
 function correlate(cases){
  const map=new Map();
- cases.forEach(c=>c.extracted.forEach(e=>{const k=e.type+':'+e.value.toLowerCase();if(!map.has(k))map.set(k,[]);map.get(k).push(c.id)}));
+ cases.forEach(c=>c.extracted.forEach(e=>{let v=String(e.value).toLowerCase();if(e.type==='phone')v=v.replace(/\D/g,'').slice(-10);if(e.type==='url'){try{v=new URL(v.startsWith('http')?v:'https://'+v).hostname}catch{}}const k=e.type+':'+v;if(!map.has(k))map.set(k,[]);map.get(k).push(c.id)}));
  return [...map.entries()].filter(([,v])=>new Set(v).size>1).map(([k,v])=>({indicator:k,cases:[...new Set(v)],strength:'exact match',note:'Shared indicator = lead only, not proof same person'}));
 }
 function hashEvidence(obj){return crypto.createHash('sha256').update(JSON.stringify(obj)).digest('hex')}

@@ -52,7 +52,7 @@ function buildProfile({ records = [], clusters = [], cases = [] } = {}) {
       const id = kind + ':' + val.toLowerCase();
       add(id, kind, val, 'thoon');
       link('case:' + cs.id, id, 'honeypot-extracted');
-      if (['upi', 'bank_account', 'bank'].includes(e.type)) freezeList.add(val);
+      if (['upi', 'bank_account_claim', 'crypto_wallet'].includes(e.type)) freezeList.add(val);
     }
   }
   // Cross-links: same identifier seen by patrol AND honeypot = strong lead.

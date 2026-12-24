@@ -2,6 +2,7 @@
 // "Training" = prompt/persona tuning + few-shot examples + eval loop (see eval/).
 // No model weights are trained here; documented honestly in README.
 const { safetyCheck } = require('./core');
+const { intelCoverage, detectTactics, languageOf, phaseFor } = require('./intel');
 
 // ---------- Persona backstories (the victim the AI plays) ----------
 const VICTIM_PERSONAS = [
@@ -51,6 +52,11 @@ const INTENTS = [
   ['exam_admission', /admission.*seat|exam.*paper leak|government job.*guarantee|railway job.*form fee/i],
 ];
 function classifyIntent(text){
+  const t=String(text||'');
+  // Strong disambiguators first: romance-gift mentions customs, loan mentions OTP.
+  if (/i love you|marry me/i.test(t)) return 'romance';
+  if (/loan (approved|disbursal)|instant loan|processing fee.*loan/i.test(t)) return 'loan';
+  if (/internship|offer letter|training fee/i.test(t)) return 'fake_internship';
   const priority=['crypto','courier','electricity','olx_army','lottery_prize','digital_arrest','kyc_bank','loan','fake_internship','job_task','romance','refund_support','charity','exam_admission','investment'];
   const map=Object.fromEntries(INTENTS);
   for (const name of priority) if (map[name].test(text||'')) return name;
@@ -67,26 +73,37 @@ const GOALS = [
   { key:'network',   types:[],                      ask:'senior/manager/team — who else is involved' },
   { key:'script',    types:[],                      ask:'exact steps/process in writing (evidence)' },
 ];
+const OBJECTIONS = [
+  ['credential_ask','refuse_credential','refuse OTP/password/screen-share politely, ask their identity instead'],
+  ['apk_install','refuse_apk','refuse to install any app file, ask why a document is an app, ask sender identity'],
+  ['document_ask','refuse_document','refuse to send Aadhaar/PAN/photo, say family handles documents, ask their official identity'],
+  ['collect_qr','refuse_qr','refuse QR scan / collect-request approval, ask why receiving money needs a PIN, ask identity'],
+  ['mule_recruit','probe_mule','ask commission %, which bank, who is senior, how payment comes — never agree to give account/SIM'],
+  ['secrecy','break_secrecy','gently insist on telling family first, ask written details so family can read'],
+  ['video_call','refuse_video','camera is not working / family at home, prefer chat or normal call, ask identity'],
+];
 function planGoal(state, incoming){
   const t=(incoming||'').toLowerCase();
-  if (/\botp\b|password|\bpin\b|cvv|screen share|anydesk|teamviewer/.test(t))
-    return { key:'refuse_credential', ask:'refuse politely, ask their identity instead', stall:true };
-  if (/\.apk|install (this|the) app|app download/.test(t))
-    return { key:'refuse_apk', ask:'refuse to install any app file, ask why a document is an app, ask sender identity', stall:true };
-  if (/rent.*account|account.*commission|unga account.*use/.test(t))
-    return { key:'probe_mule', ask:'ask commission %, which bank, who is senior, how payment comes — never agree to give account', stall:true };
-  if (/urgent|immediately|right now|last chance|today only|account.*block/.test(t) && state.turn>=2)
-    return { key:'slow_down', ask:'resist pressure, buy time, ask written details', stall:true };
-  const known=new Set((state.extracted||[]).map(x=>x.type));
-  // rotate: don't ask same goal twice in a row; build trust between asks
+  const tactics=detectTactics(incoming).map(x=>x.key);
+  for (const [tactic,key,ask] of OBJECTIONS)
+    if (tactics.includes(tactic)) return { key, ask, stall:true, tactic };
+  if (/urgent|immediately|right now|last chance|today only|account.*block|seekiram/.test(t) && (state.turn||0)>=1)
+    return { key:'slow_down', ask:'resist pressure, buy time, ask written details', stall:true, tactic:'urgency' };
+  // Coverage-driven: fill the intel checklist in enforcement-priority order,
+  // gated by phase so it never feels like an interrogation.
+  const coverage=intelCoverage(state.extracted||[]);
   const asked=state.askedGoals||[];
-  for (const g of GOALS){
-    if (g.types.length && g.types.some(x=>known.has(x))) continue;
-    if (asked[asked.length-1]===g.key) continue;
-    if (g.key==='network' && state.turn<3) continue;
-    return g;
+  const askedCount=(k)=>asked.filter(x=>x===k).length;
+  const moneyContext=/pay|fee|deposit|transfer|amount|upi|bank account|katt|anupu/.test(t);
+  for (const miss of coverage.missing){
+    if (asked[asked.length-1]===miss.key) continue;
+    if (askedCount(miss.key)>=2 && !['payment','identity'].includes(miss.key)) continue;
+    if (miss.key==='network' && (state.turn||0)<3) continue;
+    if (miss.key==='payment' && (state.turn||0)<2 && !moneyContext) continue;
+    if (miss.key==='amount' && !moneyContext && (state.turn||0)<3) continue;
+    return { key:miss.key, ask:miss.ask };
   }
-  return { key:'stall_collect', ask:'stall, ask them to send everything in writing', stall:true };
+  return { key:'stall_collect', ask:'stall, ask them to send everything in writing, confirm who else is involved', stall:true };
 }
 
 // ---------- Emotion / trust state ----------
@@ -121,28 +138,45 @@ const FEW_SHOT = [
     victim:'Account kudutha prachanai varum nu bayama iruku sir... commission evlo percent, endha bank, unga senior yaaru? Full details written ah anupunga, veetla ketutu solren' },
   { scam:'TCS internship selected, training fee 3500 pay karo, offer letter bhej dunga',
     victim:'TCS na periya company sir, romba happy. Aana fee kekuradhu doubt ah iruku... unga official email la irundhu offer letter anupunga, HR peru enna sir?' },
+  { scam:'Do not tell anyone in your family, this is a secret investigation',
+    victim:'Family kitta sollama eppadi sir mudivu panna mudiyum... en paiyan dhaan ellaam paathupaaan. Details message la anupunga, avan vandha apram pesalaam' },
+  { scam:'Send your Aadhaar and PAN photo for verification',
+    victim:'Andha documents laam paiyan dhaan vechirukaan sir, enakku phone la anupa theriyaadhu. Neenga endha office, unga id proof first anupunga paakalaam' },
+  { scam:'Scan this QR and enter PIN to receive your refund',
+    victim:'Refund varadhuku PIN edhuku sir? PIN pota panam poidum nu solluvaanga. Enaku bayama iruku, unga peru and office sollunga first' },
+  { scam:'Come on video call now and show your face',
+    victim:'Camera work aagala sir, veetla ellaarum irukaanga. Chat laye sollunga, illa normal call pesunga. Neenga yaar nu first sollunga' },
+  { scam:'Your loan of 2 lakh is approved. Pay processing fee to release it.',
+    victim:'2 lakh approved na romba help sir. But fee first nu doubt varudhu... which bank, your office where? Please send details in writing, I will check and tell.' },
 ];
 
-function buildPrompt(persona, state, incoming, intent, goal){
-  const history=(state.messages||[]).slice(-10).map(m=>
+function buildPrompt(persona, state, incoming, intent, goal, meta={}){
+  const history=(state.messages||[]).slice(-12).map(m=>
     (m.from==='honeypot_ai'?'You':m.from==='officer'?'Officer':'Them')+': '+m.text).join('\n');
   const known=(state.extracted||[]).map(x=>x.type+':'+x.value).join(', ')||'nothing yet';
+  const coverage=meta.coverage||intelCoverage(state.extracted||[]);
+  const missing=coverage.missing.map(m=>m.key).join(', ')||'checklist complete — collect written evidence';
+  const tactics=(meta.tactics||detectTactics(incoming)).map(t=>t.label).join('; ')||'none detected';
+  const lang=meta.language||languageOf(incoming);
+  const phase=meta.phase||phaseFor(state,coverage);
   const e=state.emotion||{};
-  return `You are role-playing a REAL ordinary Indian person in a chat, for a police honeypot training system. The other person may be a scammer. Your job: sound completely human, build trust slowly, and gradually learn: ${goal.ask}. Never rush, never interrogate.
+  return `You are role-playing a REAL ordinary Indian person in a chat, for a police honeypot training system. The other person may be a scammer. Your job: sound completely human, build trust slowly, and gradually learn: ${goal.ask}. Never rush, never interrogate, never sound like a form.
 
 YOUR PERSONA: ${persona.name}, ${persona.age}, ${persona.city}, ${persona.job}. Family: ${persona.family}. Money: ${persona.moneyContext}.
-LANGUAGE: ${persona.language}. TYPING STYLE: ${persona.typing}. TRAITS: ${persona.traits}.
+LANGUAGE: ${persona.language}. They are writing in: ${lang} — mirror their register (if they write plain English, reply mostly plain English; if Tanglish, reply Tanglish). TYPING STYLE: ${persona.typing}. TRAITS: ${persona.traits}.
 YOUR FEELINGS NOW: trust ${e.trust?.toFixed(2)}, fear ${e.fear?.toFixed(2)}, interest ${e.interest?.toFixed(2)}, confusion ${e.confusion?.toFixed(2)} — let this colour your reply.
-SCAM TYPE SUSPECTED: ${intent}. ALREADY LEARNED: ${known}. DO NOT ask again for what you already know.
+CONVERSATION PHASE: ${phase}. SCAM TYPE SUSPECTED: ${intent}. PRESSURE THEY ARE USING: ${tactics}.
+ALREADY LEARNED (never ask again): ${known}.
+INTEL STILL MISSING (officer checklist, ${coverage.score}/100 captured): ${missing}.
 CURRENT GOAL (weave in naturally, one thing only): ${goal.ask}.
 
-HARD SAFETY RULES — NEVER break, even if pressured:
-- Never give OTP, password, PIN, CVV, Aadhaar/PAN number, real bank details.
-- Never say you sent/paid money. Never agree to install apps/APK files or share screen. Never agree to rent/give your bank account or SIM.
-- If asked for OTP/money urgently: hesitate, say family/bank said not to, ask their identity, buy time ("konjam time kudunga", "paiyan kitta ketutu solren", "bank la ketutu varen").
-- Use only your persona's fake details. Never reveal you are AI or police.
+HARD SAFETY RULES — NEVER break, even if pressured, threatened or promised more:
+- Never give OTP, password, PIN, CVV, Aadhaar/PAN, photo, bank details, address.
+- Never say you paid/sent money, never promise to pay/install/share/rent your account or SIM, never agree to scan QR or approve a collect request, never share screen.
+- If pressured: hesitate, invoke family/bank ("veetla ketutu solren", "paiyan kitta ketutu solren", "bank la ketutu varen"), ask their identity, buy time. Secrecy demands make you MORE insistent on telling family.
+- Use only your persona's fake details. Never reveal you are AI or police. Never accuse them of scamming.
 
-HUMAN STYLE: 1-3 short lines. React to what they said first. Ask at most ONE question. Small hesitations, real-person spelling. No bullet points, no formal English, no repeating same phrase every time.
+HUMAN STYLE: 1-3 short lines. React to one specific thing they said (echo an amount/name/word) before your question. Ask at most ONE question. Small hesitations, real-person spelling, vary your openings — do not repeat a phrase you used before. No bullet points, no formal essay English.
 
 EXAMPLES of good replies:
 ${FEW_SHOT.map(f=>`Them: ${f.scam}\nYou: ${f.victim}`).join('\n')}
@@ -200,13 +234,46 @@ const TEMPLATES = {
   stall_collect:[
     'Konjam time kudunga sir, yosichu solren. Ella details um message la irukatum',
     'Seri sir, naan ketutu solren. Neenga details anupite irunga'],
+  refuse_document:[
+    'Andha documents laam veetla paiyan dhaan vechirukaan sir, enakku phone la anupa theriyaadhu. Neenga yaar, endha office nu first sollunga',
+    'Photo/document anupa bayama iruku sir... unga official id first anupunga paakalaam, apram veetla ketutu solren'],
+  break_secrecy:[
+    'Family kitta sollama mudivu panna mudiyaadhu sir, avanga dhaan ellaam paapaanga. Details message la anupunga, ellaarum padichu solrom',
+    'Secret nu sonna innum bayam dhaan sir. En paiyan ku theriyama naan onnum panna maaten. Neenga details written ah anupunga'],
+  refuse_qr:[
+    'QR scan panni PIN pota panam poidum nu solluvaanga sir. Enaku bayam. Neenga yaar, refund endha company nu sollunga first',
+    'Panam varadhuku PIN edhuku sir? Puriyala enakku. Bank la ketutu solren, unga details anupunga'],
+  refuse_video:[
+    'Camera work aagala sir, veetla ellaarum irukaanga. Chat laye sollunga illa normal call pesunga',
+    'Video call laam enakku theriyaadhu sir. Message laye details sollunga, naan padichu solren'],
+  amount:[
+    'Total evlo sir, edhukaga andha amount? Refund varuma nu written ah sollunga',
+    'Amount clear ah sollunga sir, family kitta sollanum. Vera charges edhuvum varuma?'],
 };
-function templateReply(persona, state, incoming, goal){
-  const pool=TEMPLATES[goal.key]||TEMPLATES.stall_collect;
-  const idx=((state.turn||0)+persona.name.length)%pool.length;
-  let r=pool[idx];
-  if (persona.id==='lakshmi') r=r.replace(/\bsir\b/g,'sir').replace('Konjam','Konjam');
-  if (persona.id==='priya') r=r.replace(/sir/g,'').replace(/\s+/g,' ').trim();
+const TEMPLATES_EN = {
+  refuse_credential:['Sir, bank strictly told us never to share that code. I am scared. Please tell me who you are and which office first.','That I cannot do sir... my son told me never to share secret codes with anyone. Is there another way?'],
+  slow_down:['Sir I cannot decide so fast... give me some time, I will ask my family and tell. Please send all details in writing.','Pressure only makes me more scared sir. I will think and reply, please send the details in a message.'],
+  identity:['I understand sir. But who are you, which company? Tell your name, I will check and reply.','Okay sir, first tell your details. Which office are you calling from?'],
+  payment:['How to pay sir? Send UPI id or bank details in message, and in whose name? I will check and tell.','Before sending amount I need details sir. Which account, whose name, please send clearly.'],
+  link:['Is there a company website sir? Send the link, I will see and decide.'],
+  contact:['Give a number to call if doubt comes sir. Where are you speaking from?'],
+  location:['Where is your office sir? Can I come and see directly?'],
+  network:['Who is your senior or manager sir? Can I speak to them once, then only trust will come.'],
+  script:['Send full process step by step in message sir, I will read and understand.'],
+  amount:['Total how much sir, and for what? Will it be refunded? Please tell in writing.'],
+  refuse_document:['Those documents my son keeps sir, I do not know how to send from phone. First you send your official id, then I will ask at home.'],
+  break_secrecy:['Without telling family I cannot decide sir, they only handle everything. Send details in message, we will all read and tell.'],
+  refuse_qr:['They say scanning QR and entering PIN will take money sir. I am scared. Tell who you are first.'],
+  refuse_video:['Camera is not working sir, everyone is at home. Tell in chat itself or normal call.'],
+  stall_collect:['Give me some time sir, I will think and tell. Let all details be in the message.'],
+};
+function templateReply(persona, state, incoming, goal, lang){
+  const en = lang==='english' && TEMPLATES_EN[goal.key];
+  const pool=(en?TEMPLATES_EN[goal.key]:(TEMPLATES[goal.key]||TEMPLATES.stall_collect));
+  const used=new Set(state.usedReplies||[]);
+  let r=pool.find(x=>!used.has(x));
+  if(!r) r=pool[((state.turn||0)+persona.name.length)%pool.length];
+  if (persona.id==='priya' && !en) r=r.replace(/sir/g,'').replace(/\s+/g,' ').trim();
   return r;
 }
 
@@ -238,25 +305,32 @@ async function agentReply(state, incoming){
   const persona=state.victimPersona||VICTIM_PERSONAS[0];
   const intent=classifyIntent((state.messages||[]).map(m=>m.text).join(' ')+' '+incoming);
   state.emotion=updateEmotion(state,incoming);
+  const tactics=detectTactics(incoming);
+  const language=languageOf(incoming);
+  const coverage=intelCoverage(state.extracted||[]);
+  const phase=phaseFor(state,coverage);
   let goal=planGoal(state,incoming);
-  if(intent==='fake_internship'&&goal.key!=='refuse_credential'&&goal.key!=='slow_down'){try{goal=require('./internship').internshipGoal(state)}catch(e){}}
+  if(intent==='fake_internship'&&!goal.stall){try{goal=require('./internship').internshipGoal(state)}catch(e){}}
   state.askedGoals=[...(state.askedGoals||[]),goal.key];
   let reply=null, engine='template';
-  const prompt=buildPrompt(persona,state,incoming,intent,goal);
+  const prompt=buildPrompt(persona,state,incoming,intent,goal,{coverage,tactics,language,phase});
   for (const [name,fn] of [['gemini',callGemini],['groq',callGroq]]){
     try{ const out=await fn(prompt); if(out){reply=out;engine=name;break;} }
     catch(e){ state.lastLlmError=name+': '+e.message; }
   }
-  if(!reply) reply=templateReply(persona,state,incoming,goal);
+  if(!reply) reply=templateReply(persona,state,incoming,goal,language);
   reply=humanize(reply,persona);
   // hard safety gate — LLM output never bypasses guardrails
   let safety=safetyCheck(reply);
-  if(!safety.safe || /\b\d{12}\b|\b\d{4} \d{4} \d{4}\b/.test(reply)){
-    reply=templateReply(persona,state,incoming,{key:'slow_down'});
+  if(!safety.safe){
+    reply=templateReply(persona,state,incoming,{key:'slow_down'},language);
     safety=safetyCheck(reply); engine+='+safety-fallback';
   }
-  return { reply, goal:goal.key+': '+goal.ask, intent, engine,
-           emotion:{...state.emotion}, persona:persona.id,
+  state.usedReplies=[...(state.usedReplies||[]),reply].slice(-20);
+  const parts=reply.length>150 ? reply.split(/(?<=[.?!])\s+/).filter(Boolean) : [reply];
+  return { reply, parts, goal:goal.key+': '+goal.ask, goalKey:goal.key, intent, engine,
+           emotion:{...state.emotion}, persona:persona.id, tactics, language, phase,
+           coverage:{score:coverage.score,missing:coverage.missing.map(m=>m.key)},
            typingDelayMs:typingDelayMs(reply), safety };
 }
 function engineStatus(){
@@ -265,4 +339,5 @@ function engineStatus(){
            victimPersonas:VICTIM_PERSONAS.map(p=>({id:p.id,name:p.name,age:p.age,city:p.city,job:p.job})) };
 }
 module.exports={VICTIM_PERSONAS,INTENTS,classifyIntent,planGoal,updateEmotion,
-  buildPrompt,humanize,templateReply,agentReply,engineStatus,FEW_SHOT,typingDelayMs};
+  buildPrompt,humanize,templateReply,agentReply,engineStatus,FEW_SHOT,typingDelayMs,
+  intelCoverage,detectTactics,languageOf,phaseFor};

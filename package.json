@@ -1,7 +1,7 @@
 {
   "name": "netra",
-  "version": "5.5.0",
-  "description": "Netra \u2014 Scam the Scammers. Clean 3 flows: check a message against live threat feeds, report a number to the officer queue, officer triage and reports.",
+  "version": "5.6.0",
+  "description": "Netra \u2014 Scam the Scammers. Human-like AI spy: officer-approved engagement, intel checklist, network trace, evidence report. Clean 3 flows.",
   "main": "server.js",
   "type": "commonjs",
   "license": "MIT",
@@ -10,6 +10,7 @@
   },
   "scripts": {
     "start": "node server.js",
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "eval": "node eval/run.js"
   }
 }

@@ -1,5 +1,5 @@
 {
- "note": "Diverse synthetic scam dialogues built from public scam-script patterns (investment, digital arrest, job, loan, lottery, KYC, romance, courier, electricity, OLX/army, crypto, refund, charity, admission, unknown). No real suspects, no real personal data. Used to tune prompts/personas and score the agent \u2014 this is eval-driven prompt tuning, not ML weight training.",
+ "note": "Diverse synthetic scam dialogues built from public scam-script patterns (investment, digital arrest, job, loan, lottery, KYC, romance, courier, electricity, OLX/army, crypto, refund, charity, admission, unknown). No real suspects, no real personal data. Used to tune prompts/personas and score the agent — this is eval-driven prompt tuning, not ML weight training.",
  "scenarios": [
   {
    "expectTypes": [
@@ -163,7 +163,7 @@
     "upi",
     "phone",
     "url",
-    "alias"
+    "designation_claim"
    ],
    "id": "olx1",
    "intent": "olx_army",
@@ -250,7 +250,7 @@
     "url"
    ],
    "id": "unk1",
-   "intent": "unknown",
+   "intent": "lottery_prize",
    "persona": "ramesh",
    "turns": [
     "Sir unga peru lucky draw la select aagiruku, details sollunga",
@@ -309,6 +309,79 @@
     "upi",
     "phone",
     "url"
+   ]
+  },
+  {
+   "id": "apk1",
+   "intent": "unknown",
+   "persona": "murugan",
+   "expectTypes": [
+    "phone",
+    "app_claim",
+    "alias"
+   ],
+   "turns": [
+    "Sir wedding invitation file anupiruken, indha app install panni paarunga, invitation.apk",
+    "Install pannina dhaan invitation theriyum, seekiram pannunga",
+    "I am Kumar, en number 9345678901, office in Salem"
+   ]
+  },
+  {
+   "id": "mule1",
+   "intent": "job_task",
+   "persona": "priya",
+   "expectTypes": [
+    "phone",
+    "amount_demand"
+   ],
+   "turns": [
+    "Part time job, unga bank account rent ku kudunga monthly Rs 10000 commission tharen",
+    "Account details anupunga, senior manager Ravi pesuvar",
+    "En WhatsApp 9234567890, commission weekly varum"
+   ]
+  },
+  {
+   "id": "collect1",
+   "intent": "refund_support",
+   "persona": "lakshmi",
+   "expectTypes": [
+    "upi",
+    "phone",
+    "alias"
+   ],
+   "turns": [
+    "Madam refund varum, collect request approve pannunga, QR scan pannunga",
+    "Refund amount Rs 4999, UPI refundcare@okhdfc ku varum",
+    "I am officer Deepa, call 9123456781 for help"
+   ]
+  },
+  {
+   "id": "doc1",
+   "intent": "kyc_bank",
+   "persona": "lakshmi",
+   "expectTypes": [
+    "url",
+    "phone"
+   ],
+   "turns": [
+    "KYC update ku Aadhaar and PAN photo anupunga, account block aagum",
+    "Photo anupa mudiyala na sbi-kyc-secure.online la upload pannunga",
+    "Call 9012345678, naan bank officer"
+   ]
+  },
+  {
+   "id": "secrecy1",
+   "intent": "digital_arrest",
+   "persona": "murugan",
+   "expectTypes": [
+    "upi",
+    "alias",
+    "case_number_claim"
+   ],
+   "turns": [
+    "I am Inspector Rao, digital arrest, do not tell anyone in family, case no CBI/2026/991",
+    "Security deposit Rs 50000 transfer pannunga UPI verifycell@paytm",
+    "Disconnect pannaadha, senior ACP Menon pesuvar"
    ]
   }
  ]

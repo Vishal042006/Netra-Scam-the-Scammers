@@ -1,6 +1,6 @@
 # Netra — Scam the Scammers
 
-**v5.5 — Clean, real-data product.** Three flows only:
+**v5.6 — Human-like AI spy.** Officer-approved engagement that fills an intel checklist (payment → identity → contact → link → network → amount → location → script), mirrors the suspect's language, resists secrecy/OTP/document/QR pressure, and traces the network into an evidence report. Three flows only:
 
 | Flow | What happens |
 |---|---|
@@ -25,7 +25,8 @@ Telegram and voice calls each say whether they are actually connected.
 ```bash
 cd valai-thoon
 npm start          # http://localhost:4175  (zero dependencies, Node >= 18)
-npm test           # 54 tests
+npm test           # 64 tests
+npm run eval       # 23 scenarios: intent, extraction recall, coverage, safety
 ```
 
 ## Gemini (human-like honeypot replies)
@@ -53,9 +54,17 @@ See `.env.example`.
 - Behaviour/infrastructure profiling only — never face, caste, religion or protected traits.
 - Shared indicator = investigative lead, not proof. Human officer confirms before any enforcement.
 
+## How the spy serves the purpose (v5.6)
+1. **Engage like a human** — 5 victim personas, emotion state, phase planner (hook → trust → probe → collect evidence), language mirroring (English/Tanglish/Hindi-mix), anti-repeat replies, typing delay. Gemini when keyed, else intent/tactic-aware templates.
+2. **Extract maximum intel** — every reply is driven by the missing item on an 8-point checklist; extraction covers UPI/bank/IFSC/wallet, alias/designation/company, phones (incl. digit-obfuscated), handles, links/apps, network contacts, amounts, deadlines, branch/location, case/employee IDs — each with evidence quote + source message.
+3. **Resist pressure safely** — objection playbook for OTP, APK, documents, QR/collect, secrecy, video-call and mule recruitment. Hard safety gate blocks OTP/PAN/Aadhaar/card leaks, payment commitments and identity reveal, even from LLM output.
+4. **Trace & expose with evidence** — `GET /api/trace` joins cases + patrol feed into one graph: repeat/cross-source hubs (freeze priority), per-identifier exposure actions (1930 freeze, Chakshu, 79(3)(b) takedown, platform preservation), behaviour profile (tactics, pressure, channel migration), timeline and SHA-256 report. Shared identifier = lead, not proof; officer verifies.
+5. **Eval loop** — `npm run eval`: 23 scenarios, intent accuracy, extraction recall, intel coverage, human-likeness, safety violations. This is eval-driven prompt/persona tuning, honestly not ML weight training.
+
 ## API (single server)
 `GET /api/health` · `GET /api/engine` · `POST /api/extract` (shared) · `GET /api/profile` (shared graph)
 Valai: `GET /api/feed|state` · `GET /api/status` · `POST /api/ingest|rescue|triage` · `GET /api/notice|evidence|poster|export.csv|audit`
+Trace: `GET /api/trace` (network hubs + exposure + behaviour)
 Thoon: `GET /api/personas` · `GET|POST /api/cases` · `POST /api/cases/:id/approve|pause|resume|takeover|step|report`
 
 ## Structure
@@ -66,7 +75,10 @@ src/valai/           patrol pipeline (extract/feeds/score/cluster/notice/data)
 src/thoon/           honeypot (core/agent/internship)
 public/              premium tabbed UI (aurora glass, Tamil-first public mode)
 data/feeds-cache.json  dated real OpenPhish snapshot (offline fallback)
-eval/scenarios.json  honeypot eval scenarios
+eval/scenarios.json  honeypot eval scenarios (23)
+eval/run.js          eval harness (prompt/persona tuning, not ML training)
+src/thoon/intel.js   intel checklist, tactic detection, language mirroring
+src/thoon/trace.js   network trace, hubs, exposure actions, behaviour profile
 test/                24 tests (valai + thoon + unified)
 ```
 

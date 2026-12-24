@@ -14,6 +14,8 @@ const { noticeText, evidencePacketHtml, awarenessPoster } = require('./src/valai
 const { extract, classify, PERSONAS, correlate, hashEvidence, safetyCheck } = require('./src/thoon/core');
 const { agentReply, engineStatus, VICTIM_PERSONAS } = require('./src/thoon/agent');
 const { extractInternship, policeReport } = require('./src/thoon/internship');
+const { buildTrace } = require('./src/thoon/trace');
+const { intelCoverage } = require('./src/thoon/intel');
 const { extractAll, buildProfile } = require('./src/shared');
 const { newSpyCase, approveSpy, handleIncoming } = require('./src/spy/spy');
 const { verifyWhatsAppWebhook, parseWhatsAppWebhook, parseTelegramUpdate,
@@ -77,10 +79,10 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   const p = url.pathname;
   try {
-    if (p === '/api/health') return send(res, 200, { status: 'ok', app: 'netra', version: '5.5.0', mode: 'real-feed-check+report-queue+officer',
+    if (p === '/api/health') return send(res, 200, { status: 'ok', app: 'netra', version: '5.6.0', mode: 'human-spy+intel-checklist+network-trace',
       autoEngage: autoEngageEnabled(), engine: engineStatus() });
     if (p === '/api/engine') return send(res, 200, engineStatus());
-    if (p === '/api/status') return send(res, 200, { version: '5.5.0', engine: engineStatus(),
+    if (p === '/api/status') return send(res, 200, { version: '5.6.0', engine: engineStatus(),
       connectors: connectorStatus(), telephony: telephonyStatus(),
       feed: state ? { generatedAt: state.generatedAt, feedStatus: state.feedStatus, stats: state.stats } : null });
 
@@ -92,6 +94,11 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/profile') {
       if (!state) await demoData();
       return send(res, 200, buildProfile({ records: state.records, clusters: state.clusters, cases: allCases() }));
+    }
+
+    if (p === '/api/trace') {
+      // Officer network trace: hubs, exposure actions, behaviour profiles.
+      return send(res, 200, buildTrace(allCases(), state?.records || []));
     }
 
     // ---- Valai (patrol) ----
@@ -214,7 +221,7 @@ const server = http.createServer(async (req, res) => {
         const ex = extractAll(incoming, mid).identifiers;
         ex.forEach((e) => { if (!c.extracted.some((x) => x.type === e.type && x.value === e.value)) c.extracted.push(e); });
         c.classification = classify(c.messages.map((x) => x.text).join(' '));
-        const hp = await agentReply(c, incoming); c.turn++; c.intent = hp.intent; c.engine = hp.engine;
+        const hp = await agentReply(c, incoming); c.turn++; c.intent = hp.intent; c.engine = hp.engine; c.coverage = hp.coverage; c.tactics = hp.tactics; c.phase = hp.phase;
         c.messages.push({ id: mid + '-r', from: 'honeypot_ai', text: hp.reply, goal: hp.goal, intent: hp.intent,
           engine: hp.engine, emotion: hp.emotion, typingDelayMs: hp.typingDelayMs, t: new Date().toISOString() });
         audit('thoon-ai-turn', c.id + ' goal=' + hp.goal);
@@ -224,6 +231,7 @@ const server = http.createServer(async (req, res) => {
         const corr = correlate(allCases());
         const report = { policeIntelligence: policeReport(c, corr), case: c, correlations: corr,
           sharedProfile: buildProfile({ records: state?.records || [], clusters: state?.clusters || [], cases: allCases() }),
+          networkTrace: buildTrace(allCases(), state?.records || []),
           audit: auditLog.filter((a) => String(a.detail).includes(c.id)), exportedAt: new Date().toISOString(),
           note: 'Test/consenting demo only. No real suspect contacted. Leads require officer verification.' };
         report.sha256 = hashEvidence(report); audit('thoon-report', c.id);
@@ -273,6 +281,7 @@ const server = http.createServer(async (req, res) => {
         const corr = correlate(allCases());
         const report = { policeIntelligence: policeReport(c, corr), case: c, correlations: corr,
           sharedProfile: buildProfile({ records: state?.records || [], clusters: state?.clusters || [], cases: allCases() }),
+          networkTrace: buildTrace(allCases(), state?.records || []),
           audit: auditLog.filter((a) => String(a.detail).includes(c.id)), exportedAt: new Date().toISOString(),
           note: 'Test/consenting numbers only unless legally authorised. Leads require officer verification.' };
         report.sha256 = hashEvidence(report); audit('spy-report', c.id);
@@ -291,6 +300,7 @@ const server = http.createServer(async (req, res) => {
           moneyTrailResult: moneyTrail({ cases: allCases(), records: state?.records || [] }) }),
         callTranscript: c.call?.transcript || null, callSummary: c.call?.summary || null,
         sharedProfile: buildProfile({ records: state?.records || [], clusters: state?.clusters || [], cases: allCases() }),
+          networkTrace: buildTrace(allCases(), state?.records || []),
         audit: auditLog.filter((a) => String(a.detail).includes(c.id)), exportedAt: new Date().toISOString(),
         note: 'Test/consenting numbers only unless legally authorised. Leads require officer verification.' };
       report.sha256 = hashEvidence(report);

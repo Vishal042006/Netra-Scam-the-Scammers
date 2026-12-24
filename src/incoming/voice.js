@@ -74,7 +74,7 @@ async function voiceTurn(c, transcript, opts = {}) {
       reason: 'Call recorded + classified. Officer Approve/Answer panna dhaan Netra pesum.' };
   }
   const hp = await agentReply(c, text);
-  c.turn++; c.intent = hp.intent; c.engine = hp.engine;
+  c.turn++; c.intent = hp.intent; c.engine = hp.engine; c.coverage = hp.coverage; c.tactics = hp.tactics; c.phase = hp.phase;
   let spoken = spokenText(hp.reply);
   if (!safetyCheck(spoken).safe) spoken = 'Sir, enakku bayama iruku. Konjam slow va sollunga, neenga yaar nu first sollunga.';
   c.messages.push({ id: mid + '-r', from: 'honeypot_ai', text: spoken, goal: hp.goal,
