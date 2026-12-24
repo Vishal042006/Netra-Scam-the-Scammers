@@ -1,7 +1,7 @@
 {
   "name": "netra",
-  "version": "5.3.0",
-  "description": "Netra AI Spy v5.3 \u2014 Scam the Scammers. Give Netra a scammer number and it calls (officer-approved demo simulation; Twilio/Exotel live connector gated by lawful authorisation) + incoming WhatsApp/Telegram/voice honeypot + trend detectors + dual live feeds + money trail + Officer Action Pack.",
+  "version": "5.4.0",
+  "description": "Netra \u2014 Scam the Scammers. Simple 3 flows: Check a link, Report a number (Netra calls), Officer. Advanced voice/spy/honeypot/map behind one section.",
   "main": "server.js",
   "type": "commonjs",
   "license": "MIT",

@@ -3,12 +3,13 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let state = null, currentCase = null;
 
-document.querySelectorAll('.tabs button').forEach((b) => b.onclick = () => {
-  document.querySelectorAll('.tabs button').forEach((x) => x.classList.toggle('active', x === b));
+document.querySelectorAll('.flow-card').forEach((b) => b.onclick = () => {
+  document.querySelectorAll('.flow-card').forEach((x) => x.classList.toggle('active', x === b));
   document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.id === 'tab-' + b.dataset.tab));
-  if (b.dataset.tab === 'map') renderMap();
-  if (b.dataset.tab === 'thoon') loadProfile();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 });
+const adv = $('#advanced');
+if (adv) adv.addEventListener('toggle', () => { if (adv.open) { renderMap().catch(()=>{}); loadProfile(); } });
 document.querySelectorAll('[data-focus]').forEach((b) => b.onclick = () => $('#' + b.dataset.focus).focus());
 document.querySelectorAll('[data-show]').forEach((b) => b.onclick = () => { $('#' + b.dataset.show).hidden = false; $('#' + b.dataset.show).scrollIntoView({ behavior: 'smooth' }); });
 $('#btn-font').onclick = () => document.body.classList.toggle('bigfont');
@@ -223,7 +224,7 @@ $('#s-report').onclick = async () => {
 };
 // Live refresh so real WhatsApp/Telegram webhook replies appear in console.
 spyTimer = setInterval(async () => {
-  if (!spyCase || !$('#tab-spy').classList.contains('active')) return;
+  if (!spyCase || !$('#advanced')?.open) return;
   try { const { cases } = await api('/api/spy'); const fresh = cases.find((c) => c.id === spyCase.id);
     if (fresh && fresh.messages.length !== spyCase.messages.length) { spyCase = fresh; renderSpy(); } } catch { /* noop */ }
 }, 4000);
@@ -308,7 +309,7 @@ $('#fwd-send').onclick = async () => {
   speak(r.verdictText.replace(/[^a-zA-Z0-9 .,!?-]/g, ''));
   renderIncoming(); renderIncomingQueue();
 };
-setInterval(() => { if ($('#tab-incoming').classList.contains('active')) renderIncomingQueue(); }, 4000);
+setInterval(() => { if ($('#tab-officer').classList.contains('active')) renderIncomingQueue(); }, 4000);
 renderIncomingQueue();
 
 // Voice call demo: browser speech recognition + selected voice language + local mic recording

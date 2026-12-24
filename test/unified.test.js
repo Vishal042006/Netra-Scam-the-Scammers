@@ -31,7 +31,8 @@ test('unified server health + tabs served', async () => {
     const health = await (await fetch(`http://127.0.0.1:${port}/api/health`)).json();
     assert.equal(health.status, 'ok'); assert.equal(health.app, 'netra');
     const html = await (await fetch(`http://127.0.0.1:${port}/`)).text();
-    for (const tab of ['Public', 'Officer', 'Netra Honeypot', 'Net Map']) assert.ok(html.includes(tab), tab);
+    for (const tab of ['Check a link', 'Report a number', 'Officer', 'Advanced tools']) assert.ok(html.includes(tab), tab);
+    assert.equal((html.match(/data-tab=/g)||[]).length, 3, 'exactly 3 main flows');
     const personas = await (await fetch(`http://127.0.0.1:${port}/api/personas`)).json();
     assert.ok(personas.length >= 3);
   } finally { server.close(); }
