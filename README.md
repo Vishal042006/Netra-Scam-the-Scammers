@@ -13,6 +13,9 @@ One app, one server, one shared identifier graph:
 | 🪤 **Thoon Honeypot** | Officer-approved AI | AI poses as an innocent victim (5 backstories), chats with simulated scammer personas, extracts UPI/bank/phone/links/identity live, police intelligence report |
 | 🗺️ **Net Map** | Officer / judges | Animated fraud-net graph (domains + identifiers + honeypot cases), gang clusters, TN district heat |
 
+
+> **v5.1 UI:** clean professional institutional theme — ivory paper, deep navy ink, brass accent; no gradients/glass. All tabs and features unchanged, layout simplified with underline tabs, white cards and calmer animations.
+
 ## Why unified is stronger
 - **Shared extraction** (`src/shared.js`): patrol indicators, honeypot identifiers and fake-internship fields join one profile graph.
 - **Cross-links**: an identifier seen in patrol data *and* extracted by the honeypot is flagged ⚡ for officer verification.

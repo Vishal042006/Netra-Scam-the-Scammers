@@ -66,7 +66,7 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   const p = url.pathname;
   try {
-    if (p === '/api/health') return send(res, 200, { status: 'ok', app: 'netra', version: '5.0.0', mode: 'incoming-first+trends9+dual-feed+moneytrail+officer-actions',
+    if (p === '/api/health') return send(res, 200, { status: 'ok', app: 'netra', version: '5.1.0', mode: 'incoming-first+trends9+dual-feed+moneytrail+officer-actions',
       autoEngage: autoEngageEnabled(), engine: engineStatus() });
     if (p === '/api/engine') return send(res, 200, engineStatus());
 

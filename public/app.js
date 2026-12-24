@@ -17,7 +17,7 @@ async function api(path, opts) { const r = await fetch(path, opts); const d = aw
 const post = (path, body) => api(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
 
 async function loadEngine() {
-  try { const e = await api('/api/engine'); $('#engine').textContent = '🧠 ' + e.mode + (e.gemini ? ' · Gemini ✓' : ' · add GEMINI_API_KEY'); }
+  try { const e = await api('/api/engine'); $('#engine').textContent = e.mode + (e.gemini ? ' · Gemini ✓' : ' · add GEMINI_API_KEY'); }
   catch { $('#engine').textContent = 'engine ?'; }
 }
 function renderStats() {
@@ -144,11 +144,11 @@ async function renderMap() {
   const cx = 500, cy = 260;
   const pos = new Map(nodes.map((n, i) => { const a = (i / Math.max(nodes.length, 1)) * Math.PI * 2; const r = n.kind === 'domain' ? 150 : 225; return [n.id, [cx + r * Math.cos(a), cy + r * 0.72 * Math.sin(a)]]; }));
   const lines = p.edges.filter((e) => pos.has(e.a) && pos.has(e.b)).slice(0, 90)
-    .map((e) => { const [x1, y1] = pos.get(e.a), [x2, y2] = pos.get(e.b); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#f59e0b" stroke-opacity=".35"/>`; }).join('');
-  const dots = nodes.map((n) => { const [x, y] = pos.get(n.id); const col = n.sources.length > 1 ? '#fbbf24' : n.kind === 'domain' ? '#34d399' : n.kind === 'case' ? '#f87171' : '#93c5fd';
-    return `<circle cx="${x}" cy="${y}" r="7" fill="${col}"><title>${esc(n.label)} (${esc(n.kind)})</title></circle><text x="${x + 9}" y="${y + 4}" fill="#e5e7eb" font-size="11">${esc(String(n.label).slice(0, 26))}</text>`; }).join('');
+    .map((e) => { const [x1, y1] = pos.get(e.a), [x2, y2] = pos.get(e.b); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#a87c2a" stroke-opacity=".35"/>`; }).join('');
+  const dots = nodes.map((n) => { const [x, y] = pos.get(n.id); const col = n.sources.length > 1 ? '#a87c2a' : n.kind === 'domain' ? '#067647' : n.kind === 'case' ? '#b42318' : '#122a46';
+    return `<circle cx="${x}" cy="${y}" r="7" fill="${col}"><title>${esc(n.label)} (${esc(n.kind)})</title></circle><text x="${x + 9}" y="${y + 4}" fill="#344054" font-size="11">${esc(String(n.label).slice(0, 26))}</text>`; }).join('');
   $('#netmap').innerHTML = `<svg viewBox="0 0 1000 520" role="img" aria-label="Fraud network graph">${lines}${dots}</svg>
-    <p class="muted">🟢 domain · 🔵 identifier · 🔴 honeypot case · 🟡 seen by patrol AND honeypot · ${p.counts.nodes} nodes / ${p.counts.edges} links</p>`;
+    <p class="muted">Green: domain · Navy: identifier · Red: honeypot case · Brass: seen by patrol AND honeypot · ${p.counts.nodes} nodes / ${p.counts.edges} links</p>`;
   $('#clusters').innerHTML = (state.clusters || []).map((c) => `<div class="rec"><b>Cluster ${esc(c.id)}</b> — ${(c.domains || []).map(esc).join(', ')}</div>`).join('');
   $('#heat').innerHTML = '<div class="heat">' + (state.heat || []).map((h) => `<div><b>${esc(h.district)}</b><br>${h.domains} domains · max risk ${h.maxRisk}</div>`).join('') + '</div>';
 }
