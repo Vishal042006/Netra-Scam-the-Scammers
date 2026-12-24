@@ -31,6 +31,11 @@ async function enrich(domain, urls, { liveDns = true } = {}) {
   if (ips && ips.length) { base.ips = ips.slice(0, 4); base.dnsStatus = 'resolves'; }
   else base.dnsStatus = 'nxdomain';
   if (ns && ns.length) base.nameservers = ns.map((s) => s.toLowerCase()).slice(0, 4);
+  try { // Free RDAP (rdap.org bootstrap) — real registration date/registrar
+    const r = await withTimeout(fetch('https://rdap.org/domain/'+encodeURIComponent(domain),{signal:AbortSignal.timeout(3500)}).then(x=>x.ok?x.json():null),4000,null);
+    if(r){ const ev=(r.events||[]).find(e=>e.eventAction==='registration'); if(ev&&ev.eventDate) base.domainAgeDays=Math.max(0,Math.floor((Date.now()-Date.parse(ev.eventDate))/86400000));
+      const reg=(r.entities||[]).find(e=>(e.roles||[]).includes('registrar')); base.registrar=reg&&reg.vcardArray&&reg.vcardArray[1]&&((reg.vcardArray[1].find(v=>v[0]==='fn')||[])[3])||null; base.rdap='live'; }
+  } catch {}
   return base;
 }
 
