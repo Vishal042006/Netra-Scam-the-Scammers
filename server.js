@@ -23,6 +23,7 @@ const { newVoiceCase, approveVoice, voiceTurn, endVoiceCall } = require('./src/i
 const { trendCatalogue, detectTrends } = require('./src/incoming/trends');
 const { checkText } = require('./src/incoming/feedcheck');
 const { moneyTrail } = require('./src/incoming/moneytrail');
+const { officerActions } = require('./src/incoming/actions');
 
 const PORT = process.env.PORT || 4175;
 let state = null;            // Valai pipeline result
@@ -65,7 +66,7 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   const p = url.pathname;
   try {
-    if (p === '/api/health') return send(res, 200, { status: 'ok', app: 'netra', version: '4.0.0', mode: 'incoming-first+trends+feedcheck+moneytrail',
+    if (p === '/api/health') return send(res, 200, { status: 'ok', app: 'netra', version: '5.0.0', mode: 'incoming-first+trends9+dual-feed+moneytrail+officer-actions',
       autoEngage: autoEngageEnabled(), engine: engineStatus() });
     if (p === '/api/engine') return send(res, 200, engineStatus());
 
@@ -253,6 +254,8 @@ const server = http.createServer(async (req, res) => {
       const report = { policeIntelligence: policeReport(c, corr), case: c, correlations: corr,
         script: c.script || null, incomingRisk: c.incomingRisk || null, feedCheck: c.feedCheck || null,
         moneyTrail: moneyTrail({ cases: allCases(), records: state?.records || [] }),
+        officerActions: officerActions(c, { feedCheck: c.feedCheck || null,
+          moneyTrailResult: moneyTrail({ cases: allCases(), records: state?.records || [] }) }),
         callTranscript: c.call?.transcript || null, callSummary: c.call?.summary || null,
         sharedProfile: buildProfile({ records: state?.records || [], clusters: state?.clusters || [], cases: allCases() }),
         audit: auditLog.filter((a) => String(a.detail).includes(c.id)), exportedAt: new Date().toISOString(),
@@ -267,11 +270,17 @@ const server = http.createServer(async (req, res) => {
     }
     // v4: research-backed trend catalogue + live feed cross-check + money trail
     if (p === '/api/trends') return send(res, 200, { trends: trendCatalogue(),
-      note: '2026 India/TN rising vectors: APK malware, mule recruitment, deepfake family emergency, UPI collect, USDT layering.' });
+      note: 'Dec-2026 research: APK malware (26,268 complaints / ~Rs133cr in 2026, I4C crackdown), courier/customs + TRAI digital-arrest hooks, loan-app harassment, remote-access care, mule recruitment, deepfake family, UPI collect, USDT layering.' });
     if (p === '/api/check' && req.method === 'POST') {
       const b = await readBody(req);
       const feedCheck = await checkText(b.text || '');
       return send(res, 200, { feedCheck, trends: detectTrends(b.text || '') });
+    }
+    if (p === '/api/actions') {
+      const c = spyCases[url.searchParams.get('case')] || cases[url.searchParams.get('case')];
+      if (!c) return send(res, 404, { error: 'case not found — pass ?case=<id>' });
+      return send(res, 200, officerActions(c, { feedCheck: c.feedCheck || null,
+        moneyTrailResult: moneyTrail({ cases: allCases(), records: state?.records || [] }) }));
     }
     if (p === '/api/money-trail')
       return send(res, 200, moneyTrail({ cases: allCases(), records: state?.records || [] }));

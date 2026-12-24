@@ -23,7 +23,7 @@ One app, one server, one shared identifier graph:
 ```bash
 cd valai-thoon
 npm start          # http://localhost:4175  (zero dependencies, Node >= 18)
-npm test           # 40 tests
+npm test           # 44 tests
 ```
 
 ## Gemini (human-like honeypot replies)
@@ -179,3 +179,31 @@ New in v4:
    aggregates UPI/bank/crypto nodes across spy+incoming+patrol, ranks freeze
    priority (repeat sightings = possible mule hub), sums amounts mentioned.
    `GET /api/money-trail`, panel in Incoming tab, included in police report.
+
+---
+
+# 🛡️ Netra v5 — Dec-2026 research build (24 Dec 2026)
+
+Research that drove this version: I4C + state police arrested 49 across eight
+states in a fake-APK crackdown; 26,268 APK complaints / ~₹133 crore lost in
+2026 (WhatsApp/Telegram delivery). Digital-arrest hooks now start as
+FedEx/customs parcel or TRAI SIM-disconnect IVR, then WhatsApp video "officer".
+Loan-app contact-harvest harassment and AnyDesk remote-access "customer care"
+keep rising. Sources labelled in `/api/trends` note.
+
+**New in v5 (44/44 tests):**
+1. **9 trend detectors** (`src/incoming/trends.js`): + courier/customs parcel,
+   TRAI SIM-disconnect, loan-app harassment, remote-access/fake customer-care
+   (joining APK, mule recruitment, deepfake family, UPI collect, USDT).
+   Each hit carries Tanglish public advice + what the spy should collect.
+2. **Dual live threat feeds** (`src/incoming/feedcheck.js`): OpenPhish +
+   URLhaus (abuse.ch) merged, every match names its feed; one feed down =
+   other still checks, honestly labelled; offline = dated cached snapshot.
+   Passive string match only — feed URLs never visited.
+3. **Officer Action Pack** (`src/incoming/actions.js`, `GET /api/actions?case=<id>`,
+   also inside Police Intelligence Report): prioritised next actions —
+   P1 freeze/lien via 1930 + cybercrime.gov.in (golden hour, repeat mule hub
+   first), P2 Chakshu suspect-number report, 79(3)(b) takedown for
+   feed-listed/look-alike domains, APK device triage, mule-supplier lead;
+   P3 link verification, crypto-exit trace, evidence packet. Every action
+   officer-approved; Netra contacts nobody, moves no money.

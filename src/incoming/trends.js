@@ -1,5 +1,5 @@
 'use strict';
-// Netra v4 — 2026 scam-trend detectors (research-backed, see README sources).
+// Netra v5 — 2026 scam-trend detectors (v4 + Dec-2026 research) (research-backed, see README sources).
 // Rising vectors in India/TN 2025-26 that v3 script markers missed:
 //  1. APK malware lures on WhatsApp (wedding invite / RTO e-challan / PM-Kisan /
 //     KYC app / reward-points) — installs SMS/OTP-stealing malware.
@@ -30,6 +30,26 @@ const TRENDS = [
     points: 30,
     advice: '⚠️ Panam vaanguradhuku QR scan / PIN / approve theva illa. Approve panna unga account-la irundhu dhaan panam pogum.',
     collect: 'collect request amount, UPI id, QR image, buyer claim peru' },
+  { key: 'courier_customs', label: 'Courier / customs parcel (digital-arrest hook)',
+    re: /(fedex|dhl|blue ?dart|india post|courier|parcel).{0,60}(drugs|mdma|passport|illegal|customs|seized|held|stopped)|customs.{0,40}(parcel|clearance|seized)|parcel.*(mumbai|delhi) airport/i,
+    points: 40,
+    advice: '⚠️ Courier company police-ku transfer pannaadhu, fine-um kekkadhu. Parcel drugs nu sonna adhu digital-arrest scam oda first step. Call cut panni 1930.',
+    collect: 'courier peru, AWB number claim, endha airport/customs, transfer panna officer peru/badge claim' },
+  { key: 'trai_sim', label: 'TRAI / SIM-disconnect threat',
+    re: /trai.{0,50}(disconnect|block|deactivate|2 hours|two hours)|sim.{0,30}(disconnect|block).{0,30}(aadhaar|2 hours)|mobile number.*(illegal|terror|crime).*disconnect/i,
+    points: 35,
+    advice: '⚠️ TRAI unga SIM-a call panni disconnect pannaadhu. Aadhaar crime nu bayamuruthuna scam. Press 9 / video call pogadheenga, 1930 report pannunga.',
+    collect: 'IVR press number, claim panna FIR/case number, video call platform, verification account details' },
+  { key: 'loan_app_harassment', label: 'Instant loan-app / contact-harvest harassment',
+    re: /instant loan.{0,40}(no documents|5 minutes|contacts|photo)|loan app.{0,40}(recovery|contacts|morphed|blackmail)|recovery agent.{0,40}(photo|contacts|family.*call)|processing fee.*loan.*(approve|release)/i,
+    points: 30,
+    advice: '⚠️ Contacts/photos permission kekura loan app install pannaadheenga — adha vechu blackmail pannuvaanga. RBI-registered lender mattum. Harassment na 1930 / cybercrime.gov.in.',
+    collect: 'app peru, lender peru claim, fee amount, permission list, recovery number' },
+  { key: 'remote_access_care', label: 'Remote-access / fake customer-care takeover',
+    re: /anydesk|teamviewer|quicksupport|screen share.{0,30}(refund|bank|kyc|support)|customer care.{0,40}(screen|anydesk|otp|pin)|refund.{0,30}(screen share|anydesk|app install)/i,
+    points: 40,
+    advice: '⚠️ Bank/customer-care screen share / AnyDesk kekkave kekkadhu. Code sonna unga phone avanga control-ku pogum. Cut panni official number-ku neengale call pannunga.',
+    collect: 'app peru, 9-digit code kettaangala, care number, refund amount claim' },
   { key: 'usdt_layering', label: 'Crypto / USDT conversion layering',
     re: /usdt|binance wallet|convert.*crypto|dollar.*convert.*transfer|crypto.*wallet address/i,
     points: 15,
