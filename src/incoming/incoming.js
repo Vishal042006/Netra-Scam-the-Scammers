@@ -61,12 +61,12 @@ function incomingRisk(text, identifiers) {
   for (const tr of script.trends || []) add(tr.points, '2026 trend: ' + tr.label);
   score = Math.min(100, score);
   const verdict = score >= 45 ? 'danger' : score >= 20 ? 'suspicious' : 'likely-safe';
-  const verdictTanglish = verdict === 'danger'
-    ? '🔴 SAFE ILLA — idhu scam maari iruku. Click / pay pannaadheenga. Officer Netra-va anuppi gang details collect pannuvaanga.'
+  const verdictText = verdict === 'danger'
+    ? '🔴 NOT SAFE — this looks like a scam. Do not click or pay. An officer can deploy Netra to collect the gang’s details.'
     : verdict === 'suspicious'
-      ? '🟠 Doubt iruku — careful. Panam / OTP anupaadheenga, officer check pannuvaanga.'
-      : '🟢 Periya danger theriyala — aana OTP/panam yaarukum anupaadheenga.';
-  return { score, verdict, verdictTanglish, reasons, script, trends: script.trends || [],
+      ? '🟠 Suspicious — be careful. Do not send money or an OTP; an officer will check it.'
+      : '🟢 No major danger detected — but never send an OTP or money to anyone.';
+  return { score, verdict, verdictText, reasons, script, trends: script.trends || [],
     trendAdvice: (script.trends || []).map((x) => x.advice) };
 }
 
@@ -139,10 +139,10 @@ async function routeIncoming(store, msg, ctx = {}, opts = {}) {
     reason: r.reason, extracted: r.extracted };
 }
 
-// Public forward intake: makkal forward panraanga, Netra verdict + case ready.
+// Public forward intake: a citizen forwards a message; Netra returns a verdict and prepares a case.
 async function publicForward(store, body = {}, ctx = {}, opts = {}) {
   const text = String(body.text || '').trim();
-  if (!text) throw new Error('Forward panna message text venum');
+  if (!text) throw new Error('Forwarded message text is required');
   const msg = { channel: body.channel || 'whatsapp', from: '', text,
     source: 'public_forward', reporter: body.reporter || 'public', personaId: body.personaId };
   // Reuse an existing case for the same scammer identifier if present.
@@ -160,9 +160,9 @@ async function publicForward(store, body = {}, ctx = {}, opts = {}) {
   }
   const risk = result.case.incomingRisk;
   return { ...result, verdict: risk.verdict, score: risk.score,
-    verdictTanglish: risk.verdictTanglish, reasons: risk.reasons, script: risk.script,
+    verdictText: risk.verdictText, reasons: risk.reasons, script: risk.script,
     trends: risk.trends || [], trendAdvice: risk.trendAdvice || [],
-    nextStep: 'Officer approve panna Netra andha scammer kitta pesi full details collect pannum. Panam anupirundha udane 1930 call pannunga.' };
+    nextStep: 'After officer approval, Netra will engage the scammer and collect full details. If you sent money, call 1930 immediately.' };
 }
 
 module.exports = { classifyScamScript, incomingRisk, autoEngageEnabled,

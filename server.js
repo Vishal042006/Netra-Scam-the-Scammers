@@ -66,7 +66,7 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   const p = url.pathname;
   try {
-    if (p === '/api/health') return send(res, 200, { status: 'ok', app: 'netra', version: '5.1.0', mode: 'incoming-first+trends9+dual-feed+moneytrail+officer-actions',
+    if (p === '/api/health') return send(res, 200, { status: 'ok', app: 'netra', version: '5.2.0', mode: 'incoming-first+trends9+dual-feed+moneytrail+officer-actions',
       autoEngage: autoEngageEnabled(), engine: engineStatus() });
     if (p === '/api/engine') return send(res, 200, engineStatus());
 
@@ -304,7 +304,7 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/incoming/simulate' && req.method === 'POST') {
       // Demo incoming (judges, no webhook keys): same pipeline as real webhook.
       const b = await readBody(req);
-      if (!b.text) return send(res, 400, { error: 'Incoming message text venum' });
+      if (!b.text) return send(res, 400, { error: 'Incoming message text is required' });
       const r = await routeIncoming(spyCases,
         { channel: b.channel || 'whatsapp', from: b.from || '919000011111', name: b.name || 'Demo sender',
           text: b.text, messageId: b.messageId || '', source: 'simulate', personaId: b.personaId },

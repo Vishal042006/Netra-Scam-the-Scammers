@@ -1,6 +1,6 @@
 {
   "name": "netra",
-  "version": "5.1.0",
+  "version": "5.2.0",
   "description": "Netra AI Spy v5 \u2014 Scam the Scammers. Incoming-first WhatsApp/Telegram/voice honeypot + 9 Dec-2026 trend detectors (APK, courier/customs, TRAI, loan-app, remote-access, mule, deepfake, UPI collect, USDT) + dual live feeds (OpenPhish + URLhaus) + money-trail/mule freeze ranking + Officer Action Pack for TN Police.",
   "main": "server.js",
   "type": "commonjs",

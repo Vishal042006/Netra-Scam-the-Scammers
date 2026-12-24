@@ -17,7 +17,7 @@ test('scam script classification: digital arrest / KYC / internship + markers', 
 test('incoming risk verdict: fee+UPI+urgency = danger, plain text = likely-safe', () => {
   const bad = incomingRisk('Urgent! Pay training fee 3500 to hr.tcs@okaxis immediately, internship offer cancel aagum');
   assert.equal(bad.verdict, 'danger'); assert.ok(bad.score >= 45);
-  assert.match(bad.verdictTanglish, /SAFE ILLA/);
+  assert.match(bad.verdictText, /NOT SAFE/);
   assert.equal(incomingRisk('Hi, tomorrow meeting 10am, please bring notebook').verdict, 'likely-safe');
 });
 

@@ -1,4 +1,11 @@
-# Netra 🕸️🪤 — Scam the Scammers
+# Netra
+
+**v5.2 — Fully English website UI.** All interface text, verdicts, trend advice
+and poster text are in professional English. The Tamil voice option remains
+available in the voice demo, labelled in English. (Scammer-facing honeypot
+persona conversation is unchanged — it mirrors how victims actually speak.)
+
+ 🕸️🪤 — Scam the Scammers
 
 **TN Police Hackathon 2026 · Cyber Crime Wing · Theme 2 + Theme 3 unified**
 
@@ -78,7 +85,7 @@ test/                24 tests (valai + thoon + unified)
 
 ---
 
-# 🕵️ Netra AI Spy v2 — number kudunga, spy pesum
+# 🕵️ Netra AI Spy v2 — enter a number, the spy engages
 
 **Main goal: Scam the Scammers.** Officer enters suspect phone/link →
 Netra investigates (extraction, classification, patrol/case cross-links) →
@@ -127,22 +134,23 @@ replies need the 24-hour customer-service window (else template message).
 
 ---
 
-# 📥 Netra v3 — incoming-first (message/call varum, Netra pesum)
+# 📥 Netra v3 — incoming-first (message/call arrives, Netra engages)
 
-**Number kudukka theva illa.** Scammer message/call Netra-ku varum:
+**No number needs to be given.** The scammer’s message/call reaches Netra:
 
 1. **Incoming WhatsApp/Telegram** (webhook/polling) → auto-case, intel extract,
    scam-script classification, risk score. Duplicate webhook deliveries ignored.
-2. **Officer Approve & Auto-Engage** (one click) → Netra andha message-ke badhil
-   pesum innocent victim maari; adutha messages-kum auto-reply.
+2. **Officer Approve & Auto-Engage** (one click) → Netra replies to that
+   message as an innocent victim and auto-replies to follow-ups.
    `NETRA_AUTO_ENGAGE=1` pre-authorises this for **test numbers only**
    (default off — officer approval first).
-3. **Public forward intake** — makkal doubt message forward/paste panraanga →
-   Tanglish verdict + score + case ready for officer. Reporter is never the
+3. **Public forward intake** — citizens forward/paste a suspicious message →
+   English verdict + score + case ready for the officer. Reporter is never the
    engage target; target comes from the forwarded message itself.
-4. **Voice call demo** — caller pesuradhu browser speech recognition (ta-IN)
-   transcript aagum → script classification (digital arrest/KYC/internship…) +
-   intel extraction → Netra **Tamil TTS voice-la badhil pesum**. Mic recording
+4. **Voice call demo** — the caller’s speech is transcribed by browser speech
+   recognition (Tamil or English voice) → script classification (digital
+   arrest/KYC/internship…) + intel extraction → Netra **replies by voice in the
+   selected language**. Mic recording
    stays in the officer browser (playback); transcript + intel saved as the
    call-recording record. Sample call scripts built in for judges.
    Real telephony (inbound number) needs lawful authorisation + a telephony

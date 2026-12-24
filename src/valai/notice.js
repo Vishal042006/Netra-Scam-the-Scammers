@@ -90,11 +90,9 @@ function awarenessPoster(cluster, recordsByDomain) {
   const type = cluster.fraudTypes[0] || 'Online fraud';
   const upi = cluster.sharedUpi[0] || '';
   return {
-    titleTa: '⚠️ எச்சரிக்கை! மோசடி இணையதளங்கள்',
-    titleEn: '⚠️ WARNING! Fraud websites detected',
-    bodyTa: `தமிழ்நாடு சைபர் கிரைம் பிரிவு எச்சரிக்கை: "${type}" மோசடியில் ${cluster.size} போலி இணையதளங்கள் கண்டறியப்பட்டுள்ளன: ${cluster.domains.slice(0, 5).join(', ')}${cluster.size > 5 ? ' மற்றும் பல' : ''}.${upi ? ` இந்த UPI-க்கு பணம் அனுப்பாதீர்கள்: ${upi}.` : ''} உத்தரவாத லாபம், OTP கேட்பது, அவசர அழுத்தம் — இவை மோசடி அறிகுறிகள். பணம் அனுப்பிவிட்டால் உடனே 1930 என்ற எண்ணில் அழைக்கவும் அல்லது cybercrime.gov.in-இல் புகார் செய்யவும். முதல் ஒரு மணி நேரம் மிக முக்கியம்!`,
-    bodyEn: `TN Cyber Crime Wing alert: ${cluster.size} fake websites linked to "${type}" fraud: ${cluster.domains.slice(0, 5).join(', ')}${cluster.size > 5 ? ' and more' : ''}.${upi ? ` Do NOT send money to UPI: ${upi}.` : ''} Guaranteed profit, OTP requests and urgency pressure are fraud signs. If you already sent money, call 1930 immediately or report at cybercrime.gov.in — the first hour matters most!`,
-    whatsapp: `🚨 *மோசடி எச்சரிக்கை / FRAUD ALERT* 🚨\n${cluster.size} போலி sites: ${cluster.domains.slice(0, 4).join(', ')}\n${upi ? `❌ UPI: ${upi} — பணம் அனுப்பாதீங்க!\n` : ''}பணம் போச்சா? உடனே 📞 *1930* / cybercrime.gov.in\n— TN Cyber Crime Wing (Valai)`,
+    title: '⚠️ WARNING! Fraud websites detected',
+    body: `TN Cyber Crime Wing alert: ${cluster.size} fake websites linked to "${type}" fraud: ${cluster.domains.slice(0, 5).join(', ')}${cluster.size > 5 ? ' and more' : ''}.${upi ? ` Do NOT send money to UPI: ${upi}.` : ''} Guaranteed profit, OTP requests and urgency pressure are fraud signs. If you already sent money, call 1930 immediately or report at cybercrime.gov.in — the first hour matters most!`,
+    whatsapp: `🚨 *FRAUD ALERT* 🚨\n${cluster.size} fake sites: ${cluster.domains.slice(0, 4).join(', ')}\n${upi ? `❌ UPI: ${upi} — do not send money!\n` : ''}Lost money? Call 📞 *1930* / cybercrime.gov.in immediately\n— TN Cyber Crime Wing (Netra)`,
     domains: cluster.domains, fraudType: type, complaints: recs.reduce((a, r) => a + r.complaintCount, 0),
   };
 }

@@ -17,7 +17,7 @@ test('v4 trends: APK lure / mule rent / deepfake family / UPI collect detected w
   assert.equal(detectTrends('Tomorrow meeting 10am').length, 0);
   assert.ok(trendCatalogue().length >= 5);
   const r = incomingRisk('Shaadi_Card.apk install pannunga urgent');
-  assert.equal(r.verdict, 'danger'); assert.ok(r.trendAdvice[0].includes('install pannaadheenga'));
+  assert.equal(r.verdict, 'danger'); assert.ok(r.trendAdvice[0].includes('Do not install APK'));
   assert.ok(classifyScamScript('account rent commission').trends.length >= 1);
 });
 

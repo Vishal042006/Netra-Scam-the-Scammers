@@ -19,7 +19,7 @@
  <nav class="tabs" role="tablist">
  <button data-tab="incoming" class="active">Incoming / Voice</button>
  <button data-tab="spy">Spy Console</button>
- <button data-tab="public">Public / மக்கள்</button>
+ <button data-tab="public">Public</button>
  <button data-tab="officer">Officer</button>
  <button data-tab="thoon">Netra Honeypot</button>
  <button data-tab="map">Net Map</button>
@@ -27,26 +27,26 @@
 </header>
 <main>
 <section id="tab-incoming" class="tab active">
- <div class="warn"> <b>Incoming-first:</b> scammer WhatsApp/Telegram message illa call Netra-ku varum → auto-case + intel extract → officer <b>Approve &amp; Auto-Engage</b> → Netra adhuve pesi full details collect pannum. Number type panna theva illa. Test/consenting only; AI never OTP/panam anupaadhu.</div>
+ <div class="warn"> <b>Incoming-first:</b> a scammer WhatsApp/Telegram message or call reaches Netra → auto-case and intel extraction → officer <b>Approve &amp; Auto-Engage</b> → Netra engages and collects the gang’s details. No number needs to be entered. Test/consenting contacts only; the AI never sends an OTP or money.</div>
  <div class="grid3">
  <div class="glass panel"><h3>Incoming queue <span id="incoming-pending" class="pill high"></span></h3>
- <div id="incoming-cases"><p class="muted">Incoming message/call vandha inga varum…</p></div>
- <h3>Demo incoming (webhook maari)</h3>
- <textarea id="sim-text" rows="3" placeholder="Scammer message inga paste pannunga — e.g. TCS internship selected, training fee 3500 pay to hr@okaxis"></textarea>
- <div class="row wrap"><button id="sim-send" class="primary">Incoming message anupu</button>
+ <div id="incoming-cases"><p class="muted">Incoming messages and calls will appear here…</p></div>
+ <h3>Demo incoming message (webhook simulation)</h3>
+ <textarea id="sim-text" rows="3" placeholder="Paste a scammer message here — e.g. TCS internship selected, pay a training fee of 3500 to hr@okaxis"></textarea>
+ <div class="row wrap"><button id="sim-send" class="primary">Send incoming message</button>
  <label class="muted"><input type="checkbox" id="sim-auto" style="width:auto"> Officer pre-authorise auto-engage</label></div>
  </div>
- <div class="glass panel"><h3>↪ Public forward — makkal forward panraanga</h3>
- <p class="muted">Doubt message-a forward/paste pannunga. Netra verdict sollum, case create pannum, officer approve panna andha scammer kitta pesum.</p>
- <textarea id="fwd-text" rows="4" placeholder="Forwarded WhatsApp / SMS message inga paste pannunga…"></textarea>
+ <div class="glass panel"><h3>↪ Public forward — forwarded by a citizen</h3>
+ <p class="muted">Forward or paste a suspicious message. Netra returns a verdict, creates a case, and engages the scammer after officer approval.</p>
+ <textarea id="fwd-text" rows="4" placeholder="Paste the forwarded WhatsApp / SMS message here…"></textarea>
  <div class="row wrap"><button id="fwd-send" class="primary big">↪ Forward to Netra</button></div>
  <div id="fwd-verdict" aria-live="assertive"></div>
  <h3>Selected case conversation</h3>
- <div id="incoming-status" class="muted">Queue-la case select pannunga.</div>
+ <div id="incoming-status" class="muted">Select a case from the queue.</div>
  <div class="row wrap"><button id="i-approve" class="primary">Approve &amp; Auto-Engage</button>
  <button id="i-report" class="btn">Police report</button></div>
  <div id="incoming-chat" class="wa-chat"></div>
- <div class="row"><input id="incoming-next" placeholder="Scammer adutha message (demo)…">
+ <div class="row"><input id="incoming-next" placeholder="Next scammer message (demo)…">
  <button id="i-next" class="primary">Incoming</button></div>
  </div>
  <div class="glass panel"><h3>Intel + scam script</h3><div id="incoming-intel"></div>
@@ -55,18 +55,18 @@
  </div>
 
  <div class="glass panel call-panel">
- <h3>Voice call demo — scammer call panna, Netra pesum</h3>
- <p class="muted">Caller pesuradhu mic-la (Tamil) illa type panni anupunga → Netra script kandupidichu, details extract panni, <b>Tamil voice-la badhil pesum</b>. Recording indha browser-laye irukum; transcript + intel save aagum.</p>
+ <h3>Voice call demo — Netra answers the scammer’s call</h3>
+ <p class="muted">Speak into the microphone or type the caller’s words → Netra identifies the scam script, extracts details, and <b>replies in the selected voice language</b>. The recording stays in this browser; the transcript and intel are saved.</p>
  <div class="row wrap">
  <input id="voice-from" placeholder="Caller number (optional, demo)" style="flex:1">
  <select id="voice-persona" class="spy-sel"><option value="">Auto victim persona</option></select>
- <select id="voice-lang" class="spy-sel"><option value="ta-IN"> Tamil (ta-IN)</option><option value="en-IN">English (en-IN)</option></select>
- <label class="muted"><input type="checkbox" id="voice-speak" checked style="width:auto"> Netra voice-la pesum</label>
+ <select id="voice-lang" class="spy-sel"><option value="ta-IN">Tamil voice (ta-IN)</option><option value="en-IN">English (en-IN)</option></select>
+ <label class="muted"><input type="checkbox" id="voice-speak" checked style="width:auto"> Netra replies by voice</label>
  </div>
  <div class="row wrap">
- <button id="v-start" class="primary big">Call varudhu — Start</button>
+ <button id="v-start" class="primary big">Incoming call — Start</button>
  <button id="v-approve" class="primary big">Answer / Approve</button>
- <button id="v-mic" class="btn big">Caller pesunga</button>
+ <button id="v-mic" class="btn big">Speak as caller</button>
  <button id="v-record" class="btn">⏺ Record mic</button>
  <button id="v-end" class="btn danger">End call</button>
  <span id="voice-timer" class="pill">00:00</span><span id="voice-status" class="muted"></span>
@@ -74,13 +74,13 @@
  <audio id="voice-audio" controls hidden></audio>
  <div class="row wrap">
  <button class="btn sample-call" data-text="I am Inspector Verma, CBI Delhi. Your Aadhaar used in money laundering case. Digital arrest, do not disconnect, do not tell family.">▶ Sample: Digital arrest</button>
- <button class="btn sample-call" data-text="Sir, your bank account KYC pending, account block aagum. OTP sollunga, verify pannidalam.">▶ Sample: KYC / OTP</button>
- <button class="btn" onclick="document.querySelector('#sim-text').value='Wedding invitation anupiruken, Shaadi_Card.apk install panni paarunga, RTO challan um check pannunga'">▶ Sample: APK wedding invite</button>
- <button class="btn" onclick="document.querySelector('#sim-text').value='Unga bank account rent ku kudunga, 5% commission tharen, account kit anupunga'">▶ Sample: Mule account rent</button>
- <button class="btn sample-call" data-text="Congratulations, TCS internship selected. Training fee 3500 pay pannunga hr.tcs@okaxis ku, offer letter anupuren.">▶ Sample: Fake internship</button>
+ <button class="btn sample-call" data-text="Sir, your bank account KYC is pending and the account will be blocked. Share the OTP so we can verify it.">▶ Sample: KYC / OTP</button>
+ <button class="btn" onclick="document.querySelector('#sim-text').value='I have sent the wedding invitation. Install Shaadi_Card.apk to view it and also check your RTO challan.'">▶ Sample: APK wedding invite</button>
+ <button class="btn" onclick="document.querySelector('#sim-text').value='Rent your bank account to us for 5% commission. Send the account kit.'">▶ Sample: Mule account rent</button>
+ <button class="btn sample-call" data-text="Congratulations, you are selected for the TCS internship. Pay the training fee of 3500 to hr.tcs@okaxis and I will send the offer letter.">▶ Sample: Fake internship</button>
  </div>
- <div class="row"><input id="voice-text" placeholder="Caller pesinadhu type pannunga (mic illana)…">
- <button id="v-turn" class="primary">Caller sonnaachu →</button></div>
+ <div class="row"><input id="voice-text" placeholder="Type what the caller said (if not using the microphone)…">
+ <button id="v-turn" class="primary">Submit caller turn →</button></div>
  <div class="grid3">
  <div><h3>Call recording transcript</h3><div id="voice-transcript" class="wa-chat"></div></div>
  <div><h3>Scam script</h3><div id="voice-script"></div></div>
@@ -92,7 +92,7 @@
 <section id="tab-spy" class="tab">
  <div class="warn"> <b>Test / consenting numbers only.</b> Officer approves before Netra sends anything. AI never sends money, OTP, password. Real operations need legal authorisation.</div>
  <div class="glass panel spy-target">
- <h3>Suspect number / link kudunga — Netra spy poi pesum</h3>
+ <h3>Enter a suspect number or link — the Netra spy engages</h3>
  <div class="row wrap">
  <input id="spy-target" class="spy-big" placeholder="+91 98765 43210 · wa.me/91… · t.me/… · fake-site.xyz">
  <select id="spy-channel" class="spy-sel">
@@ -102,14 +102,14 @@
  </select>
  <select id="spy-persona" class="spy-sel"><option value="">Auto victim persona</option></select>
  </div>
- <textarea id="spy-context" rows="2" placeholder="Context (optional): avanga anupuna message / internship / investment details paste pannunga…"></textarea>
+ <textarea id="spy-context" rows="2" placeholder="Context (optional): paste the message they sent, or internship / investment details…"></textarea>
  <div class="row wrap"><button id="spy-deploy" class="primary big">Deploy Spy (investigate first)</button>
  <span id="connector-status" class="muted"></span></div>
  </div>
  <div class="grid3">
  <div class="glass panel"><h3>Spy cases</h3><div id="spy-cases"></div></div>
  <div class="glass panel"><h3>Live conversation</h3>
- <div id="spy-status" class="muted">Target kudunga → investigation → Officer Approve → Netra pesum.</div>
+ <div id="spy-status" class="muted">Enter a target → investigation → officer approval → Netra engages.</div>
  <div class="row wrap">
  <button id="s-approve" class="primary">Approve &amp; send opening</button>
  <button id="s-pause" class="btn">⏸ Pause</button>
@@ -117,7 +117,7 @@
  <button id="s-report" class="btn">Police report</button>
  </div>
  <div id="spy-chat" class="wa-chat"></div>
- <div class="row"><input id="spy-incoming" placeholder="Scammer reply paste pannunga (demo / simulated incoming)…">
+ <div class="row"><input id="spy-incoming" placeholder="Paste the scammer’s reply (demo / simulated incoming)…">
  <button id="s-incoming" class="primary">Simulate incoming</button></div>
  <div class="row"><input id="spy-takeover" placeholder="Officer takeover message…">
  <button id="s-takeover" class="btn">Takeover</button></div>
@@ -128,29 +128,29 @@
 </section>
 
 <section id="tab-public" class="tab">
- <h2 class="public-title">வணக்கம் <span>Doubt message-a forward / paste pannunga — safe-a nu solluvom</span></h2>
+ <h2 class="public-title">Check before you trust <span>Forward or paste a suspicious message — we will tell you if it looks safe</span></h2>
  <div class="big-grid">
- <button class="big-btn safe" data-focus="public-text"><span></span>Indha link safe-a?<small>இந்த link பாதுகாப்பா?</small></button>
- <button class="big-btn danger" data-show="rescue-steps"><span></span>Panam anupiten!<small>Rescue steps + golden hour</small></button>
- <button class="big-btn doubt" data-focus="public-text"><span></span>Call / message doubt<small>Scam script check</small></button>
+ <button class="big-btn safe" data-focus="public-text"><span></span>Is this link safe?<small>Check a suspicious link</small></button>
+ <button class="big-btn danger" data-show="rescue-steps"><span></span>I sent money!<small>Rescue steps and the golden hour</small></button>
+ <button class="big-btn doubt" data-focus="public-text"><span></span>Suspicious call or message<small>Scam script check</small></button>
  <a class="big-btn call" href="tel:1930"><span></span>Call 1930<small>Cyber helpline</small></a>
  </div>
  <div class="glass panel">
- <h3>Message paste pannunga (WhatsApp forward maari)</h3>
+ <h3>Paste the message (as forwarded on WhatsApp)</h3>
  <textarea id="public-text" rows="4" placeholder="Suspicious WhatsApp / SMS message or link…"></textarea>
- <div class="row"><button id="btn-check" class="primary big">Safe-a nu paarunga</button>
- <button id="btn-mic" class="btn big">Pesunga</button>
- <button id="btn-font" class="btn big">Periya ezhuthu</button></div>
+ <div class="row"><button id="btn-check" class="primary big">Check if it is safe</button>
+ <button id="btn-mic" class="btn big">Speak</button>
+ <button id="btn-font" class="btn big">Large text</button></div>
  <div id="verdict" aria-live="assertive"></div>
  </div>
  <div class="glass panel" id="rescue-steps" hidden>
- <h3>Panam anupiteengala? Ippo seyyunga — golden hour</h3>
+ <h3>Did you send money? Act now — the golden hour</h3>
  <ol class="steps">
- <li> <b>1930</b> call pannunga — freeze request</li>
- <li> Bank / UPI app-la transaction dispute + account freeze</li>
- <li> cybercrime.gov.in-la complaint</li>
- <li> Screenshot, UPI ID, phone number save pannunga</li>
- <li> OTP / password yaarukum sollaadheenga</li>
+ <li>Call <b>1930</b> — request an account freeze</li>
+ <li>Dispute the transaction and freeze the account in your bank / UPI app</li>
+ <li>File a complaint at cybercrime.gov.in</li>
+ <li>Save screenshots, the UPI ID and the phone number</li>
+ <li>Never share an OTP or password with anyone</li>
  </ol>
  <div class="timer" id="timer">⏱ Golden-hour timer: <b id="timer-val">60:00</b> <button id="btn-timer" class="btn">Start</button></div>
  </div>
