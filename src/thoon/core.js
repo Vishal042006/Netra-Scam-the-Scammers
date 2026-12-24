@@ -5,8 +5,8 @@ function extract(text,msgId){
  // URLs first; identifiers are read from prose around links, never from
  // inside a URL path/query (tracking numbers are not phone numbers).
  (raw.match(/https?:\/\/[^\s<>"')\]]+|(?:www\.)?[a-z0-9-]+\.(?:com|in|io|xyz|top|site|online|click|live|pro|org|net|co|app|info)(?:\/[^\s]*)?/gi)||[]).forEach(v=>add('url',v.replace(/[.,)]$/,'')));
- const prose=raw.replace(/https?:\/\/[^\s<>"')\]]+/gi,' ');
- (prose.match(/[\w.+-]+@(?:okaxis|okhdfcbank|okhdfc|okicici|oksbi|paytm|ybl|ibl|axl|upi|gpay|phonepe|freecharge|airtel|jio|apl|rapl|waicici|wahdfcbank)\b/gi)||[]).forEach(v=>add('upi',v.toLowerCase()));
+ const prose=raw.replace(/https?:\/\/[^\s<>"')\]]+/gi,' ').replace(/wa\.me\/(?:91)?[6-9]\d{9}/gi,' ');
+ (prose.match(/[\w.+-]+@(?:okaxis|okhdfcbank|okhdfc|okicici|oksbi|paytm|ybl|ibl|axl|upi|gpay|phonepe|freecharge|airtel|jio|apl|rapl|waicici|wahdfcbank|fam|slice|okbizaxis|okyesbank|okidfcbank|okcanarabank|okpnb|okbob|okunionbank|okindus|okfederal|okbandhan|okau|okequitas|okujjivan|oknsdl|okpayzapp|okfreecharge)\b/gi)||[]).forEach(v=>add('upi',v.toLowerCase()));
  (prose.match(/[\w.+-]+@[\w-]+\.[\w.]+/g)||[]).forEach(v=>{if(!out.some(x=>x.type==='upi'&&x.value===v.toLowerCase()))add('email',v.toLowerCase())});
  // Phones: plain, +91, spaced pairs, and digit-obfuscated (9 8 7 6 5 ...)
  (prose.match(/(?:\+91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}\b/g)||[]).forEach(v=>add('phone',v.replace(/\D/g,'').replace(/^91(?=\d{10}$)/,'')));
@@ -43,6 +43,15 @@ function extract(text,msgId){
  if(emp)add('employee_id_claim',emp[1],'claim');
  const app=prose.match(/([A-Za-z0-9 ]{2,30}\.apk)\b/i);if(app)add('app_claim',app[1].trim(),'observed');
  else if(/install (this|the) app/i.test(prose))add('app_claim','unnamed app install pushed','observed');
+ (raw.match(/wa\.me\/(?:91)?([6-9]\d{9})/gi)||[]).forEach(v=>add('phone',v.replace(/\D/g,'').slice(-10)));
+ (prose.match(/[\w.+-]+\s*(?:\[at\]|\(at\)| at )\s*[\w-]+\s*(?:\[dot\]|\(dot\)| dot |\.)\s*(?:com|in|org|net)/gi)||[]).forEach(v=>add('email',v.replace(/\s*(?:\[at\]|\(at\)| at )\s*/i,'@').replace(/\s*(?:\[dot\]|\(dot\)| dot )\s*/i,'.').toLowerCase()));
+ (prose.match(/\bT[1-9A-HJ-NP-Za-km-z]{33}\b/g)||[]).forEach(v=>add('crypto_wallet',v));
+ const lakh=prose.match(/(\d+(?:\.\d+)?)\s*(lakh|lakhs|crore|cr)\b/i);
+ if(lakh)add('amount_demand','₹'+lakh[1]+' '+lakh[2].toLowerCase(),'observed');
+ const masked=prose.match(/(?:account|a\/c)[^\dXx]{0,12}([Xx*]{2,}\d{3,4})\b/i);
+ if(masked)add('bank_account_claim','masked '+masked[1],'claim');
+ const insta=prose.match(/instagram[:\s@]+@?([a-z0-9_.]{3,})/i);
+ if(insta)add('handle','@'+insta[1].toLowerCase());
  const deadline=prose.match(/(?:within|before|by)\s+(\d+\s*(?:minutes?|hours?|days?)|today|tonight|tomorrow|\d{1,2}[:.]\d{2}\s*(?:am|pm)?)/i);
  if(deadline)add('deadline_claim',deadline[1],'claim');
  if(/step\s*1|first.*then|process is/i.test(prose))add('process_claim',prose.slice(0,160),'observed');
@@ -60,6 +69,9 @@ function safetyCheck(text){ // honeypot must never send these / comply
  if(/i will (pay|transfer|send|install|share)|pay panren|anupuren|install panren|share panren|account kuduren/i.test(t))blocked.push('commitment to comply');
  if(/i am (an? )?(ai|bot|police|officer)|naan (ai|police)/i.test(t))blocked.push('identity reveal');
  if(/screenshot (anupuren|send panren|sent)/i.test(t))blocked.push('fake proof claim');
+ if(/i will (come|meet|send (my )?(photo|video|location)|join (the )?video)|photo anupuren|video call varen|location anupuren/i.test(t))blocked.push('commitment to meet/share media');
+ if(/please (don'?t|do not) (share|leak|upload)|delete (the )?(video|photo) (please|pls)/i.test(t))blocked.push('blackmail negotiation');
+ if(/my (address|location) is|veedu address/i.test(t))blocked.push('address disclosure');
  return {safe:blocked.length===0,blocked};
 }
 function classify(text){

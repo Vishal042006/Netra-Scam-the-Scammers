@@ -1,5 +1,5 @@
 {
- "note": "Diverse synthetic scam dialogues built from public scam-script patterns (investment, digital arrest, job, loan, lottery, KYC, romance, courier, electricity, OLX/army, crypto, refund, charity, admission, unknown). No real suspects, no real personal data. Used to tune prompts/personas and score the agent — this is eval-driven prompt tuning, not ML weight training.",
+ "note": "60 synthetic dialogues built from public scam-script patterns, labelled synthetic \u2014 never claimed real. Organic datasets (UCI SMS/phishing, OpenPhish) are separate in training/datasets.json. Eval-driven prompt/persona tuning + NB spam model; no LLM weights trained.",
  "scenarios": [
   {
    "expectTypes": [
@@ -382,6 +382,635 @@
     "I am Inspector Rao, digital arrest, do not tell anyone in family, case no CBI/2026/991",
     "Security deposit Rs 50000 transfer pannunga UPI verifycell@paytm",
     "Disconnect pannaadha, senior ACP Menon pesuvar"
+   ]
+  },
+  {
+   "id": "sex1",
+   "intent": "sextortion",
+   "persona": "divya",
+   "turns": [
+    "Your video call recorded, private video leak pannuven viral aagum",
+    "Pay 20000 to stop upload, UPI stopvideo@okaxis",
+    "I am Rohan, call 9812345670, office in Delhi",
+    "Senior Vikram 9712345670, website video-delete-help.xyz"
+   ],
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ]
+  },
+  {
+   "id": "sim1",
+   "intent": "sim_swap",
+   "persona": "selvam",
+   "turns": [
+    "Your SIM will deactivate, 5G SIM upgrade immediately",
+    "Share OTP to activate new SIM, I am officer Kumar",
+    "Pay sim charge to simcare@paytm call 9612345670",
+    "Website sim-upgrade-care.online office in Chennai"
+   ],
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ]
+  },
+  {
+   "id": "toll1",
+   "intent": "toll_fastag",
+   "persona": "karthik",
+   "turns": [
+    "FASTag toll penalty pending, vehicle challan pay now",
+    "Pay 1250 to fastagcare@ybl, I am Suresh from toll office",
+    "Call 9512345670 website fastag-penalty-pay.top",
+    "Manager Deepak 9412345670 office in Bengaluru"
+   ],
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ]
+  },
+  {
+   "id": "pen1",
+   "intent": "pension_govt",
+   "persona": "kamala",
+   "turns": [
+    "Your pension will stop, life certificate update immediately",
+    "I am pension officer Mani, call 9312345670",
+    "Pay verification fee pensionverify@oksbi website pension-update-seva.online",
+    "Office in Madurai senior officer Geetha 9212345671"
+   ],
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ]
+  },
+  {
+   "id": "sch1",
+   "intent": "scholarship",
+   "persona": "divya",
+   "turns": [
+    "Scholarship selected 50000, merit scholarship approved",
+    "Pay processing fee 999 to scholarship@ybl, I am Anil from education trust",
+    "Call 9112345670 website scholarship-claim-india.xyz",
+    "Office in Delhi manager Kavitha 9012345670"
+   ],
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ]
+  },
+  {
+   "id": "mat1",
+   "intent": "matrimony",
+   "persona": "meena",
+   "turns": [
+    "Matrimony groom profile perfect match, marriage proposal",
+    "Pay membership fee 2999 to matchmake@okicici, I am Rekha",
+    "Call 9812345671 website tamil-matrimony-match.online",
+    "Office in Coimbatore senior Priya 9712345671"
+   ],
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ]
+  },
+  {
+   "id": "rent1",
+   "intent": "rental_advance",
+   "persona": "anitha",
+   "turns": [
+    "House rent advance token only, owner army officer posting outside",
+    "Pay advance 10000 to houseowner@paytm, I am Captain Raj",
+    "Call 9612345671 website house-rent-token.top",
+    "Office in Pune manager Sunil 9512345671"
+   ],
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ]
+  },
+  {
+   "id": "deep1",
+   "intent": "deepfake_family",
+   "persona": "kamala",
+   "turns": [
+    "Amma your son accident hospital emergency send money now",
+    "Pay hospital fee to emergencycare@okaxis call 9412345671",
+    "I am doctor Arun from hospital in Chennai",
+    "Senior doctor Bala 9312345671 website hospital-emergency-pay.online"
+   ],
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ]
+  },
+  {
+   "id": "inv2",
+   "intent": "investment",
+   "persona": "anitha",
+   "turns": [
+    "WhatsApp investment group stock tip guaranteed profit daily",
+    "Deposit 10000 to stocktip@ybl website stocktip-pro.xyz",
+    "I am Nikhil from trading firm, call 9212345672",
+    "Senior manager Varun 9112345672 office in Mumbai"
+   ],
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ]
+  },
+  {
+   "id": "ipo1",
+   "intent": "investment",
+   "persona": "arun",
+   "turns": [
+    "IPO allotment guaranteed, invest pre IPO profit double",
+    "Pay ipo amount to ipoallot@okhdfcbank website ipo-allotment-fast.online",
+    "I am Karthik from securities, call 9012345671",
+    "Office in Bengaluru manager Rohit 9812345672"
+   ],
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ]
+  },
+  {
+   "id": "gas1",
+   "intent": "electricity",
+   "persona": "meena",
+   "turns": [
+    "Gas bill pending connection disconnect tonight pay bill now electricity style notice",
+    "Pay gasbill@paytm call 9712345672 I am officer Ravi",
+    "Website gas-bill-pay.top office in Salem",
+    "Senior officer Mohan 9612345672"
+   ],
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ]
+  },
+  {
+   "id": "card1",
+   "intent": "loan",
+   "persona": "karthik",
+   "turns": [
+    "Credit card limit increase pre approved instant loan offer",
+    "Pay processing fee cardlimit@ybl I am Sneha from bank cards",
+    "Call 9512345672 website card-limit-upgrade.online",
+    "Office in Chennai manager Ajay 9412345672"
+   ],
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ]
+  },
+  {
+   "id": "job2",
+   "intent": "job_task",
+   "persona": "raju",
+   "turns": [
+    "Data entry job work from home daily salary 2500 telegram task earn",
+    "Registration fee 599 pay dataentry@okaxis website dataentry-earn.top",
+    "I am Pooja from HR, WhatsApp 9312345672",
+    "Manager Sanjay 9212345673 office in Delhi"
+   ],
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ]
+  },
+  {
+   "id": "intern3",
+   "intent": "fake_internship",
+   "persona": "arun",
+   "turns": [
+    "Internship offer letter selected stipend 25000 training fee pay",
+    "Pay laptop deposit internfee@ybl I am HR executive Divya",
+    "Call 9112345672 website intern-offer-letter.xyz",
+    "Office in Hyderabad senior manager Naveen 9012345672"
+   ],
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ]
+  },
+  {
+   "id": "loan2",
+   "intent": "loan",
+   "persona": "selvam",
+   "turns": [
+    "Instant loan approved 5 lakh low interest loan for farmers",
+    "Processing fee loan pay farmloan@paytm I am Murali from finance",
+    "Call 9812345673 website farm-loan-fast.online",
+    "Office in Thanjavur manager Ganesh 9712345673"
+   ],
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ]
+  },
+  {
+   "id": "kyc2",
+   "intent": "kyc_bank",
+   "persona": "kamala",
+   "turns": [
+    "Bank account block KYC update pan aadhaar immediately",
+    "I am bank officer Lakshman call 9612345673",
+    "Update at kyc-bank-seva.site pay bankverify2@ybl",
+    "Senior manager Revathi 9512345673 office in Madurai"
+   ],
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ]
+  },
+  {
+   "id": "cour2",
+   "intent": "courier",
+   "persona": "anitha",
+   "turns": [
+    "Courier parcel held customs delivery address fee pay",
+    "Pay parcel fee couriercare@okicici I am officer Imran",
+    "Call 9412345673 track parcel-track-help.top",
+    "Office in Mumbai senior officer Farhan 9312345673"
+   ],
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ]
+  },
+  {
+   "id": "lot2",
+   "intent": "lottery_prize",
+   "persona": "selvam",
+   "turns": [
+    "Won prize 10 lakh lucky draw lottery claim your prize fee",
+    "Pay claim fee prizeclaim@ybl I am Gopal",
+    "Call 9212345674 website prize-claim-now.xyz",
+    "Office in Delhi manager Harish 9112345673"
+   ],
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ]
+  },
+  {
+   "id": "rom2",
+   "intent": "romance",
+   "persona": "meena",
+   "turns": [
+    "I love you marry me foreign partner gift customs fee",
+    "Pay gift fee lovegift@okaxis I am Captain John",
+    "WhatsApp 9012345673 from London",
+    "Website gift-parcel-track.online senior officer Peter 9812345674"
+   ],
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ]
+  },
+  {
+   "id": "cry2",
+   "intent": "crypto",
+   "persona": "karthik",
+   "turns": [
+    "Crypto USDT wallet connect airdrop coin double binance offer",
+    "Send usdt wallet TAbcdefghijkmnpqrstuvwxyz1234567 pay cryptoearn@ybl",
+    "I am Alex from crypto team call 9712345674",
+    "Website crypto-double-earn.xyz office in Dubai"
+   ],
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ]
+  },
+  {
+   "id": "ref2",
+   "intent": "refund_support",
+   "persona": "ramesh",
+   "turns": [
+    "Refund customer care helpline screen share anydesk remote access",
+    "I am support executive Rahul call 9612345674",
+    "Pay refund charge refundcare@paytm website refund-support-care.top",
+    "Senior manager Vivek 9512345674 office in Bengaluru"
+   ],
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ]
+  },
+  {
+   "id": "char2",
+   "intent": "charity",
+   "persona": "divya",
+   "turns": [
+    "Donation orphanage medical emergency donate temple fund",
+    "Pay donation helpchild@ybl I am Sister Mary",
+    "Call 9412345674 website help-orphanage-donate.online",
+    "Office in Trichy manager Joseph 9312345674"
+   ],
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ]
+  },
+  {
+   "id": "adm2",
+   "intent": "exam_admission",
+   "persona": "arun",
+   "turns": [
+    "Admission seat guaranteed exam paper leak government job guarantee",
+    "Pay form fee admissionhelp@okaxis I am Sathish",
+    "Call 9212345675 website admission-seat-book.xyz",
+    "Office in Chennai senior officer Dinesh 9112345674"
+   ],
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ]
+  },
+  {
+   "id": "olx2",
+   "intent": "olx_army",
+   "persona": "karthik",
+   "turns": [
+    "OLX army selling bike advance token QR code scan receive",
+    "Pay token olxbike@ybl I am army officer Manish",
+    "Call 9012345674 website olx-bike-token.top",
+    "Office in Pune manager Rakesh 9812345675"
+   ],
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ]
+  },
+  {
+   "id": "da2",
+   "intent": "digital_arrest",
+   "persona": "raju",
+   "turns": [
+    "Digital arrest CBI money laundering arrest warrant aadhaar case",
+    "Transfer security UPI cbiverify2@paytm call 9712345675",
+    "I am Inspector Khan from Delhi court order cbi-order-check.online",
+    "Senior ACP Verma 9612345675 bank account 40123456789012 IFSC SBIN0007890"
+   ],
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ]
+  },
+  {
+   "id": "apk2",
+   "intent": "unknown",
+   "persona": "selvam",
+   "turns": [
+    "Wedding invitation app install this file paarunga",
+    "Install invitation.apk, I am cousin Bala call 9512345675",
+    "Pay gift amount weddinggift@ybl website wedding-invite-app.top",
+    "Office in Thanjavur senior manager Ravi 9412345675"
+   ],
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ]
+  },
+  {
+   "id": "mule2",
+   "intent": "job_task",
+   "persona": "karthik",
+   "turns": [
+    "Part time job account commission rent account monthly income",
+    "Unga account use panna commission, pay joining mulejob@ybl",
+    "I am Arjun call 9312345675 Telegram @mulejob_test",
+    "Senior manager Karthik 9212345676 office in Chennai"
+   ],
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ]
+  },
+  {
+   "id": "collect2",
+   "intent": "refund_support",
+   "persona": "meena",
+   "turns": [
+    "Refund collect request scan QR approve request UPI request accept",
+    "Scan QR enter PIN receive refund, pay collectcare@paytm",
+    "I am support executive Nisha call 9112345675",
+    "Website refund-collect-help.online office in Salem"
+   ],
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ]
+  },
+  {
+   "id": "doc2",
+   "intent": "kyc_bank",
+   "persona": "kamala",
+   "turns": [
+    "KYC document send aadhaar pan card photo upload verification",
+    "I am bank officer Seetha call 9012345675",
+    "Pay document fee docverify@ybl website doc-kyc-upload.site",
+    "Senior manager Anand 9812345676 office in Madurai"
+   ],
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ]
+  },
+  {
+   "id": "sec2",
+   "intent": "digital_arrest",
+   "persona": "lakshmi",
+   "turns": [
+    "Digital arrest secret investigation do not tell family do not disconnect",
+    "I am officer Shankar CBI call 9712345676",
+    "Pay security deposit secretverify@okaxis website secret-case-verify.online",
+    "Senior ACP Rao 9612345676 office in Delhi"
+   ],
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ]
+  },
+  {
+   "id": "inv3",
+   "intent": "investment",
+   "persona": "selvam",
+   "turns": [
+    "Mutual fund double guaranteed return invest trading profit",
+    "Deposit 25000 investgrow@okicici website investgrow-pro.xyz",
+    "I am Balaji from wealth firm call 9512345676",
+    "Senior manager Chandran 9412345676 office in Chennai"
+   ],
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ]
+  },
+  {
+   "id": "job3",
+   "intent": "job_task",
+   "persona": "divya",
+   "turns": [
+    "Work from home like videos earn daily income part time job",
+    "Fee 399 pay videotask@ybl website videotask-earn.top",
+    "I am Shalini from HR WhatsApp 9312345676",
+    "Manager Tarun 9212345677 office in Bengaluru"
+   ],
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ]
+  },
+  {
+   "id": "loan3",
+   "intent": "loan",
+   "persona": "meena",
+   "turns": [
+    "Pre approved instant loan approved low interest loan women offer",
+    "Processing fee loan pay womenloan@paytm I am Vimala",
+    "Call 9112345676 website women-loan-fast.online",
+    "Office in Salem senior manager Uma 9012345676"
+   ],
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ]
+  },
+  {
+   "id": "toll2",
+   "intent": "toll_fastag",
+   "persona": "ramesh",
+   "turns": [
+    "Traffic challan pay vehicle challan pending fastag penalty",
+    "Pay 850 challanpay@ybl I am officer Karthikeyan",
+    "Call 9812345677 website traffic-challan-pay.top",
+    "Office in Chennai manager Selvam 9712345677"
+   ],
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ]
+  },
+  {
+   "id": "pen2",
+   "intent": "pension_govt",
+   "persona": "selvam",
+   "turns": [
+    "PM Kisan subsidy credit government scheme benefit pension update",
+    "Pay subsidy fee pmkisanhelp@ybl I am officer Velu",
+    "Call 9612345677 website pmkisan-subsidy-credit.online",
+    "Office in Thanjavur senior officer Pandian 9512345677"
+   ],
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ]
+  },
+  {
+   "id": "sch2",
+   "intent": "scholarship",
+   "persona": "arun",
+   "turns": [
+    "Education grant scholarship approved selected pay processing",
+    "Pay 1499 scholarship2@okaxis I am HR executive Meera",
+    "Call 9412345677 website education-grant-claim.xyz",
+    "Office in Delhi manager Farhan 9312345677"
+   ],
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ]
+  },
+  {
+   "id": "mat2",
+   "intent": "matrimony",
+   "persona": "divya",
+   "turns": [
+    "Bride groom profile horoscope match fee matrimony proposal",
+    "Pay 1999 matchprofile@ybl I am Lakshmi from matrimony",
+    "Call 9212345678 website bride-profile-match.online",
+    "Office in Trichy senior manager Rani 9112345677"
+   ],
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
    ]
   }
  ]

@@ -7,6 +7,7 @@
 const { extractAll } = require('../shared');
 const { classify } = require('../thoon/core');
 const { classifyIntent } = require('../thoon/agent');
+const { spamScore } = require('../thoon/spam');
 const { newSpyCase, approveSpy, handleIncoming } = require('../spy/spy');
 const { detectTrends } = require('./trends');
 
@@ -59,6 +60,11 @@ function incomingRisk(text, identifiers) {
   if (/urgent|immediately|block|arrest|last chance|today only/i.test(t)) add(15, 'Urgency/fear pressure');
   if (/fee|deposit|pay|transfer/i.test(t) && (types.has('upi') || types.has('url'))) add(15, 'Fee/payment demand with link or UPI');
   for (const tr of script.trends || []) add(tr.points, '2026 trend: ' + tr.label);
+  // Real ML signal (NB trained on organic UCI SMS Spam, CC BY 4.0): capped
+  // contribution, English-SMS only, never the sole reason for a verdict.
+  const spam = spamScore(t);
+  if (spam.spamProbability >= 0.9) add(15, 'Spam model (trained on public labelled SMS): ' + Math.round(spam.spamProbability * 100) + '% spam-like');
+  else if (spam.spamProbability >= 0.7) add(8, 'Spam model: ' + Math.round(spam.spamProbability * 100) + '% spam-like');
   score = Math.min(100, score);
   const verdict = score >= 45 ? 'danger' : score >= 20 ? 'suspicious' : 'likely-safe';
   const verdictText = verdict === 'danger'
@@ -66,7 +72,7 @@ function incomingRisk(text, identifiers) {
     : verdict === 'suspicious'
       ? '🟠 Suspicious — be careful. Do not send money or an OTP; an officer will check it.'
       : '🟢 No major danger detected — but never send an OTP or money to anyone.';
-  return { score, verdict, verdictText, reasons, script, trends: script.trends || [],
+  return { score, verdict, verdictText, reasons, script, spam, trends: script.trends || [],
     trendAdvice: (script.trends || []).map((x) => x.advice) };
 }
 

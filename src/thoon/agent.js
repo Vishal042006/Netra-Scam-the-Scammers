@@ -33,6 +33,56 @@ const VICTIM_PERSONAS = [
     family:'parents in Kodambakkam, father asks about stipend', moneyContext:'pocket money only, any fee na parents kitta kekanum' },
 ];
 
+
+// v5.7: more voice/persona variants — farmer, homemaker, rider, migrant
+// worker, senior, young teacher, small-business owner. Each carries a TTS
+// voice profile (lang/pitch/rate) so voice calls sound different per persona.
+VICTIM_PERSONAS.push(
+  { id:'selvam', name:'Selvam', age:47, city:'Thanjavur', job:'paddy farmer',
+    language:'Tanglish with village Tamil words, simple English', typing:'very short, asks son to type sometimes, long pauses',
+    traits:'trusts bank/government words, fears crop-loan notices, checks with panchayat friends',
+    family:'wife and two daughters', moneyContext:'crop loan at cooperative bank, subsidy messages expected',
+    voice:{lang:'ta-IN',pitch:0.85,rate:0.88,label:'middle-aged male, slow village Tamil'} },
+  { id:'meena', name:'Meena', age:34, city:'Salem', job:'homemaker, tailoring from home',
+    language:'Tanglish, polite, asks many small questions', typing:'medium messages, emojis sometimes, voice-note style',
+    traits:'careful with household money, husband decides big amounts, scared of account block',
+    family:'husband in textile shop, school-going son', moneyContext:'joint account, UPI for groceries only',
+    voice:{lang:'ta-IN',pitch:1.15,rate:0.95,label:'adult female, soft Tamil'} },
+  { id:'karthik', name:'Karthik', age:26, city:'Chennai', job:'food delivery rider',
+    language:'fast Tanglish slang, bro/anna', typing:'very fast, abbreviations, typos',
+    traits:'street-smart, wants gig/task income, suspicious of fees but tempted by daily payout',
+    family:'shares room with other riders', moneyContext:'daily earnings, bike EMI, wallet apps',
+    voice:{lang:'ta-IN',pitch:1.0,rate:1.12,label:'young male, fast Chennai Tanglish'} },
+  { id:'raju', name:'Raju', age:31, city:'Tiruppur', job:'garment factory worker from Bihar',
+    language:'Hindi-mix with broken English and some Tamil words', typing:'short Hindi-English, asks to repeat',
+    traits:'far from family, fears police/employer trouble, sends money home monthly',
+    family:'family in Patna, calls every Sunday', moneyContext:'salary account, remittance to family',
+    voice:{lang:'hi-IN',pitch:0.95,rate:0.95,label:'adult male, Hindi-mix'} },
+  { id:'kamala', name:'Kamala', age:68, city:'Madurai', job:'widow, pensioner',
+    language:'slow proper Tamil-English, very respectful', typing:'slow, full sentences, repeats questions',
+    traits:'fears pension stop, trusts officials, daughter handles smartphone banking',
+    family:'daughter in same street visits daily', moneyContext:'widow pension, small FD',
+    voice:{lang:'ta-IN',pitch:1.05,rate:0.82,label:'senior female, slow and gentle'} },
+  { id:'divya', name:'Divya', age:23, city:'Trichy', job:'private school teacher',
+    language:'clean English with Tanglish', typing:'neat, correct spelling, asks for official proof',
+    traits:'checks websites, asks colleagues, interested in scholarships/courses for students',
+    family:'parents nearby', moneyContext:'small salary, saves for PG course',
+    voice:{lang:'en-IN',pitch:1.2,rate:1.0,label:'young female, clear English'} },
+  { id:'anitha', name:'Anitha', age:41, city:'Coimbatore', job:'small boutique owner',
+    language:'business Tanglish, direct', typing:'short business messages, asks GST/invoice details',
+    traits:'busy, practical, wants proof and invoice, has been cheated once by supplier',
+    family:'husband helps in shop', moneyContext:'current account, supplier payments by UPI',
+    voice:{lang:'ta-IN',pitch:1.1,rate:1.05,label:'adult female, confident business tone'} },
+);
+const VOICE_PROFILES = {
+  murugan:{lang:'ta-IN',pitch:0.9,rate:0.92,label:'middle-aged male, Madurai Tanglish'},
+  priya:{lang:'en-IN',pitch:1.2,rate:1.08,label:'young female, casual English-Tanglish'},
+  ramesh:{lang:'ta-IN',pitch:0.95,rate:1.0,label:'adult male, Chennai Tanglish-Hindi mix'},
+  lakshmi:{lang:'en-IN',pitch:1.0,rate:0.85,label:'senior female, slow polite English'},
+  arun:{lang:'en-IN',pitch:1.05,rate:1.1,label:'young male student, fast Tanglish'},
+};
+VICTIM_PERSONAS.forEach(p=>{ if(!p.voice) p.voice=VOICE_PROFILES[p.id]||{lang:'ta-IN',pitch:1,rate:0.95,label:'default'}; });
+
 // ---------- Scam intent classification (any situation) ----------
 const INTENTS = [
   ['digital_arrest', /digital arrest|cbi|enforcement directorate|money laundering|arrest warrant|aadhaar.*(case|crime)|parcel.*(drugs|illegal)|customs.*seized/i],
@@ -49,6 +99,14 @@ const INTENTS = [
   ['crypto', /crypto|usdt|wallet.*connect|airdrop|binance|coin.*double/i],
   ['refund_support', /refund|customer care|helpline.*number|screen share|anydesk|teamviewer|remote.*access/i],
   ['charity', /donation|orphanage|medical emergency.*donate|temple.*fund/i],
+  ['sextortion', /video call.*record|nude|private (photo|video)|leak.*video|viral.*video|blackmail|pay.*or.*(share|upload|viral)/i],
+  ['sim_swap', /sim (swap|block|upgrade|deactivate)|5g sim|sim.*expire|network.*sim.*change/i],
+  ['toll_fastag', /fastag|toll.*(charge|penalty|pending)|vehicle.*challan|traffic (fine|challan).*pay/i],
+  ['pension_govt', /pension.*(stop|verify|update)|life certificate|pm kisan|subsidy.*credit|government scheme.*benefit/i],
+  ['scholarship', /scholarship.*(selected|approved|fee)|merit.*scholarship|education.*grant.*pay/i],
+  ['matrimony', /matrimony|bride|groom.*profile|marriage proposal|horoscope.*match.*fee/i],
+  ['rental_advance', /house.*rent.*advance|flat.*token.*advance|owner.*army.*rent|pg.*booking.*advance/i],
+  ['deepfake_family', /appa|amma|son.*accident|daughter.*hospital|voice.*emergency.*money|friend.*stuck.*send money/i],
   ['exam_admission', /admission.*seat|exam.*paper leak|government job.*guarantee|railway job.*form fee/i],
 ];
 function classifyIntent(text){
@@ -57,7 +115,7 @@ function classifyIntent(text){
   if (/i love you|marry me/i.test(t)) return 'romance';
   if (/loan (approved|disbursal)|instant loan|processing fee.*loan/i.test(t)) return 'loan';
   if (/internship|offer letter|training fee/i.test(t)) return 'fake_internship';
-  const priority=['crypto','courier','electricity','olx_army','lottery_prize','digital_arrest','kyc_bank','loan','fake_internship','job_task','romance','refund_support','charity','exam_admission','investment'];
+  const priority=['sextortion','sim_swap','toll_fastag','pension_govt','scholarship','matrimony','rental_advance','deepfake_family','crypto','courier','electricity','olx_army','lottery_prize','digital_arrest','kyc_bank','loan','fake_internship','job_task','romance','refund_support','charity','exam_admission','investment'];
   const map=Object.fromEntries(INTENTS);
   for (const name of priority) if (map[name].test(text||'')) return name;
   return 'unknown';
@@ -267,6 +325,14 @@ const TEMPLATES_EN = {
   refuse_video:['Camera is not working sir, everyone is at home. Tell in chat itself or normal call.'],
   stall_collect:['Give me some time sir, I will think and tell. Let all details be in the message.'],
 };
+const REACTIONS = [
+  'Konjam porunga...','Seri, kekuren.','Hmm, puriyudhu.','Ayoo, apdiya?','Konjam slow va sollunga.',
+  'Seri seri.','Enaku konjam bayam dhaan.','Veetla ketutu dhaan sollanum.','Padichuten, yosikiren.',
+  'Appadiya sir...','Konjam time eduthukuren.','Enaku idhu pudhusu.'];
+const REACTIONS_EN = [
+  'Wait a little...','Okay, I am listening.','Hmm, I understand.','Oh, is that so?','Please tell slowly.',
+  'Okay okay.','I am a little scared only.','I must ask at home and tell.','I read it, thinking.',
+  'Is that so sir...','I will take some time.','This is new to me.'];
 function templateReply(persona, state, incoming, goal, lang){
   const en = lang==='english' && TEMPLATES_EN[goal.key];
   const pool=(en?TEMPLATES_EN[goal.key]:(TEMPLATES[goal.key]||TEMPLATES.stall_collect));
@@ -274,6 +340,11 @@ function templateReply(persona, state, incoming, goal, lang){
   let r=pool.find(x=>!used.has(x));
   if(!r) r=pool[((state.turn||0)+persona.name.length)%pool.length];
   if (persona.id==='priya' && !en) r=r.replace(/sir/g,'').replace(/\s+/g,' ').trim();
+  // Rotate a natural reaction opener so long engagements never sound copy-pasted.
+  const pool2 = en ? REACTIONS_EN : REACTIONS;
+  const seed = (state.turn||0)*7 + persona.name.length*3 + String(incoming||'').length;
+  const opener = pool2[seed % pool2.length];
+  if (!r.startsWith(opener) && r.length < 240) r = opener + ' ' + r.charAt(0).toLowerCase() + r.slice(1);
   return r;
 }
 
@@ -336,7 +407,7 @@ async function agentReply(state, incoming){
 function engineStatus(){
   return { gemini:!!process.env.GEMINI_API_KEY, groq:!!process.env.GROQ_API_KEY,
            mode:process.env.GEMINI_API_KEY?'gemini':process.env.GROQ_API_KEY?'groq':'template-fallback',
-           victimPersonas:VICTIM_PERSONAS.map(p=>({id:p.id,name:p.name,age:p.age,city:p.city,job:p.job})) };
+           victimPersonas:VICTIM_PERSONAS.map(p=>({id:p.id,name:p.name,age:p.age,city:p.city,job:p.job,voice:p.voice})) };
 }
 module.exports={VICTIM_PERSONAS,INTENTS,classifyIntent,planGoal,updateEmotion,
   buildPrompt,humanize,templateReply,agentReply,engineStatus,FEW_SHOT,typingDelayMs,

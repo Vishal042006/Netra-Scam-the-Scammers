@@ -1,7 +1,7 @@
 {
   "name": "netra",
-  "version": "5.6.0",
-  "description": "Netra \u2014 Scam the Scammers. Human-like AI spy: officer-approved engagement, intel checklist, network trace, evidence report. Clean 3 flows.",
+  "version": "5.7.0",
+  "description": "Netra \u2014 Scam the Scammers. Human-like AI spy: 12 voice personas, NB spam model trained on organic UCI SMS, 60-scenario eval loop, officer-approved engagement, network trace.",
   "main": "server.js",
   "type": "commonjs",
   "license": "MIT",
@@ -11,6 +11,7 @@
   "scripts": {
     "start": "node server.js",
     "test": "node --test test/*.test.js",
-    "eval": "node eval/run.js"
+    "eval": "node eval/run.js",
+    "train": "node training/train.js"
   }
 }

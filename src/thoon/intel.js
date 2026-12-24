@@ -77,6 +77,12 @@ const TACTICS = [
     'Pushes a video call'],
   ['channel_migration', /telegram|whatsapp.*(vara|come|shift)|signal app| vera number/i,
     'Moves victim to another channel/number'],
+  ['blackmail_threat', /blackmail|leak|viral|share your (photo|video)|upload.*video|expose you/i,
+    'Blackmail / sextortion threat'],
+  ['family_impersonation', /appa|amma|your son|your daughter|accident.*hospital|emergency.*send money/i,
+    'Family-emergency impersonation (incl. voice-clone style)'],
+  ['impersonated_brand', /customer care|helpline|official.*support|bank.*officer|government.*officer/i,
+    'Impersonates bank / brand / government'],
   ['fee_ladder', /fee|deposit|charge|processing|security amount|refundable/i,
     'Fee ladder — small payment first'],
 ];

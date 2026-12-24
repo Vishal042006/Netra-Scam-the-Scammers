@@ -1,0 +1,61 @@
+{
+ "generatedAt": "2026-12-24",
+ "principle": "Organic public data first, labelled with source+licence. Synthetic eval dialogues are labelled synthetic and never claimed real. No raw personal messages shipped; derived model weights + counts only.",
+ "datasets": [
+  {
+   "name": "UCI SMS Spam Collection",
+   "kind": "organic labelled messages",
+   "creators": "Almeida & Hidalgo (2011)",
+   "doi": "10.24432/C5CC84",
+   "license": "CC BY 4.0",
+   "url": "https://archive.ics.uci.edu/dataset/228/sms+spam+collection",
+   "rows": 5574,
+   "spam": 747,
+   "ham": 4827,
+   "archiveSha256": "1587ea43e58e82b14ff1f5425c88e17f8496bfcdb67a583dbff9eefaf9963ce3",
+   "use": "Train Naive Bayes spam signal (src/thoon/spam-model.json)",
+   "holdout": {
+    "split": "stratified 80/20 seed 42",
+    "n": 1114,
+    "accuracy": 0.9767,
+    "spamPrecision": 0.882,
+    "spamRecall": 0.953
+   }
+  },
+  {
+   "name": "UCI Phishing Websites",
+   "kind": "organic labelled URL-feature records",
+   "doi": "10.24432/C51W2X",
+   "license": "CC BY 4.0 (UCI listing)",
+   "url": "https://archive.ics.uci.edu/dataset/327/phishing+websites",
+   "rows": 11055,
+   "labels": {
+    "-1": 4898,
+    "1": 6157
+   },
+   "archiveSha256": "514f582cb44cba17251baf1d59f64cddff16efa2b644d091ce8d2a1e8d492940",
+   "use": "Reference stats for URL-risk features; raw records not shipped"
+  },
+  {
+   "name": "OpenPhish community feed",
+   "kind": "live published phishing URLs",
+   "license": "Free community feed (personal/non-commercial terms; check provider)",
+   "url": "https://openphish.com/feed.txt",
+   "urlsAtFetch": 300,
+   "use": "Live cross-check in Check-a-link / Officer feed; URLs never visited"
+  },
+  {
+   "name": "Netra eval scenarios",
+   "kind": "SYNTHETIC dialogues from public scam-script patterns",
+   "license": "Project-authored",
+   "rows": 60,
+   "use": "Prompt/persona/extraction/safety eval only \u2014 NOT real conversations, NOT training evidence of real suspects"
+  }
+ ],
+ "loop": [
+  "npm run train  # fetch organic datasets, retrain NB, rewrite manifest+model",
+  "npm run eval   # 60 scenarios, intent/extraction/coverage/human/safety + adversarial safety + spam-model checks",
+  "npm test       # full regression suite",
+  "Ship only if safetyViolations=0 and metrics do not regress; record metrics in README"
+ ]
+}

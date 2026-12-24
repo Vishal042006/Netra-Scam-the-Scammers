@@ -79,10 +79,10 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   const p = url.pathname;
   try {
-    if (p === '/api/health') return send(res, 200, { status: 'ok', app: 'netra', version: '5.6.0', mode: 'human-spy+intel-checklist+network-trace',
+    if (p === '/api/health') return send(res, 200, { status: 'ok', app: 'netra', version: '5.7.0', mode: 'human-spy+training-loop+nb-spam+12-voices',
       autoEngage: autoEngageEnabled(), engine: engineStatus() });
     if (p === '/api/engine') return send(res, 200, engineStatus());
-    if (p === '/api/status') return send(res, 200, { version: '5.6.0', engine: engineStatus(),
+    if (p === '/api/status') return send(res, 200, { version: '5.7.0', engine: engineStatus(),
       connectors: connectorStatus(), telephony: telephonyStatus(),
       feed: state ? { generatedAt: state.generatedAt, feedStatus: state.feedStatus, stats: state.stats } : null });
 
