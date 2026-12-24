@@ -50,7 +50,7 @@ function riskScore(rec) {
   if (rec.whitelisted) return { score: 0, level: 'Benign (whitelisted)', reasons: ['Domain on whitelist — no action'] };
   let score = 0; const reasons = [];
   const add = (pts, why) => { score += pts; reasons.push({ points: pts, why }); };
-  if (rec.feedListed) add(35, `Listed in live threat feed (${rec.feedListed})`);
+  if (rec.feedListed) add(55, `Listed in live threat feed (${rec.feedListed})`);
   if (rec.blacklisted) add(30, 'Matches local blacklist / previously actioned');
   const flags = paymentFlags(rec.text);
   const flagPts = Math.min(35, flags.reduce((a, f) => a + f.points, 0));

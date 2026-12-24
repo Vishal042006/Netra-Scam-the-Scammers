@@ -40,7 +40,7 @@ function telephonyStatus(env = process.env) {
     exotel: { configured: exotel, mode: exotel ? 'configured' : 'not configured' },
     realCallsEnabled: env.NETRA_ALLOW_REAL_CALLS === '1',
     mode: provider && env.NETRA_ALLOW_REAL_CALLS === '1' ? 'live-ready (officer approval + lawful authorisation still required)'
-      : 'demo simulation (no real call is placed)',
+      : 'not connected — reports queue for officer review; no call is placed',
     setup: 'Twilio: TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM_NUMBER, PUBLIC_BASE_URL. ' +
       'Exotel: EXOTEL_ACCOUNT_SID, EXOTEL_API_KEY, EXOTEL_API_TOKEN, EXOTEL_CALLER_ID, EXOTEL_FLOW_URL. ' +
       'Then set NETRA_ALLOW_REAL_CALLS=1 only under lawful authorisation.',
@@ -143,21 +143,24 @@ async function approveOutboundCall(c, { mode = 'demo', lawfulAuthorization = fal
   if (!safetyCheck(c.opening).safe) throw new Error('Opening blocked by safety guardrail');
   const status = telephonyStatus(env);
   if (mode === 'live') {
-    if (!status.configured) throw new Error('Live call refused: no Twilio/Exotel provider configured. Demo simulation is available.');
+    if (!status.configured) throw new Error('Call not placed: no Twilio/Exotel provider is connected. The report stays in the officer queue.');
     if (!status.realCallsEnabled) throw new Error('Live call refused: NETRA_ALLOW_REAL_CALLS is not enabled by the operator.');
     if (lawfulAuthorization !== true) throw new Error('Live call refused: lawful authorisation must be attested by the officer.');
   }
-  c.status = 'active'; c.autoEngage = true; c.approvedAt = new Date().toISOString();
-  c.call.startedAt = new Date().toISOString();
-  c.call.mode = mode === 'live' ? 'live' : 'demo';
-  setState(c, 'dialing', mode === 'live' ? 'Officer approved live call' : 'Officer approved demo call — no real number is dialled');
   if (mode === 'live') {
+    // Place first: a provider failure must leave the report queued, not active.
     const placed = await placeProviderCall(c, env, fetchFn, publicBaseUrl);
+    c.status = 'active'; c.autoEngage = true; c.approvedAt = new Date().toISOString();
+    c.call.startedAt = new Date().toISOString(); c.call.mode = 'live';
+    setState(c, 'dialing', 'Officer approved live call');
     c.call.provider = placed.provider; c.call.providerCallId = placed.providerCallId;
     setState(c, placed.state, `Provider call placed via ${placed.provider}`);
     c.delivery = { mode: 'live-' + placed.provider, sent: true };
     return { case: c, spokenReply: c.opening, mode: 'live' };
   }
+  c.status = 'active'; c.autoEngage = true; c.approvedAt = new Date().toISOString();
+  c.call.startedAt = new Date().toISOString(); c.call.mode = 'demo';
+  setState(c, 'dialing', 'Officer approved demo call — no real number is dialled');
   setState(c, 'ringing', 'Demo simulation');
   setState(c, 'connected', 'Demo simulated scammer answered');
   c.delivery = { mode: 'demo-simulation', sent: false, reason: 'No real call placed' };

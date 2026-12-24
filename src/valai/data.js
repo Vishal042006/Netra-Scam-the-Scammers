@@ -1,10 +1,8 @@
 'use strict';
-// Local intelligence lists + demo complaint wrapper.
-// IMPORTANT (data honesty): indicators (URLs/domains) in demo mode are REAL,
-// from public threat feeds (see feeds.js). The NCRP-style complaint text
-// wrapped around them is SYNTHETIC demo text, clearly labelled in the UI,
-// because real NCRP complaint data is not public. UPI/phone/handles in the
-// wrapper are invented for demo and marked synthetic.
+// Local intelligence lists + threat-feed intake.
+// Data honesty: product intake uses only the indicator a public feed actually
+// published (URL, source, fetch time). Netra does not invent complaint text,
+// amounts, districts, UPI IDs, phones, handles or gang links around it.
 const WHITELIST = new Set(['sbi.co.in', 'onlinesbi.sbi', 'hdfcbank.com', 'icicibank.com', 'tnpolice.gov.in', 'cybercrime.gov.in', 'rbi.org.in', 'uidai.gov.in', 'irctc.co.in', 'amazon.in', 'flipkart.com', 'google.com', 'microsoft.com', 'apple.com', 'netflix.com', 'whatsapp.com', 'telegram.org', 'instagram.com', 'facebook.com', 'roblox.com']);
 const BLACKLIST = new Set(['growwealth-trade.in', 'sbi-kyc-update.xyz', 'digitalarrest-cbi.online']);
 
@@ -55,3 +53,18 @@ const EXTRA_DEMO = [
     source: 'Synthetic demo (whitelist example)', wrapper: 'synthetic-demo' },
 ];
 module.exports = { WHITELIST, BLACKLIST, DISTRICTS, districtFor, wrapIndicators, EXTRA_DEMO, hashStr };
+
+// Convert published threat-feed indicators into pipeline inputs without adding
+// any facts the feed did not provide.
+function feedIndicatorsToInputs(indicators) {
+  return (indicators || []).map((ind) => ({
+    complaint_id: null,
+    text: `Threat-feed listed URL: ${ind.url}`,
+    channel: 'Threat feed',
+    source: ind.source,
+    fetchedAt: ind.fetchedAt || null,
+    cached: !!ind.cached,
+    wrapper: 'live-threat-feed',
+  }));
+}
+module.exports.feedIndicatorsToInputs = feedIndicatorsToInputs;

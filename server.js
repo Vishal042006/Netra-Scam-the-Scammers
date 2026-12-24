@@ -8,8 +8,8 @@ const fs = require('fs');
 const path = require('path');
 const { parseCSV } = require('./src/valai/extract');
 const { getFeedIndicators } = require('./src/valai/feeds');
-const { wrapIndicators, EXTRA_DEMO } = require('./src/valai/data');
-const { runPipeline, rescueVerdict, audit, auditLog } = require('./src/valai/pipeline');
+const { feedIndicatorsToInputs } = require('./src/valai/data');
+const { runPipeline, rescueVerdict, audit, auditLog, enrich } = require('./src/valai/pipeline');
 const { noticeText, evidencePacketHtml, awarenessPoster } = require('./src/valai/notice');
 const { extract, classify, PERSONAS, correlate, hashEvidence, safetyCheck } = require('./src/thoon/core');
 const { agentReply, engineStatus, VICTIM_PERSONAS } = require('./src/thoon/agent');
@@ -33,13 +33,16 @@ const spyCases = {};         // Netra AI Spy cases (WhatsApp main)
 const allCases = () => [...Object.values(cases), ...Object.values(spyCases)];
 const byDomain = () => Object.fromEntries((state?.records || []).map((r) => [r.domain, r]));
 
-async function demoData() {
-  const { indicators, feedStatus } = await getFeedIndicators({ limit: 48 });
-  const complaints = [...wrapIndicators(indicators), ...EXTRA_DEMO];
-  state = await runPipeline(complaints, { feedStatus });
-  audit('demo', `Real feed indicators (${indicators.length}) + labelled synthetic NCRP wrapper`);
+async function liveFeedData() {
+  const { indicators, feedStatus } = await getFeedIndicators({ limit: 60 });
+  // Real published indicators only. No invented complaint, amount, district,
+  // payment identifier or gang link is added around a feed URL.
+  state = await runPipeline(feedIndicatorsToInputs(indicators), { feedStatus });
+  state.dataBasis = 'Published threat-feed indicators only';
+  audit('live-feed', `${indicators.length} published threat-feed indicators loaded`);
   return state;
 }
+const demoData = liveFeedData; // legacy internal alias; response is real-feed only
 function newCase(personaKey) {
   const p = PERSONAS[personaKey] || PERSONAS.investment;
   const id = 'case-' + Date.now().toString(36) + Math.floor(Math.random() * 999);
@@ -74,9 +77,12 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   const p = url.pathname;
   try {
-    if (p === '/api/health') return send(res, 200, { status: 'ok', app: 'netra', version: '5.4.0', mode: 'incoming-first+outbound-call+trends9+dual-feed+moneytrail+officer-actions',
+    if (p === '/api/health') return send(res, 200, { status: 'ok', app: 'netra', version: '5.5.0', mode: 'real-feed-check+report-queue+officer',
       autoEngage: autoEngageEnabled(), engine: engineStatus() });
     if (p === '/api/engine') return send(res, 200, engineStatus());
+    if (p === '/api/status') return send(res, 200, { version: '5.5.0', engine: engineStatus(),
+      connectors: connectorStatus(), telephony: telephonyStatus(),
+      feed: state ? { generatedAt: state.generatedAt, feedStatus: state.feedStatus, stats: state.stats } : null });
 
     // ---- Shared layer ----
     if (p === '/api/extract' && req.method === 'POST') {
@@ -89,7 +95,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     // ---- Valai (patrol) ----
-    if (p === '/api/demo') return send(res, 200, await demoData());
+    if (p === '/api/feed' || p === '/api/demo') return send(res, 200, await liveFeedData());
     if (p === '/api/state') return send(res, 200, state || await demoData());
     if (p === '/api/ingest' && req.method === 'POST') {
       const body = await readBody(req);
@@ -111,10 +117,29 @@ const server = http.createServer(async (req, res) => {
       const types = new Set(shared.identifiers.map((i) => i.type));
       let boost = 0;
       if (types.has('upi') && (types.has('url') || v.indicators.domains.length)) boost += 25;
-      if (/otp|blocked|urgent|immediately|fee|pay/i.test(body.text || '') && types.has('upi')) boost += 15;
-      if (boost) { v.score = Math.min(100, v.score + boost); v.verdict = v.score >= 45 ? 'danger' : v.score >= 20 ? 'suspicious' : 'likely-safe'; }
-      audit('rescue-check', `verdict=${v.verdict} score=${v.score}`);
-      return send(res, 200, { ...v, shared });
+      if (/otp|blocked|urgent|immediately|fee|pay/i.test(body.text || '') && types.has('upi')) boost += 35;
+      const feedCheck = await checkText(body.text || '');
+      if (feedCheck.feedListed) { v.score = Math.min(100, Math.max(v.score, 85)); }
+      else if (boost) { v.score = Math.min(100, v.score + boost); }
+      if (feedCheck.lookalikes.length) v.score = Math.min(100, Math.max(v.score, 55));
+      v.verdict = v.score >= 45 ? 'danger' : v.score >= 20 ? 'suspicious' : 'likely-safe';
+      const domainChecks = await Promise.all((v.indicators.domains || []).slice(0, 3).map(async (domain) => {
+        const e = await enrich(domain, v.indicators.urls.filter((u) => u.includes(domain)));
+        return { domain, dnsStatus: e.dnsStatus, ips: e.ips, nameservers: e.nameservers,
+          registrar: e.registrar, domainAgeDays: e.domainAgeDays, evidenceHash: e.evidenceHash };
+      }));
+      const reasons = [
+        ...(v.flags || []).map((f) => f.label || f.why || String(f)),
+        ...(types.has('upi') ? ['A UPI payment ID is present in the message'] : []),
+        ...(types.has('phone') ? ['A phone number is present in the message'] : []),
+        ...feedCheck.matched.map((m) => m.why),
+        ...feedCheck.lookalikes.map((l) => l.why),
+        ...domainChecks.filter((d) => d.domainAgeDays !== null && d.domainAgeDays < 30)
+          .map((d) => `${d.domain} was registered ${d.domainAgeDays} day(s) ago`),
+      ];
+      audit('rescue-check', `verdict=${v.verdict} score=${v.score} feedListed=${feedCheck.feedListed}`);
+      return send(res, 200, { ...v, shared, feedCheck, trends: detectTrends(body.text || ''),
+        domainChecks, reasons, checkedAt: new Date().toISOString() });
     }
     if (p === '/api/triage' && req.method === 'POST') {
       const body = await readBody(req);
@@ -126,7 +151,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (p === '/api/notice') {
       const rec = byDomain()[url.searchParams.get('domain')];
-      if (!rec) return send(res, 404, { error: 'run demo/ingest first' });
+      if (!rec) return send(res, 404, { error: 'Load the live threat feed or upload complaints first' });
       audit('notice-draft', rec.domain);
       res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8',
         'Content-Disposition': `attachment; filename="79-3b-notice-${rec.domain}.txt"` });
@@ -134,7 +159,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (p === '/api/evidence') {
       const rec = byDomain()[url.searchParams.get('domain')];
-      if (!rec) return send(res, 404, { error: 'run demo/ingest first' });
+      if (!rec) return send(res, 404, { error: 'Load the live threat feed or upload complaints first' });
       audit('evidence-packet', rec.domain);
       return send(res, 200, evidencePacketHtml(rec, state.clusters.find((c) => c.id === rec.clusterId), auditLog), 'text/html');
     }

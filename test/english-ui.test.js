@@ -25,8 +25,9 @@ test('website UI is fully English (no Tamil script or Tanglish in UI-facing file
   }
 });
 
-test('Tamil voice option remains, labelled in English', () => {
-  const html = fs.readFileSync(path.join(root, 'public/index.html'), 'utf8');
-  assert.match(html, /Tamil voice \(ta-IN\)/);
-  assert.match(html, /English \(en-IN\)/);
+test('primary UI has no demo or simulation language', () => {
+  for (const f of ['public/index.html', 'public/app.js']) {
+    const text = fs.readFileSync(path.join(root, f), 'utf8');
+    assert.doesNotMatch(text, /\b(demo|simulate|simulation|synthetic|sample)\b/i, f);
+  }
 });

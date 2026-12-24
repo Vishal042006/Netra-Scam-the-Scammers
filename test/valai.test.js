@@ -6,7 +6,7 @@ const { riskScore, paymentFlags, classify } = require('../src/valai/score');
 const { clusterDomains, predictDomains } = require('../src/valai/cluster');
 const { parseOpenPhish, parsePhishTank, loadCache } = require('../src/valai/feeds');
 const { runPipeline, rescueVerdict } = require('../src/valai/pipeline');
-const { wrapIndicators } = require('../src/valai/data');
+const { feedIndicatorsToInputs } = require('../src/valai/data');
 
 test('extraction: url, upi, telegram, phone', () => {
   const i = extractIndicators('Invest at https://growwealth-trade.in/x pay growwealth.pay@okaxis telegram @growwealth_tips call 9876543210');
@@ -55,15 +55,17 @@ test('feed parsers + real cached snapshot exists', () => {
   assert.ok(cache && cache.indicators.length >= 30, 'cached real OpenPhish snapshot');
   assert.match(cache.source, /OpenPhish/);
 });
-test('pipeline: wrapper around real indicators clusters + labels source', async () => {
+test('pipeline: published feed indicators only, no invented facts', async () => {
   const cache = loadCache();
-  const complaints = wrapIndicators(cache.indicators.slice(0, 12).map((i) => ({ ...i, fetchedAt: cache.fetchedAt, cached: true })));
-  const out = await runPipeline(complaints, { liveDns: false });
+  const inputs = feedIndicatorsToInputs(cache.indicators.slice(0, 12).map((i) => ({ ...i, fetchedAt: cache.fetchedAt, cached: true })));
+  const out = await runPipeline(inputs, { liveDns: false });
   assert.ok(out.records.length >= 8);
-  assert.ok(out.clusters.length >= 1, 'planted gang cluster');
-  assert.ok(out.records.every((r) => r.source && r.wrapper === 'synthetic-demo'));
-  assert.ok(out.profiles[0].scriptSimilarity > 30);
-  assert.ok(out.predictive.length >= 1);
+  assert.ok(out.records.every((r) => r.source && r.wrapper === 'live-threat-feed'));
+  assert.ok(out.records.every((r) => r.complaintCount === 0 && r.district === null));
+  assert.ok(out.records.every((r) => !r.upis.length && !r.phones.length && !r.telegram.length));
+  assert.deepStrictEqual(out.heat, []);
+  assert.strictEqual(out.stats.complaints, 0);
+  assert.ok(out.stats.indicators >= 8);
   assert.ok(out.records[0].enrichment.evidenceHash.length === 64);
 });
 test('rescue verdict: scam script = danger, official = safe-ish', () => {

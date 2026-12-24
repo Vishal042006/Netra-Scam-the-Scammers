@@ -7,7 +7,7 @@ const dns = require('dns').promises;
 const { extractIndicators, domainOf } = require('./extract');
 const { riskScore, classify } = require('./score');
 const { clusterDomains, profileCluster, predictDomains } = require('./cluster');
-const { WHITELIST, BLACKLIST, districtFor } = require('./data');
+const { WHITELIST, BLACKLIST } = require('./data');
 
 const auditLog = [];
 function audit(action, detail) {
@@ -52,11 +52,11 @@ async function runPipeline(complaints, { liveDns = true, feedStatus = [] } = {})
       if (!byDomain.has(domain)) byDomain.set(domain, {
         domain, urls: [], texts: [], complaintIds: [], upis: new Set(), phones: new Set(),
         telegram: new Set(), hours: [], channels: [], sources: new Set(), fetchedAt: c.fetchedAt || null,
-        cached: !!c.cached, wrapper: c.wrapper || 'officer-upload', amountTotal: 0,
+        cached: !!c.cached, wrapper: c.wrapper || 'officer-upload', amountTotal: 0, district: c.district || null, sightings: 0,
       });
       const r = byDomain.get(domain);
       ind.urls.filter((u) => domainOf(u) === domain).forEach((u) => { if (!r.urls.includes(u)) r.urls.push(u); });
-      r.texts.push(c.text); r.complaintIds.push(c.complaint_id || '—');
+      r.texts.push(c.text); r.sightings++; if (c.complaint_id) r.complaintIds.push(c.complaint_id);
       ind.upis.forEach((u) => r.upis.add(u)); ind.phones.forEach((p) => r.phones.add(p));
       ind.telegram.forEach((t) => r.telegram.add(t));
       if (c.hour != null) r.hours.push(c.hour);
@@ -78,13 +78,13 @@ async function runPipeline(complaints, { liveDns = true, feedStatus = [] } = {})
     const text = r.texts.join(' ');
     const rec = {
       domain: r.domain, urls: r.urls, text: r.texts[0] || '', complaintIds: r.complaintIds,
-      complaintCount: r.complaintIds.length, upis: [...r.upis], phones: [...r.phones], telegram: [...r.telegram],
+      complaintCount: r.complaintIds.length, sightings: r.sightings, upis: [...r.upis], phones: [...r.phones], telegram: [...r.telegram],
       hours: r.hours, channel: r.channels[0] || null, amountTotal: r.amountTotal,
       source: [...r.sources].join('; ') || 'Officer-uploaded NCRP export',
       fetchedAt: r.fetchedAt, cached: r.cached, wrapper: r.wrapper,
       whitelisted: WHITELIST.has(r.domain), blacklisted: BLACKLIST.has(r.domain),
       feedListed: [...r.sources].find((s) => /openphish|urlhaus|phishtank/i.test(s)) || null,
-      enrichment: r.enrichment, district: districtFor(r.domain), decision: null, remarks: '',
+      enrichment: r.enrichment, district: r.district || null, decision: null, remarks: '',
     };
     rec.fraudType = classify(text, r.domain);
     rec.risk = riskScore({ ...rec, text });
@@ -97,9 +97,10 @@ async function runPipeline(complaints, { liveDns = true, feedStatus = [] } = {})
   records.forEach((r) => { r.clusterId = clusterOf[r.domain] || null; });
   const profiles = clusters.map((c) => profileCluster(c, byDom));
   audit('cluster', `${clusters.length} infrastructure clusters found`);
-  // TN district heat (demo mapping until real NCRP district field is supplied)
+  // District heat only from a district field actually supplied by an officer
+  // upload. Threat-feed records have no district and are never assigned one.
   const heat = {};
-  records.filter((r) => r.risk.score >= 25).forEach((r) => {
+  records.filter((r) => r.district && r.risk.score >= 25).forEach((r) => {
     heat[r.district] = heat[r.district] || { district: r.district, domains: 0, complaints: 0, maxRisk: 0 };
     heat[r.district].domains++; heat[r.district].complaints += r.complaintCount;
     heat[r.district].maxRisk = Math.max(heat[r.district].maxRisk, r.risk.score);
@@ -109,7 +110,10 @@ async function runPipeline(complaints, { liveDns = true, feedStatus = [] } = {})
   return {
     generatedAt: new Date().toISOString(), feedStatus,
     stats: {
-      complaints: complaints.length, domains: records.length,
+      inputs: complaints.length,
+      complaints: complaints.filter((c) => c.complaint_id).length,
+      indicators: records.reduce((a, r) => a + r.urls.length, 0),
+      domains: records.length,
       critical: records.filter((r) => r.risk.level === 'Critical').length,
       high: records.filter((r) => r.risk.level === 'High').length,
       clusters: clusters.length, upis: allIndicators.upis.size,

@@ -49,7 +49,7 @@ test('outbound live: refused without provider, enablement and lawful authorisati
     /NETRA_ALLOW_REAL_CALLS/);
   await assert.rejects(() => approveOutboundCall(c,
     { mode: 'live', env: { ...env, NETRA_ALLOW_REAL_CALLS: '1' } }), /lawful authorisation/);
-  assert.equal(telephonyStatus({}).mode.includes('demo simulation'), true);
+  assert.equal(telephonyStatus({}).mode.includes('not connected'), true);
 });
 
 test('outbound live: Twilio placement + TwiML gather when all gates pass (mocked provider)', async () => {

@@ -1,7 +1,7 @@
 {
   "name": "netra",
-  "version": "5.4.0",
-  "description": "Netra \u2014 Scam the Scammers. Simple 3 flows: Check a link, Report a number (Netra calls), Officer. Advanced voice/spy/honeypot/map behind one section.",
+  "version": "5.5.0",
+  "description": "Netra \u2014 Scam the Scammers. Clean 3 flows: check a message against live threat feeds, report a number to the officer queue, officer triage and reports.",
   "main": "server.js",
   "type": "commonjs",
   "license": "MIT",

@@ -1,480 +1,485 @@
 'use strict';
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-let state = null, currentCase = null;
+let state = null;
+let incomingCase = null;
+let outboundCase = null;
+let officerLoaded = false;
 
-document.querySelectorAll('.flow-card').forEach((b) => b.onclick = () => {
-  document.querySelectorAll('.flow-card').forEach((x) => x.classList.toggle('active', x === b));
-  document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.id === 'tab-' + b.dataset.tab));
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-});
-const adv = $('#advanced');
-if (adv) adv.addEventListener('toggle', () => { if (adv.open) { renderMap().catch(()=>{}); loadProfile(); } });
-document.querySelectorAll('[data-focus]').forEach((b) => b.onclick = () => $('#' + b.dataset.focus).focus());
-document.querySelectorAll('[data-show]').forEach((b) => b.onclick = () => { $('#' + b.dataset.show).hidden = false; $('#' + b.dataset.show).scrollIntoView({ behavior: 'smooth' }); });
-$('#btn-font').onclick = () => document.body.classList.toggle('bigfont');
-
-async function api(path, opts) { const r = await fetch(path, opts); const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || r.status); return d; }
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || `Request failed (${r.status})`);
+  return d;
+}
 const post = (path, body) => api(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
 
-async function loadEngine() {
-  try { const e = await api('/api/engine'); $('#engine').textContent = e.mode + (e.gemini ? ' · Gemini ✓' : ' · add GEMINI_API_KEY'); }
-  catch { $('#engine').textContent = 'engine ?'; }
+let toastTimer = null;
+function toast(message, kind = '') {
+  const el = $('#toast');
+  el.textContent = message;
+  el.className = 'show ' + kind;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = ''; }, 4200);
 }
-function renderStats() {
-  if (!state) return; const s = state.stats;
-  $('#stats').innerHTML = [[s.complaints, 'complaints'], [s.domains, 'domains'], [s.critical, 'critical'], [s.clusters, 'gang clusters'], [s.upis, 'UPI IDs']]
-    .map(([v, l]) => `<div class="stat"><b>${v}</b>${l}</div>`).join('');
-  $('#feed-status').textContent = (state.feedStatus || []).map((f) => `${f.name}: ${f.status}`).join(' · ');
-  renderRecords(); renderPosterPredict(); renderAudit();
+function busy(button, isBusy, label) {
+  if (!button) return;
+  if (isBusy) {
+    button.dataset.label = button.textContent;
+    button.disabled = true;
+    button.classList.add('is-busy');
+    button.textContent = label || 'Working…';
+  } else {
+    button.disabled = false;
+    button.classList.remove('is-busy');
+    if (button.dataset.label) button.textContent = button.dataset.label;
+  }
 }
-async function loadDemo() {
-  $('#feed-status').textContent = 'Loading real feed indicators…';
-  state = await api('/api/demo'); renderStats();
+function fmtTime(value) {
+  if (!value) return 'time not supplied';
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? String(value) : d.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
 }
-$('#btn-demo').onclick = () => loadDemo().catch((e) => alert(e.message));
-$('#file').onchange = async (e) => {
-  const text = await e.target.files[0].text();
-  state = await post('/api/ingest', text.includes(',') ? { csv: text } : { text }); renderStats();
-};
+function pills(items, empty) {
+  if (!items || !items.length) return `<p class="muted">${esc(empty)}</p>`;
+  return items.map((i) => `<span class="pill">${esc(i.type ? `${i.type}: ${i.value}` : i)}</span>`).join('');
+}
 
-// Public check + voice verdict
+// ---------- Navigation ----------
+function showTab(name) {
+  document.querySelectorAll('.flow-card').forEach((b) => {
+    const active = b.dataset.tab === name;
+    b.classList.toggle('active', active);
+    if (active) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
+  document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.id === 'tab-' + name));
+  if (name === 'officer' && !officerLoaded) {
+    officerLoaded = true;
+    loadFeed().catch((e) => toast(e.message, 'error'));
+    renderIncomingQueue();
+    renderMoneyTrail();
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+document.querySelectorAll('.flow-card').forEach((b) => b.onclick = () => showTab(b.dataset.tab));
+document.querySelectorAll('[data-tab-jump]').forEach((b) => b.onclick = () => showTab(b.dataset.tabJump));
+document.querySelectorAll('[data-focus]').forEach((b) => b.onclick = () => $('#' + b.dataset.focus).focus());
+document.querySelectorAll('[data-show]').forEach((b) => b.onclick = () => {
+  const el = $('#' + b.dataset.show);
+  el.hidden = false;
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
+$('#btn-font').onclick = () => document.body.classList.toggle('bigfont');
+
+// ---------- Service status ----------
+async function loadStatus() {
+  try {
+    const s = await api('/api/status');
+    $('#engine').textContent = s.engine.gemini ? 'AI engine connected' : 'AI engine not connected';
+    const chip = (label, ok, detail) => `<span class="status-chip ${ok ? 'ok' : 'off'}"><i></i>${esc(label)}<small>${esc(detail)}</small></span>`;
+    $('#status-strip').innerHTML = [
+      chip('Threat feed', true, 'OpenPhish live check'),
+      chip('WhatsApp', !!s.connectors.whatsapp.configured, s.connectors.whatsapp.configured ? 'Connected' : 'Not connected'),
+      chip('Telegram', !!s.connectors.telegram.configured, s.connectors.telegram.configured ? 'Connected' : 'Not connected'),
+      chip('Voice calls', !!s.telephony.configured && s.telephony.realCallsEnabled,
+        s.telephony.configured ? (s.telephony.realCallsEnabled ? 'Ready with authorisation' : 'Provider connected, calls disabled') : 'Not connected'),
+    ].join('');
+    $('#telephony-note').textContent = s.telephony.configured
+      ? `Voice provider: ${s.telephony.provider}. Approval also requires lawful authorisation.`
+      : 'No voice provider is connected, so approval cannot place a call yet. The report remains safely in the officer queue.';
+    const personas = s.engine.victimPersonas || [];
+    $('#oc-persona').innerHTML = '<option value="">Choose automatically from the scam type</option>' +
+      personas.map((p) => `<option value="${esc(p.id)}">${esc(p.name)}, ${esc(p.city)} — ${esc(p.job)}</option>`).join('');
+  } catch {
+    $('#engine').textContent = 'Service status unavailable';
+  }
+}
+
+// ---------- Check a link ----------
+const publicText = $('#public-text');
+publicText.addEventListener('input', () => { $('#char-count').textContent = `${publicText.value.length} characters`; });
+$('#btn-clear').onclick = () => {
+  publicText.value = '';
+  publicText.dispatchEvent(new Event('input'));
+  $('#verdict').innerHTML = '';
+  publicText.focus();
+};
 function speak(text) {
-  try { const u = new SpeechSynthesisUtterance(text); u.lang = 'en-IN'; speechSynthesis.speak(u); } catch { /* unsupported */ }
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-IN';
+    speechSynthesis.speak(u);
+  } catch { /* speech is optional */ }
+}
+function verdictHtml(v) {
+  const copy = {
+    danger: ['Not safe', 'Do not click, reply or pay. Report the number and call 1930 if money was sent.'],
+    suspicious: ['Suspicious', 'Do not pay or share codes. Verify through the organisation’s official number or website.'],
+    'likely-safe': ['No major danger found', 'This is not a guarantee. Still verify before paying or sharing personal details.'],
+  }[v.verdict] || ['Checked', 'Review the evidence below.'];
+  const identifiers = v.shared?.identifiers || [];
+  const domains = (v.domainChecks || []).map((d) => `<li><b>${esc(d.domain)}</b> — DNS ${esc(d.dnsStatus)}${d.domainAgeDays !== null && d.domainAgeDays !== undefined ? `, registered ${d.domainAgeDays} day(s) ago` : ''}${d.registrar ? `, registrar ${esc(d.registrar)}` : ''}</li>`).join('');
+  const trends = (v.trends || []).map((t) => `<li><b>${esc(t.label)}.</b> ${esc(t.advice)}</li>`).join('');
+  const reasons = (v.reasons || []).filter(Boolean);
+  return `<article class="verdict ${esc(v.verdict)} reveal">
+    <div class="verdict-top"><div><p class="eyebrow">Verdict</p><h3>${copy[0]}</h3><p>${copy[1]}</p></div>
+    <div class="score-ring" style="--score:${Math.max(0, Math.min(100, v.score))}"><b>${v.score}</b><small>risk / 100</small></div></div>
+    <div class="risk-track" aria-hidden="true"><span style="width:${Math.max(2, Math.min(100, v.score))}%"></span></div>
+    ${reasons.length ? `<h4>Why Netra flagged it</h4><ul class="evidence-list">${reasons.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>` : '<p>No strong scam markers were found in the text supplied.</p>'}
+    ${identifiers.length ? `<h4>Identifiers found</h4><div>${pills(identifiers)}</div>` : ''}
+    ${domains ? `<h4>Domain evidence</h4><ul class="evidence-list">${domains}</ul>` : ''}
+    ${trends ? `<h4>Known scam pattern</h4><ul class="evidence-list">${trends}</ul>` : ''}
+    <p class="fineprint">Checked ${esc(fmtTime(v.checkedAt))} against ${esc(v.feedCheck?.feed?.source || 'the threat feed')} (${v.feedCheck?.feed?.indicatorCount || 0} indicators${v.feedCheck?.feed?.cached ? ', cached snapshot' : ''}). Links were not opened.</p>
+    <div class="row compact"><button class="btn" type="button" data-report-from-check>Report this number</button>
+    <button class="btn" type="button" data-copy-verdict>Copy summary</button></div>
+  </article>`;
 }
 $('#btn-check').onclick = async () => {
-  const text = $('#public-text').value.trim(); if (!text) return alert('Please paste a message');
-  const v = await post('/api/rescue', { text });
-  const label = v.verdict === 'danger' ? '🔴 NOT SAFE! Do not click or pay!' : v.verdict === 'suspicious' ? '🟠 Suspicious — be careful!' : '🟢 No major danger detected — still be careful';
-  const ids = (v.shared?.identifiers || []).map((i) => `<span class="pill">${esc(i.type)}: ${esc(i.value)}</span>`).join('');
-  $('#verdict').innerHTML = `<div class="verdict ${v.verdict}"><b>${label}</b> (score ${v.score}/100)<br>${ids || ''}<br><small>If this is fraud, an officer can deploy the Netra honeypot to identify the gang. If you sent money, call 1930 immediately.</small></div>`;
-  speak(label);
+  const text = publicText.value.trim();
+  if (!text) { toast('Paste the suspicious message first.', 'error'); publicText.focus(); return; }
+  const btn = $('#btn-check');
+  busy(btn, true, 'Checking evidence…');
+  $('#verdict').innerHTML = '<div class="checking" aria-label="Checking"><span></span><span></span><span></span><p>Checking wording, threat feeds and domain records…</p></div>';
+  try {
+    const v = await post('/api/rescue', { text });
+    $('#verdict').innerHTML = verdictHtml(v);
+    const reportBtn = document.querySelector('[data-report-from-check]');
+    if (reportBtn) reportBtn.onclick = () => {
+      $('#oc-context').value = text;
+      const phone = (v.shared?.identifiers || []).find((i) => i.type === 'phone');
+      if (phone) $('#oc-number').value = phone.value;
+      showTab('report');
+    };
+    const copyBtn = document.querySelector('[data-copy-verdict]');
+    if (copyBtn) copyBtn.onclick = async () => {
+      const summary = `Netra verdict: ${v.verdict}, risk ${v.score}/100. ${(v.reasons || []).join('; ')} Checked ${fmtTime(v.checkedAt)}.`;
+      try { await navigator.clipboard.writeText(summary); toast('Verdict summary copied.'); }
+      catch { toast('Copy is not available in this browser.', 'error'); }
+    };
+    speak(`Netra verdict: ${v.verdict}. Risk score ${v.score} out of 100.`);
+  } catch (e) {
+    $('#verdict').innerHTML = `<div class="verdict suspicious"><b>Check could not be completed.</b><p>${esc(e.message)} Do not click or pay until it is verified another way.</p></div>`;
+  } finally { busy(btn, false); }
 };
 $('#btn-mic').onclick = () => {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) return alert('Voice input is not available in this browser — please type instead');
-  const r = new SR(); r.lang = 'en-IN'; r.onresult = (e) => { $('#public-text').value = e.results[0][0].transcript; }; r.start();
+  if (!SR) { toast('Voice input is not available in this browser. Please type instead.', 'error'); return; }
+  const r = new SR();
+  r.lang = 'en-IN';
+  r.onresult = (e) => {
+    publicText.value = e.results[0][0].transcript;
+    publicText.dispatchEvent(new Event('input'));
+  };
+  r.onerror = () => toast('Microphone input failed. Please type instead.', 'error');
+  r.start();
+  toast('Listening… speak the message.');
 };
 let timerInt = null;
 $('#btn-timer').onclick = () => {
-  let sec = 3600; clearInterval(timerInt);
-  timerInt = setInterval(() => { sec--; $('#timer-val').textContent = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0'); if (sec <= 0) clearInterval(timerInt); }, 1000);
+  let sec = 3600;
+  clearInterval(timerInt);
+  $('#timer-val').textContent = '60:00';
+  timerInt = setInterval(() => {
+    sec = Math.max(0, sec - 1);
+    $('#timer-val').textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+    if (!sec) clearInterval(timerInt);
+  }, 1000);
 };
 
-// Officer
+// ---------- Report a number ----------
+function renderOutbound() {
+  const c = outboundCase;
+  const approve = $('#oc-approve'), end = $('#oc-end'), report = $('#oc-report');
+  if (!c) return;
+  const stateLabel = c.call?.state || c.status;
+  $('#oc-status').textContent = `${c.label} · submitted ${fmtTime(c.created || c.createdAt)}`;
+  $('#oc-state-pill').textContent = stateLabel.replace(/_/g, ' ');
+  const step = c.status === 'pending_approval' ? 1 : c.status === 'active' ? 2 : 3;
+  document.querySelectorAll('#oc-timeline li').forEach((li, i) => {
+    li.classList.toggle('done', i < step);
+    li.classList.toggle('current', i === step);
+  });
+  approve.disabled = c.status !== 'pending_approval';
+  end.disabled = c.status === 'completed';
+  report.disabled = false;
+  $('#oc-intel').innerHTML = pills(c.extracted || [], 'No phone, UPI, link or handle was found in the context supplied.');
+  const transcript = c.call?.transcript || [];
+  $('#oc-transcript').innerHTML = transcript.length
+    ? transcript.map((t) => `<div class="msg ${t.speaker === 'netra' ? 'netra' : 'suspect'}">${esc(t.text)}<small>${t.speaker === 'netra' ? 'Netra' : 'Person called'} · ${esc(fmtTime(t.at))}</small></div>`).join('')
+    : '<p class="muted">A transcript appears only when an approved live call takes place.</p>';
+}
+$('#report-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = $('#oc-create');
+  busy(btn, true, 'Submitting…');
+  try {
+    outboundCase = await post('/api/call', {
+      number: $('#oc-number').value.trim(),
+      context: $('#oc-context').value.trim(),
+      personaId: $('#oc-persona').value || undefined,
+      reportedScam: $('#oc-reported').checked,
+    });
+    renderOutbound();
+    toast('Report queued for officer review. No call has been placed.');
+    renderIncomingQueue();
+  } catch (err) { toast(err.message, 'error'); }
+  finally { busy(btn, false); }
+});
+$('#oc-approve').onclick = async () => {
+  if (!outboundCase) return;
+  const btn = $('#oc-approve');
+  busy(btn, true, 'Requesting call…');
+  try {
+    const r = await post(`/api/call/${outboundCase.id}/approve`, {
+      mode: 'live', lawfulAuthorization: $('#oc-lawful').checked,
+    });
+    outboundCase = r.case;
+    renderOutbound();
+    toast('Live call requested through the connected provider.');
+  } catch (err) {
+    toast(err.message, 'error');
+    $('#oc-status').textContent = `${outboundCase.label} · still waiting for officer review`;
+  } finally { busy(btn, false); renderOutbound(); }
+};
+$('#oc-end').onclick = async () => {
+  if (!outboundCase) return;
+  try {
+    outboundCase = await post(`/api/call/${outboundCase.id}/end`);
+    renderOutbound();
+    toast('Case closed.');
+  } catch (err) { toast(err.message, 'error'); }
+};
+function showReport(el, r) {
+  const intel = r.policeIntelligence || {};
+  el.innerHTML = `<article class="report-card reveal"><h4>Police intelligence report</h4>
+    <dl>
+      <dt>Case</dt><dd>${esc(intel.caseId || r.case?.id || '—')}</dd>
+      <dt>Classification</dt><dd>${esc(intel.classification || r.case?.classification || '—')}</dd>
+      <dt>Identifiers</dt><dd>${esc((intel.identifiers || r.case?.extracted || []).map((i) => `${i.type}: ${i.value}`).join(', ') || 'None extracted')}</dd>
+      <dt>Exported</dt><dd>${esc(fmtTime(r.exportedAt))}</dd>
+      <dt>Evidence SHA-256</dt><dd class="hash">${esc(r.sha256 || '—')}</dd>
+    </dl><p class="fineprint">${esc(r.note || 'Officer verification is required before enforcement.')}</p></article>`;
+}
+$('#oc-report').onclick = async () => {
+  if (!outboundCase) return;
+  try { showReport($('#oc-intel'), await api(`/api/call/${outboundCase.id}/report`)); }
+  catch (err) { toast(err.message, 'error'); }
+};
+
+// ---------- Officer: live feed ----------
+function skeletonRows(n = 4) {
+  return Array.from({ length: n }, () => '<div class="skeleton-row"><span></span><span></span><span></span></div>').join('');
+}
+async function loadFeed() {
+  const btn = $('#btn-feed');
+  busy(btn, true, 'Refreshing…');
+  $('#feed-status').textContent = 'Fetching published indicators and checking domain records…';
+  $('#records').innerHTML = skeletonRows();
+  try {
+    state = await api('/api/feed');
+    renderOfficerFeed();
+  } finally { busy(btn, false); }
+}
+$('#btn-feed').onclick = () => loadFeed().catch((e) => toast(e.message, 'error'));
+$('#file').onchange = async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const text = await file.text();
+    state = await post('/api/ingest', text.includes(',') ? { csv: text } : { text });
+    renderOfficerFeed();
+    toast('Complaint file loaded into the triage queue.');
+  } catch (err) { toast(err.message, 'error'); }
+  e.target.value = '';
+};
+function renderOfficerFeed() {
+  if (!state) return;
+  const s = state.stats || {};
+  $('#stats').innerHTML = [
+    [s.indicators ?? s.inputs ?? 0, 'published indicators'],
+    [s.domains || 0, 'unique domains'],
+    [s.critical || 0, 'critical risk'],
+    [s.high || 0, 'high risk'],
+    [s.clusters || 0, 'linked groups'],
+  ].map(([v, l], i) => `<div class="stat reveal" style="animation-delay:${i * 45}ms"><b>${v}</b>${l}</div>`).join('');
+  const feeds = (state.feedStatus || []).map((f) => `${f.name}: ${f.status}${f.detail ? ` (${f.detail})` : ''}`).join(' · ');
+  $('#feed-status').textContent = `${state.dataBasis || 'Officer-uploaded complaints'} · generated ${fmtTime(state.generatedAt)}${feeds ? ' · ' + feeds : ''}`;
+  renderRecords();
+  renderClusters();
+  renderAudit();
+}
 function levelClass(l) { return { Critical: 'crit', High: 'high', Medium: 'med', Low: 'low' }[l] || ''; }
 function renderRecords() {
-  if (!state) { $('#records').innerHTML = '<p class="muted">Load live feed demo first.</p>'; return; }
-  const q = ($('#search').value || '').toLowerCase(), f = $('#filter').value;
-  const rows = state.records.filter((r) => (!f || r.risk.level === f) && (!q || (r.domain + r.fraudType).toLowerCase().includes(q))).slice(0, 60);
-  $('#records').innerHTML = rows.map((r) => `<div class="rec">
-    <b>${esc(r.domain)}</b> <span class="pill ${levelClass(r.risk.level)}">${r.risk.level} ${r.risk.score}</span>
-    <span class="pill">${esc(r.fraudType)}</span>${r.clusterId ? `<span class="pill">cluster ${esc(r.clusterId)}</span>` : ''}
-    <div class="muted">${esc(r.source)} · complaints ${r.complaintCount} · ${esc((r.risk.reasons || []).map(x=>typeof x==='string'?x:x.why).join('; '))}</div>
-    <div class="row">
-      <button onclick="triage('${esc(r.domain)}','confirmed')">✅ Confirm fraud</button>
-      <button onclick="triage('${esc(r.domain)}','benign')">Benign</button>
-      <button onclick="triage('${esc(r.domain)}','monitor')">Monitor</button>
-      <a class="btn" href="/api/notice?domain=${encodeURIComponent(r.domain)}">📄 79(3)(b) notice</a>
-      <a class="btn" href="/api/evidence?domain=${encodeURIComponent(r.domain)}" target="_blank">Evidence packet</a>
-      ${r.decision ? `<span class="pill">decision: ${esc(r.decision)}</span>` : ''}
-    </div></div>`).join('') || '<p class="muted">No records match.</p>';
-}
-window.triage = async (domain, decision) => { await post('/api/triage', { domain, decision }); const r = state.records.find((x) => x.domain === domain); if (r) r.decision = decision; renderRecords(); renderAudit(); };
-$('#search').oninput = renderRecords; $('#filter').onchange = renderRecords;
-function renderPosterPredict() {
   if (!state) return;
-  $('#poster-predict').innerHTML =
-    (state.clusters || []).slice(0, 5).map((c) => `<button onclick="poster('${esc(c.id)}')">📣 Poster ${esc(c.id)} (${(c.domains || []).length} sites)</button>`).join(' ') +
-    '<div id="poster-out"></div>' +
-    (state.predictive || []).map((p) => `<div class="rec">🔮 <b>${esc(p.from)}</b> next likely: ${(p.watchlist || []).slice(0, 6).map(esc).join(', ')}</div>`).join('');
+  const q = ($('#search').value || '').toLowerCase();
+  const f = $('#filter').value;
+  const rows = (state.records || [])
+    .filter((r) => (!f || r.risk.level === f) && (!q || `${r.domain} ${r.fraudType}`.toLowerCase().includes(q)))
+    .slice(0, 60);
+  $('#records').innerHTML = rows.map((r, i) => {
+    const e = r.enrichment || {};
+    const reasons = (r.risk.reasons || []).map((x) => typeof x === 'string' ? x : x.why).filter(Boolean);
+    return `<article class="rec reveal" style="animation-delay:${Math.min(i, 10) * 35}ms">
+      <div class="rec-top"><div><b class="domain">${esc(r.domain)}</b>
+      <div class="muted">${esc(r.source)} · fetched ${esc(fmtTime(r.fetchedAt))}${r.cached ? ' · cached snapshot' : ''}</div></div>
+      <span class="pill ${levelClass(r.risk.level)}">${esc(r.risk.level)} · ${r.risk.score}/100</span></div>
+      <div class="pill-row"><span class="pill">${esc(r.fraudType)}</span>
+      ${r.clusterId ? `<span class="pill">linked group ${esc(r.clusterId)}</span>` : ''}
+      ${r.complaintCount ? `<span class="pill">${r.complaintCount} complaint(s)</span>` : ''}
+      ${e.domainAgeDays !== null && e.domainAgeDays !== undefined ? `<span class="pill">domain age ${e.domainAgeDays} days</span>` : ''}
+      ${e.dnsStatus ? `<span class="pill">DNS ${esc(e.dnsStatus)}</span>` : ''}
+      ${r.decision ? `<span class="pill low">decision: ${esc(r.decision)}</span>` : ''}</div>
+      ${reasons.length ? `<p class="reasons">${esc(reasons.join('; '))}</p>` : ''}
+      <div class="row compact">
+        <button type="button" data-triage="confirmed" data-domain="${esc(r.domain)}">Confirm fraud</button>
+        <button type="button" data-triage="monitor" data-domain="${esc(r.domain)}">Monitor</button>
+        <button type="button" data-triage="benign" data-domain="${esc(r.domain)}">Benign</button>
+        <a class="btn" href="/api/notice?domain=${encodeURIComponent(r.domain)}">79(3)(b) notice</a>
+        <a class="btn" href="/api/evidence?domain=${encodeURIComponent(r.domain)}" target="_blank" rel="noopener">Evidence packet</a>
+      </div></article>`;
+  }).join('') || '<div class="empty"><b>No records match.</b><p>Change the search or risk filter.</p></div>';
+  document.querySelectorAll('[data-triage]').forEach((b) => b.onclick = async () => {
+    try {
+      await post('/api/triage', { domain: b.dataset.domain, decision: b.dataset.triage });
+      const rec = state.records.find((x) => x.domain === b.dataset.domain);
+      if (rec) rec.decision = b.dataset.triage;
+      renderRecords();
+      renderAudit();
+      toast(`${b.dataset.domain} marked ${b.dataset.triage}.`);
+    } catch (err) { toast(err.message, 'error'); }
+  });
 }
-window.poster = async (id) => { const p = await api('/api/poster?cluster=' + encodeURIComponent(id)); $('#poster-out').innerHTML = `<div class="rec"><pre style="white-space:pre-wrap">${esc(p.whatsapp || p.text || JSON.stringify(p, null, 2))}</pre></div>`; };
-async function renderAudit() { try { const { audit } = await api('/api/audit'); $('#audit').innerHTML = audit.slice(-30).reverse().map((a) => `${esc(a.at)} ${esc(a.action)} — ${esc(a.detail)}`).join('<br>'); } catch { /* noop */ } }
-
-// Thoon
-async function loadPersonas() {
-  const ps = await api('/api/personas');
-  $('#personas').innerHTML = ps.map((p) => `<button onclick="newCase('${esc(p.key)}')">🪤 ${esc(p.label)}<br><small>${esc(p.platform)} · ${esc(p.handle)}</small></button>`).join('<br>');
-  renderCases();
+$('#search').oninput = renderRecords;
+$('#filter').onchange = renderRecords;
+function renderClusters() {
+  const clusters = state?.clusters || [];
+  $('#clusters').innerHTML = clusters.length ? clusters.map((c) => `<article class="rec">
+    <b>Linked group ${esc(c.id)}</b> <span class="pill">${c.size} domains</span><span class="pill">max risk ${c.maxRisk}</span>
+    <p>${(c.domains || []).map(esc).join(', ')}</p>
+    ${(c.edges || []).slice(0, 4).map((e) => `<p class="muted">${esc(e.a)} ↔ ${esc(e.b)} — ${esc(e.why)}</p>`).join('')}
+    <button type="button" data-poster="${esc(c.id)}">Draft public alert</button></article>`).join('')
+    : '<div class="empty"><b>No linked group yet.</b><p>Netra links domains only when shared infrastructure or identifiers support it.</p></div>';
+  document.querySelectorAll('[data-poster]').forEach((b) => b.onclick = async () => {
+    try {
+      const p = await api('/api/poster?cluster=' + encodeURIComponent(b.dataset.poster));
+      $('#poster-out').innerHTML = `<article class="rec reveal"><h4>Public alert draft</h4><pre>${esc(p.whatsapp || p.text || JSON.stringify(p, null, 2))}</pre></article>`;
+    } catch (err) { toast(err.message, 'error'); }
+  });
 }
-window.newCase = async (persona) => { currentCase = await post('/api/cases', { persona }); renderCase(); renderCases(); };
-async function renderCases() {
-  const { cases } = await api('/api/cases');
-  $('#cases').innerHTML = cases.map((c) => `<div class="rec"><b>${esc(c.label)}</b><br><span class="pill">${esc(c.status)}</span><span class="pill">${esc(c.classification)}</span><br><button onclick="pickCase('${esc(c.id)}')">Open</button></div>`).join('') || '<p class="muted">No cases yet.</p>';
-}
-window.pickCase = async (id) => { const { cases } = await api('/api/cases'); currentCase = cases.find((c) => c.id === id); renderCase(); };
-function renderCase() {
-  if (!currentCase) return; const c = currentCase;
-  $('#thoon-status').innerHTML = `<b>${esc(c.label)}</b> · ${esc(c.status)} · victim persona: ${esc(c.victimPersona?.label || c.victimPersona?.name || '')} · intent: ${esc(c.intent || '—')} · engine: ${esc(c.engine || '—')}`;
-  $('#chat').innerHTML = c.messages.map((m) => `<div class="msg ${esc(m.from)}">${esc(m.text)}<small>${esc(m.from)}${m.goal ? ' · goal: ' + esc(m.goal) : ''}</small></div>`).join('');
-  $('#extracted').innerHTML = c.extracted.map((e) => `<span class="pill">${esc(e.type)}: ${esc(e.value)}</span>`).join('') || '<p class="muted">Nothing extracted yet.</p>';
-  loadProfile();
-}
-async function caseAct(action, body) {
-  if (!currentCase) return alert('Create a case first');
-  try { currentCase = await post(`/api/cases/${currentCase.id}/${action}`, body); renderCase(); renderCases(); }
-  catch (e) { alert(e.message); }
-}
-$('#t-approve').onclick = () => caseAct('approve');
-$('#t-step').onclick = () => caseAct('step');
-$('#t-pause').onclick = () => caseAct('pause');
-$('#t-resume').onclick = () => caseAct('resume');
-$('#t-custom').onclick = () => caseAct('step', { incoming: $('#custom').value });
-$('#t-takeover').onclick = () => caseAct('takeover', { text: $('#takeover').value });
-$('#t-report').onclick = async () => {
-  if (!currentCase) return alert('Create a case first');
-  const r = await api(`/api/cases/${currentCase.id}/report`);
-  $('#extracted').innerHTML = `<div class="rec"><b>Police Intelligence Report</b><pre style="white-space:pre-wrap;font-size:12px">${esc(JSON.stringify(r.policeIntelligence, null, 2))}</pre><small>SHA-256 ${esc(r.sha256)}</small></div>`;
-};
-async function loadProfile() {
+async function renderAudit() {
   try {
-    const p = await api('/api/profile');
-    $('#profile').innerHTML = `<span class="pill">${p.counts.nodes} nodes</span><span class="pill">${p.counts.edges} links</span>` +
-      `<span class="pill">${p.counts.crossLinks} patrol∩honeypot</span>` +
-      (p.freezeList.length ? `<div>🧊 Freeze list: ${p.freezeList.map(esc).join(', ')}</div>` : '') +
-      (p.crossLinks.length ? p.crossLinks.map((c) => `<div class="rec">⚡ ${esc(c.label)} — ${esc(c.note)}</div>`).join('') : '<p class="muted">Cross-links appear when honeypot extracts patrol-seen identifiers.</p>');
-  } catch { /* demo not loaded */ }
+    const { audit } = await api('/api/audit');
+    $('#audit').innerHTML = audit.length
+      ? audit.slice(-30).reverse().map((a) => `<div><time>${esc(fmtTime(a.at))}</time><b>${esc(a.action)}</b><span>${esc(a.detail)}</span></div>`).join('')
+      : 'No actions recorded yet.';
+  } catch { /* audit is supplementary */ }
 }
 
-// Net map (SVG radial graph from shared profile + clusters)
-async function renderMap() {
-  if (!state) await loadDemo();
-  const p = await api('/api/profile');
-  const nodes = p.nodes.slice(0, 42);
-  const cx = 500, cy = 260;
-  const pos = new Map(nodes.map((n, i) => { const a = (i / Math.max(nodes.length, 1)) * Math.PI * 2; const r = n.kind === 'domain' ? 150 : 225; return [n.id, [cx + r * Math.cos(a), cy + r * 0.72 * Math.sin(a)]]; }));
-  const lines = p.edges.filter((e) => pos.has(e.a) && pos.has(e.b)).slice(0, 90)
-    .map((e) => { const [x1, y1] = pos.get(e.a), [x2, y2] = pos.get(e.b); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#a87c2a" stroke-opacity=".35"/>`; }).join('');
-  const dots = nodes.map((n) => { const [x, y] = pos.get(n.id); const col = n.sources.length > 1 ? '#a87c2a' : n.kind === 'domain' ? '#067647' : n.kind === 'case' ? '#b42318' : '#122a46';
-    return `<circle cx="${x}" cy="${y}" r="7" fill="${col}"><title>${esc(n.label)} (${esc(n.kind)})</title></circle><text x="${x + 9}" y="${y + 4}" fill="#344054" font-size="11">${esc(String(n.label).slice(0, 26))}</text>`; }).join('');
-  $('#netmap').innerHTML = `<svg viewBox="0 0 1000 520" role="img" aria-label="Fraud network graph">${lines}${dots}</svg>
-    <p class="muted">Green: domain · Navy: identifier · Red: honeypot case · Brass: seen by patrol AND honeypot · ${p.counts.nodes} nodes / ${p.counts.edges} links</p>`;
-  $('#clusters').innerHTML = (state.clusters || []).map((c) => `<div class="rec"><b>Cluster ${esc(c.id)}</b> — ${(c.domains || []).map(esc).join(', ')}</div>`).join('');
-  $('#heat').innerHTML = '<div class="heat">' + (state.heat || []).map((h) => `<div><b>${esc(h.district)}</b><br>${h.domains} domains · max risk ${h.maxRisk}</div>`).join('') + '</div>';
-}
-loadEngine(); loadPersonas().catch(() => {});
-
-// ---- Netra AI Spy console ----
-let spyCase = null, spyTimer = null;
-async function loadConnectors() {
-  try {
-    const c = await api('/api/connectors');
-    $('#connector-status').innerHTML =
-      `<span class="pill ${c.whatsapp.configured ? 'low' : 'high'}">WhatsApp: ${esc(c.whatsapp.mode)}</span>` +
-      `<span class="pill ${c.telegram.configured ? 'low' : 'high'}">Telegram: ${esc(c.telegram.mode)}</span>`;
-    const e = await api('/api/engine');
-    const personaOpts = '<option value="">Auto victim persona</option>' +
-      (e.victimPersonas || []).map((p) => `<option value="${esc(p.id)}">${esc(p.name)} ${p.age}, ${esc(p.city)} — ${esc(p.job)}</option>`).join('');
-    $('#spy-persona').innerHTML = personaOpts;
-    const vp = $('#voice-persona'); if (vp) vp.innerHTML = personaOpts;
-    const ocp = $('#oc-persona'); if (ocp) ocp.innerHTML = personaOpts;
-  } catch { /* noop */ }
-}
-function renderSpy() {
-  if (!spyCase) return; const c = spyCase;
-  $('#spy-status').innerHTML = `<b>${esc(c.label)}</b> · <span class="pill">${esc(c.status)}</span>` +
-    `<span class="pill">${esc(c.classification)}</span><span class="pill">victim: ${esc(c.victimPersona?.name)} ${c.victimPersona?.age}, ${esc(c.victimPersona?.city)}</span>` +
-    `<span class="pill">delivery: ${esc(c.delivery?.mode || 'not_sent')}</span>` +
-    (c.status === 'pending_approval' ? `<div class="warn">Opening ready: “${esc(c.opening)}”<br>It is sent only after approval.</div>` : '');
-  $('#spy-chat').innerHTML = c.messages.map((m) =>
-    `<div class="msg ${esc(m.from)}">${esc(m.text)}<small>${m.from === 'honeypot_ai' ? '🕵️ Netra spy' : m.from === 'officer' ? '👮 Officer' : '🎯 Suspect'}${m.goal ? ' · ' + esc(m.goal) : ''}${m.delivery ? ' · ' + esc(m.delivery) : ''}</small></div>`).join('')
-    || '<p class="muted">No messages yet. Approve to begin.</p>';
-  $('#spy-chat').scrollTop = 1e9;
-  $('#spy-intel').innerHTML = c.extracted.map((e) => `<span class="pill">${esc(e.type)}: ${esc(e.value)}</span>`).join('')
-    || '<p class="muted">Intel will be collected during the conversation…</p>';
-  const linked = c.investigation?.linked || [];
-  $('#spy-linked').innerHTML = linked.length
-    ? linked.map((l) => `<div class="rec">⚡ ${esc(l.source)} ${esc(l.domain || l.label || '')} — matched ${esc((l.matched || []).join(', '))}<br><small>${esc(l.note)}</small></div>`).join('')
-    : '<p class="muted">No patrol or case cross-match yet.</p>';
-}
-async function renderSpyCases() {
-  const { cases } = await api('/api/spy');
-  $('#spy-cases').innerHTML = cases.map((c) =>
-    `<div class="rec"><b>${esc(c.label)}</b><br><span class="pill">${esc(c.status)}</span><span class="pill">${esc(c.classification)}</span><br><button onclick="pickSpy('${esc(c.id)}')">Open</button></div>`).join('')
-    || '<p class="muted">No spy cases yet.</p>';
-}
-window.pickSpy = async (id) => { const { cases } = await api('/api/spy'); spyCase = cases.find((c) => c.id === id); renderSpy(); };
-$('#spy-deploy').onclick = async () => {
-  const target = $('#spy-target').value.trim(); if (!target) return alert('Please enter a suspect number or link');
-  try {
-    spyCase = await post('/api/spy/target', { target, channel: $('#spy-channel').value,
-      context: $('#spy-context').value, personaId: $('#spy-persona').value || undefined });
-    renderSpy(); renderSpyCases();
-  } catch (e) { alert(e.message); }
-};
-async function spyAct(action, body) {
-  if (!spyCase) return alert('Please enter a target first');
-  try {
-    const r = await post(`/api/spy/${spyCase.id}/${action}`, body);
-    spyCase = r.case || r; renderSpy(); renderSpyCases();
-    if (action === 'incoming' && r.replied === false) alert(r.reason);
-  } catch (e) { alert(e.message); }
-}
-$('#s-approve').onclick = () => spyAct('approve');
-$('#s-pause').onclick = () => spyAct('pause');
-$('#s-resume').onclick = () => spyAct('resume');
-$('#s-incoming').onclick = () => { const t = $('#spy-incoming').value.trim(); if (t) { $('#spy-incoming').value = ''; spyAct('incoming', { text: t }); } };
-$('#spy-incoming').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#s-incoming').click(); });
-$('#s-takeover').onclick = () => spyAct('takeover', { text: $('#spy-takeover').value });
-$('#s-report').onclick = async () => {
-  if (!spyCase) return alert('Please enter a target first');
-  const r = await api(`/api/spy/${spyCase.id}/report`);
-  $('#spy-intel').innerHTML = `<div class="rec"><b>Police Intelligence Report</b><pre style="white-space:pre-wrap;font-size:12px">${esc(JSON.stringify(r.policeIntelligence, null, 2))}</pre><small>SHA-256 ${esc(r.sha256)}</small></div>`;
-};
-// Live refresh so real WhatsApp/Telegram webhook replies appear in console.
-spyTimer = setInterval(async () => {
-  if (!spyCase || !$('#advanced')?.open) return;
-  try { const { cases } = await api('/api/spy'); const fresh = cases.find((c) => c.id === spyCase.id);
-    if (fresh && fresh.messages.length !== spyCase.messages.length) { spyCase = fresh; renderSpy(); } } catch { /* noop */ }
-}, 4000);
-loadConnectors().then(renderSpyCases).catch(() => {});
-
-// ---- Netra v3 incoming-first + voice call demo ----
-let incomingCase = null, voiceCase = null, voiceTimerInt = null, voiceSec = 0;
-let mediaRecorder = null, recordedChunks = [];
+// ---------- Officer: incoming cases ----------
 function intelHtml(c) {
   const script = c.script || {};
-  return `<div class="rec"><b>${esc(script.script || c.classification || '—')}</b>` +
-    (script.confidence ? ` <span class="pill">confidence ${Math.round(script.confidence * 100)}%</span>` : '') +
-    (c.incomingRisk ? `<span class="pill ${c.incomingRisk.verdict === 'danger' ? 'crit' : c.incomingRisk.verdict === 'suspicious' ? 'high' : 'low'}">risk ${c.incomingRisk.score}/100</span>` : '') +
-    ((script.markers || []).map((m) => `<div>• ${esc(m.label)}</div>`).join('')) +
-    ((script.trends || []).map((t) => `<div class="warn">🔥 2026 trend: <b>${esc(t.label)}</b><br><small>${esc(t.advice)}</small></div>`).join('')) +
-    (c.feedCheck ? `<div>${c.feedCheck.feedListed ? '🔴 <b>Live threat-feed listed!</b> ' + c.feedCheck.matched.map((m) => esc(m.domain)).join(', ') : '🟢 Feed check: not listed'} <small>(${esc(c.feedCheck.feed.source)}, ${c.feedCheck.feed.indicatorCount} indicators${c.feedCheck.feed.cached ? ', cached ' + esc(String(c.feedCheck.feed.fetchedAt).slice(0,10)) : ', live'})</small></div>` : '') +
-    ((c.feedCheck?.lookalikes || []).map((l) => `<div>⚠️ ${esc(l.why)}: ${esc(l.domain)}</div>`).join('')) + '</div>' +
-    ((c.extracted || []).map((e) => `<span class="pill">${esc(e.type)}: ${esc(e.value)}</span>`).join('') ||
-      '<p class="muted">Intel will be collected during the conversation…</p>');
+  const feed = c.feedCheck;
+  return `<article class="rec">
+    <b>${esc(script.script || c.classification || 'Unclassified')}</b>
+    ${script.confidence ? `<span class="pill">pattern confidence ${Math.round(script.confidence * 100)}%</span>` : ''}
+    ${c.incomingRisk ? `<span class="pill ${c.incomingRisk.verdict === 'danger' ? 'crit' : 'high'}">risk ${c.incomingRisk.score}/100</span>` : ''}
+    ${(script.markers || []).map((m) => `<p>• ${esc(m.label)}</p>`).join('')}
+    ${(script.trends || []).map((t) => `<p class="warn-inline"><b>${esc(t.label)}.</b> ${esc(t.advice)}</p>`).join('')}
+    ${feed ? `<p>${feed.feedListed ? '<b>Listed in a live threat feed.</b>' : 'Not found in the current threat feed.'} <span class="muted">${esc(feed.feed.source)}, ${feed.feed.indicatorCount} indicators.</span></p>` : ''}
+    </article><h4>Extracted identifiers</h4>${pills(c.extracted || [], 'No identifiers extracted yet.')}`;
 }
 function renderIncoming() {
-  if (!incomingCase) return; const c = incomingCase;
-  $('#incoming-status').innerHTML = `<b>${esc(c.label)}</b> · <span class="pill">${esc(c.status)}</span>` +
-    `<span class="pill">${esc(c.origin || '')}</span><span class="pill">victim: ${esc(c.victimPersona?.name)} ${c.victimPersona?.age}, ${esc(c.victimPersona?.city)}</span>` +
-    (c.status === 'pending_approval' ? '<div class="warn">After approval, Netra replies to this message and auto-replies to follow-up messages.</div>' : '');
-  $('#incoming-chat').innerHTML = c.messages.map((m) =>
-    `<div class="msg ${esc(m.from)}">${esc(m.text)}<small>${m.from === 'honeypot_ai' ? '🕵️ Netra' : m.from === 'officer' ? '👮 Officer' : '🎯 Scammer'}${m.goal ? ' · ' + esc(m.goal) : ''}</small></div>`).join('')
-    || '<p class="muted">No messages yet.</p>';
-  $('#incoming-chat').scrollTop = 1e9;
+  const c = incomingCase;
+  $('#i-approve').disabled = !c || c.status !== 'pending_approval';
+  $('#i-report').disabled = !c;
+  $('#i-next').disabled = !c;
+  if (!c) return;
+  $('#incoming-status').textContent = `${c.label} · ${c.status.replace(/_/g, ' ')} · ${c.origin || 'incoming'}`;
+  $('#incoming-chat').innerHTML = (c.messages || []).length
+    ? c.messages.map((m) => `<div class="msg ${m.from === 'honeypot_ai' ? 'netra' : m.from === 'officer' ? 'officer' : 'suspect'}">${esc(m.text)}<small>${m.from === 'honeypot_ai' ? 'Netra' : m.from === 'officer' ? 'Officer' : 'Suspect'} · ${esc(fmtTime(m.t))}</small></div>`).join('')
+    : '<p class="muted">No conversation yet. Approval is required before Netra replies.</p>';
+  $('#incoming-chat').scrollTop = $('#incoming-chat').scrollHeight;
   $('#incoming-intel').innerHTML = intelHtml(c);
 }
 async function renderIncomingQueue() {
   try {
-    const { cases, pending, autoEngage } = await api('/api/incoming');
-    $('#incoming-pending').textContent = pending ? pending + ' pending approval' : '';
-    $('#incoming-cases').innerHTML = (autoEngage ? '<div class="warn">Auto-engage pre-authorised (NETRA_AUTO_ENGAGE=1, test numbers)</div>' : '') +
-      (cases.slice().reverse().map((c) =>
-        `<div class="rec"><b>${esc(c.label)}</b><br><span class="pill">${esc(c.status)}</span>` +
-        `<span class="pill">${esc(c.script?.script || c.classification)}</span>` +
-        (c.incomingRisk ? `<span class="pill">risk ${c.incomingRisk.score}</span>` : '') +
-        `<br><button onclick="pickIncoming('${esc(c.id)}')">Open</button>` +
-        (c.status === 'pending_approval' ? ` <button class="primary" onclick="approveIncoming('${esc(c.id)}')">✅ Approve &amp; Auto-Engage</button>` : '') +
-        '</div>').join('') || '<p class="muted">Incoming messages and calls will appear here…</p>');
+    const { cases, pending } = await api('/api/incoming');
+    $('#incoming-pending').textContent = pending ? `${pending} waiting` : '';
+    $('#incoming-cases').innerHTML = cases.length ? cases.slice().reverse().map((c) => `<article class="rec case-row">
+      <div><b>${esc(c.label)}</b><div class="muted">${esc(c.script?.script || c.classification)} · ${esc(fmtTime(c.created || c.createdAt))}</div>
+      <span class="pill">${esc(c.status.replace(/_/g, ' '))}</span>${c.incomingRisk ? `<span class="pill">risk ${c.incomingRisk.score}</span>` : ''}</div>
+      <button type="button" data-pick-incoming="${esc(c.id)}">Open</button></article>`).join('')
+      : '<div class="empty"><b>No incoming cases.</b><p>Connected WhatsApp or Telegram messages and citizen forwards will appear here.</p></div>';
+    document.querySelectorAll('[data-pick-incoming]').forEach((b) => b.onclick = async () => {
+      const fresh = await api('/api/incoming');
+      incomingCase = fresh.cases.find((c) => c.id === b.dataset.pickIncoming);
+      renderIncoming();
+    });
     if (incomingCase) {
       const fresh = cases.find((c) => c.id === incomingCase.id);
-      if (fresh && fresh.messages.length !== incomingCase.messages.length) { incomingCase = fresh; renderIncoming(); }
+      if (fresh && (fresh.messages || []).length !== (incomingCase.messages || []).length) {
+        incomingCase = fresh;
+        renderIncoming();
+      }
     }
-  } catch { /* noop */ }
+  } catch { /* queue refresh is best-effort */ }
 }
-window.pickIncoming = async (id) => {
-  const { cases } = await api('/api/incoming');
-  incomingCase = cases.find((c) => c.id === id); renderIncoming();
-};
-window.approveIncoming = async (id) => {
-  incomingCase = await post(`/api/spy/${id}/approve`);
-  renderIncoming(); renderIncomingQueue();
-};
-$('#i-approve').onclick = () => { if (incomingCase) approveIncoming(incomingCase.id); else alert('Please select a case from the queue'); };
-$('#i-next').onclick = async () => {
-  const t = $('#incoming-next').value.trim(); if (!t || !incomingCase) return;
-  $('#incoming-next').value = '';
-  const r = await post(`/api/spy/${incomingCase.id}/incoming`, { text: t });
-  incomingCase = r.case || r; renderIncoming(); renderIncomingQueue();
-  if (r.replied === false) alert(r.reason);
-};
-$('#i-report').onclick = async () => {
-  if (!incomingCase) return alert('Please select a case');
-  const r = await api(`/api/spy/${incomingCase.id}/report`);
-  $('#incoming-intel').innerHTML = `<div class="rec"><b>Police Intelligence Report</b><pre style="white-space:pre-wrap;font-size:12px">${esc(JSON.stringify(r.policeIntelligence, null, 2))}</pre><small>SHA-256 ${esc(r.sha256)}</small></div>`;
-};
-$('#sim-send').onclick = async () => {
-  const text = $('#sim-text').value.trim(); if (!text) return alert('Please paste a scammer message');
-  const r = await post('/api/incoming/simulate', { text, channel: 'whatsapp', autoEngage: $('#sim-auto').checked });
-  incomingCase = r.case; $('#sim-text').value = ''; renderIncoming(); renderIncomingQueue();
-};
 $('#fwd-send').onclick = async () => {
-  const text = $('#fwd-text').value.trim(); if (!text) return alert('Please paste the forwarded message');
-  const r = await post('/api/incoming/forward', { text, channel: 'whatsapp', reporter: 'public' });
-  incomingCase = r.case;
-  $('#fwd-verdict').innerHTML = `<div class="verdict ${esc(r.verdict)}"><b>${esc(r.verdictText)}</b><br>` +
-    `<small>Score ${r.score}/100 · ${esc(r.script.script)} · ${(r.reasons || []).map(esc).join('; ')}<br>${(r.trendAdvice || []).map(esc).join('<br>')}${r.feedCheck?.feedListed ? '<br>🔴 This link is on a live threat feed!' : ''}<br>${esc(r.nextStep)}</small></div>`;
-  speak(r.verdictText.replace(/[^a-zA-Z0-9 .,!?-]/g, ''));
-  renderIncoming(); renderIncomingQueue();
-};
-setInterval(() => { if ($('#tab-officer').classList.contains('active')) renderIncomingQueue(); }, 4000);
-renderIncomingQueue();
-
-// Voice call demo: browser speech recognition + selected voice language + local mic recording
-function speakReply(text) {
-  if (!$('#voice-speak').checked) return;
+  const text = $('#fwd-text').value.trim();
+  if (!text) { toast('Paste the actual message first.', 'error'); return; }
+  const btn = $('#fwd-send');
+  busy(btn, true, 'Adding…');
   try {
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = $('#voice-lang').value; u.rate = 0.95;
-    const v = speechSynthesis.getVoices().find((x) => x.lang && x.lang.startsWith(u.lang.slice(0, 2)));
-    if (v) u.voice = v;
-    speechSynthesis.speak(u);
-  } catch { /* TTS unsupported */ }
-}
-function renderVoice() {
-  if (!voiceCase) return; const c = voiceCase;
-  $('#voice-status').textContent = `${c.label} · ${c.status} · victim: ${c.victimPersona?.name}, ${c.victimPersona?.city}`;
-  const tr = c.call?.transcript || [];
-  $('#voice-transcript').innerHTML = tr.map((t) =>
-    `<div class="msg ${t.speaker === 'netra' ? 'honeypot_ai' : 'scammer_sim'}">${esc(t.text)}` +
-    `<small>${t.speaker === 'netra' ? '🕵️ Netra' : '📞 Caller'} · ${Math.floor(t.tSec / 60)}:${String(t.tSec % 60).padStart(2, '0')}${t.goal ? ' · ' + esc(t.goal) : ''}</small></div>`).join('')
-    || '<p class="muted">The call transcript will appear here…</p>';
-  $('#voice-transcript').scrollTop = 1e9;
-  $('#voice-script').innerHTML = intelHtml({ ...c, extracted: [] });
-  $('#voice-intel').innerHTML = (c.extracted || []).map((e) => `<span class="pill">${esc(e.type)}: ${esc(e.value)}</span>`).join('')
-    || '<p class="muted">UPI IDs, phone numbers and links will be collected during the call…</p>';
-  if (c.call?.summary) $('#voice-intel').innerHTML +=
-    `<div class="rec"><b>Call summary</b><pre style="white-space:pre-wrap;font-size:12px">${esc(JSON.stringify(c.call.summary, null, 2))}</pre></div>`;
-}
-function startVoiceTimer() {
-  voiceSec = 0; clearInterval(voiceTimerInt);
-  voiceTimerInt = setInterval(() => { voiceSec++;
-    $('#voice-timer').textContent = String(Math.floor(voiceSec / 60)).padStart(2, '0') + ':' + String(voiceSec % 60).padStart(2, '0');
-  }, 1000);
-}
-$('#v-start').onclick = async () => {
-  voiceCase = await post('/api/voice/start', { from: $('#voice-from').value.trim(),
-    personaId: $('#voice-persona').value || undefined });
-  startVoiceTimer(); renderVoice(); renderIncomingQueue();
-  $('#voice-status').textContent += ' — Answer/approve, then the caller can speak.';
+    const r = await post('/api/incoming/forward', { text, channel: 'whatsapp', reporter: 'public' });
+    incomingCase = r.case;
+    $('#fwd-text').value = '';
+    $('#fwd-verdict').innerHTML = `<div class="verdict ${esc(r.verdict)} reveal"><b>${esc(r.verdictText)}</b><p>Risk ${r.score}/100 · ${esc(r.script.script)}. ${esc(r.nextStep)}</p></div>`;
+    renderIncoming();
+    renderIncomingQueue();
+    renderMoneyTrail();
+  } catch (err) { toast(err.message, 'error'); }
+  finally { busy(btn, false); }
 };
-$('#v-approve').onclick = async () => {
-  if (!voiceCase) return alert('Please start the call first');
-  const r = await post(`/api/voice/${voiceCase.id}/approve`);
-  voiceCase = r.case; renderVoice(); speakReply(r.spokenReply);
-};
-async function voiceTurnSend(text) {
-  if (!voiceCase) return alert('Please start the call first');
-  if (!text) return;
-  const r = await post(`/api/voice/${voiceCase.id}/turn`, { transcript: text });
-  voiceCase = r.case; renderVoice(); renderIncomingQueue();
-  if (r.replied) speakReply(r.spokenReply); else alert(r.reason);
-}
-$('#v-turn').onclick = () => { const t = $('#voice-text').value.trim(); $('#voice-text').value = ''; voiceTurnSend(t); };
-$('#voice-text').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#v-turn').click(); });
-document.querySelectorAll('.sample-call').forEach((b) => b.onclick = () => voiceTurnSend(b.dataset.text));
-$('#v-mic').onclick = () => {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) return alert('Voice recognition is not available in this browser (try Chrome) — please type instead');
-  const r = new SR(); r.lang = $('#voice-lang').value; r.interimResults = true;
-  r.onresult = (e) => {
-    const t = [...e.results].map((x) => x[0].transcript).join('');
-    $('#voice-text').value = t;
-    if (e.results[e.results.length - 1].isFinal) { $('#voice-text').value = ''; voiceTurnSend(t); }
-  };
-  r.onerror = (e) => alert('Mic error: ' + e.error + ' — check microphone permission, or type instead');
-  r.start(); $('#voice-status').textContent = '🎤 Listening… speak as the caller (' + r.lang + ')';
-};
-$('#v-record').onclick = async () => {
-  if (mediaRecorder && mediaRecorder.state === 'recording') { mediaRecorder.stop(); $('#v-record').textContent = '⏺ Record mic'; return; }
+$('#i-approve').onclick = async () => {
+  if (!incomingCase) return;
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    recordedChunks = []; mediaRecorder = new MediaRecorder(stream);
-    mediaRecorder.ondataavailable = (e) => recordedChunks.push(e.data);
-    mediaRecorder.onstop = () => {
-      const url = URL.createObjectURL(new Blob(recordedChunks, { type: 'audio/webm' }));
-      const a = $('#voice-audio'); a.src = url; a.hidden = false;
-      stream.getTracks().forEach((t) => t.stop());
-    };
-    mediaRecorder.start(); $('#v-record').textContent = '⏹ Stop recording';
-  } catch { alert('No microphone permission — recording skipped; the transcript is still recorded'); }
+    incomingCase = await post(`/api/spy/${incomingCase.id}/approve`);
+    renderIncoming();
+    renderIncomingQueue();
+    toast(incomingCase.delivery?.sent ? 'Engagement approved and opening sent.' : 'Engagement approved. Connect WhatsApp or Telegram to deliver replies automatically.');
+  } catch (err) { toast(err.message, 'error'); }
 };
-$('#v-end').onclick = async () => {
-  if (!voiceCase) return;
-  clearInterval(voiceTimerInt); try { speechSynthesis.cancel(); } catch { /* noop */ }
-  voiceCase = await post(`/api/voice/${voiceCase.id}/end`);
-  renderVoice(); renderIncomingQueue();
+$('#i-next').onclick = async () => {
+  const text = $('#incoming-next').value.trim();
+  if (!incomingCase || !text) return;
+  try {
+    const r = await post(`/api/spy/${incomingCase.id}/incoming`, { text });
+    incomingCase = r.case || r;
+    $('#incoming-next').value = '';
+    renderIncoming();
+    renderIncomingQueue();
+    renderMoneyTrail();
+    if (r.replied === false) toast(r.reason || 'Message recorded; Netra did not reply.', 'error');
+  } catch (err) { toast(err.message, 'error'); }
 };
-
-// v4 money-trail / mule freeze ranking
+$('#incoming-next').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#i-next').click(); });
+$('#i-report').onclick = async () => {
+  if (!incomingCase) return;
+  try { showReport($('#incoming-intel'), await api(`/api/spy/${incomingCase.id}/report`)); }
+  catch (err) { toast(err.message, 'error'); }
+};
 async function renderMoneyTrail() {
-  const el = $('#money-trail'); if (!el) return;
   try {
     const t = await api('/api/money-trail');
-    el.innerHTML = `<p class="muted">Mentioned amount (claims): ₹${t.totalAmountMentionedInr.toLocaleString('en-IN')} · payment nodes ${t.counts.paymentNodes} · repeat hubs ${t.counts.repeatHubs}</p>` +
-      (t.freezeCandidates.map((n) => `<div class="rec"><b>${esc(n.type)}: ${esc(n.value)}</b> <span class="pill ${n.freezeScore >= 70 ? 'crit' : 'high'}">freeze ${n.freezeScore}</span><br><small>${n.reasons.map(esc).join('; ')} · cases ${n.sightings}</small></div>`).join('') || '<p class="muted">The freeze ranking will appear here once payment intel is collected…</p>');
-  } catch { /* noop */ }
+    $('#money-trail').innerHTML = `<p class="muted">Amounts mentioned in cases: ₹${Number(t.totalAmountMentionedInr || 0).toLocaleString('en-IN')} · payment nodes ${t.counts.paymentNodes} · repeat hubs ${t.counts.repeatHubs}</p>` +
+      ((t.freezeCandidates || []).map((n) => `<article class="rec"><b>${esc(n.type)}: ${esc(n.value)}</b>
+        <span class="pill ${n.freezeScore >= 70 ? 'crit' : 'high'}">freeze priority ${n.freezeScore}</span>
+        <p class="muted">${n.reasons.map(esc).join('; ')} · seen in ${n.sightings} case(s)</p></article>`).join('')
+        || '<div class="empty"><b>No payment trail yet.</b><p>UPI and bank identifiers from actual cases will be ranked here.</p></div>');
+  } catch { /* supplementary */ }
 }
-const mtBtn = $('#mt-refresh'); if (mtBtn) mtBtn.onclick = renderMoneyTrail;
-renderMoneyTrail(); setInterval(renderMoneyTrail, 15000);
+$('#mt-refresh').onclick = renderMoneyTrail;
+setInterval(() => { if ($('#tab-officer').classList.contains('active')) renderIncomingQueue(); }, 5000);
 
-
-// ---- Outbound call: citizen gives number, Netra calls instead ----
-let outboundCase = null;
-function renderOutbound() {
-  if (!outboundCase) return; const c = outboundCase;
-  $('#oc-status').textContent = `${c.label} · ${c.status} · ${c.call?.mode || 'demo'} · victim: ${c.victimPersona?.name}, ${c.victimPersona?.city}`;
-  const tr = c.call?.transcript || [];
-  $('#oc-transcript').innerHTML = tr.map((t) =>
-    `<div class="msg ${t.speaker === 'netra' ? 'honeypot_ai' : 'scammer_sim'}">${esc(t.text)}` +
-    `<small>${t.speaker === 'netra' ? 'Netra (victim persona)' : 'Person called'} · ${Math.floor(t.tSec / 60)}:${String(t.tSec % 60).padStart(2, '0')}${t.goal ? ' · ' + esc(t.goal) : ''}</small></div>`).join('')
-    || '<p class="muted">Submit a number, then officer approval starts the call. The transcript will appear here.</p>';
-  $('#oc-transcript').scrollTop = 1e9;
-  $('#oc-state').innerHTML = `<span class="pill">${esc(c.call?.state || c.status)}</span>` +
-    `<span class="pill">${esc(c.call?.mode || 'demo')}</span>` +
-    (c.call?.events || []).map((e) => `<div class="rec"><b>${esc(e.state)}</b><br><small>${esc(e.note || '')}</small></div>`).join('');
-  $('#oc-intel').innerHTML = intelHtml(c) +
-    (c.call?.summary ? `<div class="rec"><b>Call summary</b><pre style="white-space:pre-wrap;font-size:12px">${esc(JSON.stringify(c.call.summary, null, 2))}</pre></div>` : '');
-}
-async function loadTelephony() {
-  try { const t = await api('/api/call/status');
-    $('#oc-status').textContent = 'Telephony: ' + t.mode + (t.provider ? ' · provider ' + t.provider : '');
-  } catch { /* noop */ }
-}
-$('#oc-create').onclick = async () => {
-  try {
-    outboundCase = await post('/api/call', { number: $('#oc-number').value.trim(),
-      context: $('#oc-context').value, personaId: $('#oc-persona').value || undefined,
-      reportedScam: $('#oc-reported').checked });
-    renderOutbound();
-    $('#oc-status').textContent += ' — awaiting officer approval. No call has been placed yet.';
-  } catch (e) { alert(e.message); }
-};
-$('#oc-approve').onclick = async () => {
-  if (!outboundCase) return alert('Please submit a number first');
-  try {
-    const r = await post(`/api/call/${outboundCase.id}/approve`,
-      { mode: $('#oc-mode').value, lawfulAuthorization: $('#oc-lawful').checked });
-    outboundCase = r.case; renderOutbound(); speakReply(r.spokenReply);
-  } catch (e) { alert(e.message); }
-};
-async function outboundTurn(text) {
-  if (!outboundCase) return alert('Please submit a number first');
-  try {
-    const r = await post(`/api/call/${outboundCase.id}/turn`, { transcript: text });
-    outboundCase = r.case; renderOutbound(); if (r.replied) speakReply(r.spokenReply);
-  } catch (e) { alert(e.message); }
-}
-$('#oc-turn').onclick = () => { const t = $('#oc-text').value.trim(); $('#oc-text').value = ''; outboundTurn(t); };
-$('#oc-text').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#oc-turn').click(); });
-$('#oc-demo-step').onclick = async () => {
-  if (!outboundCase) return alert('Please submit a number first');
-  try {
-    const r = await post(`/api/call/${outboundCase.id}/demo-step`);
-    outboundCase = r.case; renderOutbound(); if (r.replied) speakReply(r.spokenReply);
-  } catch (e) { alert(e.message); }
-};
-$('#oc-end').onclick = async () => {
-  if (!outboundCase) return;
-  try { speechSynthesis.cancel(); } catch { /* noop */ }
-  outboundCase = await post(`/api/call/${outboundCase.id}/end`); renderOutbound();
-};
-$('#oc-report').onclick = async () => {
-  if (!outboundCase) return alert('Please submit a number first');
-  const r = await api(`/api/call/${outboundCase.id}/report`);
-  $('#oc-intel').innerHTML = `<div class="rec"><b>Police Intelligence Report</b><pre style="white-space:pre-wrap;font-size:12px">${esc(JSON.stringify(r.policeIntelligence, null, 2))}</pre><small>SHA-256 ${esc(r.sha256)}</small></div>`;
-};
-loadTelephony();
+loadStatus();

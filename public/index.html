@@ -1,228 +1,185 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Netra checks suspicious messages against live threat feeds, queues reported scam numbers for officer-approved engagement, and gives officers an evidence-backed triage queue.">
 <title>Netra — Scam the Scammers</title><link rel="stylesheet" href="style.css"></head>
 <body>
+<a class="skip" href="#main">Skip to main content</a>
 <header>
- <div class="brand"><div class="logo">N</div><div><h1>NETRA</h1><p>Scam the Scammers. Check a message, report a number, and let Netra collect the evidence — safely.</p></div>
- <div class="engine" id="engine">engine…</div><a class="btn danger" href="tel:1930">Call 1930</a></div>
- <nav class="flow-cards" aria-label="Main actions">
-  <button class="flow-card active" data-tab="check"><span class="flow-num">1</span><b>Check a link</b><small>Paste a suspicious message. Get a clear verdict.</small></button>
-  <button class="flow-card" data-tab="report"><span class="flow-num">2</span><b>Report a number</b><small>Give Netra the scammer's number. Netra calls instead of you.</small></button>
-  <button class="flow-card" data-tab="officer"><span class="flow-num">3</span><b>Officer</b><small>Review cases, approve engagement, get the police report.</small></button>
- </nav>
-</header>
-<main>
-<section id="tab-check" class="tab active">
- <h2 class="public-title">Check before you trust <span>Forward or paste a suspicious message — we will tell you if it looks safe</span></h2>
- <div class="big-grid">
- <button class="big-btn safe" data-focus="public-text"><span></span>Is this link safe?<small>Check a suspicious link</small></button>
- <button class="big-btn danger" data-show="rescue-steps"><span></span>I sent money!<small>Rescue steps and the golden hour</small></button>
- <button class="big-btn doubt" data-focus="public-text"><span></span>Suspicious call or message<small>Scam script check</small></button>
- <a class="big-btn call" href="tel:1930"><span></span>Call 1930<small>Cyber helpline</small></a>
- </div>
- <div class="glass panel">
- <h3>Paste the message (as forwarded on WhatsApp)</h3>
- <textarea id="public-text" rows="4" placeholder="Suspicious WhatsApp / SMS message or link…"></textarea>
- <div class="row"><button id="btn-check" class="primary big">Check if it is safe</button>
- <button id="btn-mic" class="btn big">Speak</button>
- <button id="btn-font" class="btn big">Large text</button></div>
- <div id="verdict" aria-live="assertive"></div>
- </div>
- <div class="glass panel" id="rescue-steps" hidden>
- <h3>Did you send money? Act now — the golden hour</h3>
- <ol class="steps">
- <li>Call <b>1930</b> — request an account freeze</li>
- <li>Dispute the transaction and freeze the account in your bank / UPI app</li>
- <li>File a complaint at cybercrime.gov.in</li>
- <li>Save screenshots, the UPI ID and the phone number</li>
- <li>Never share an OTP or password with anyone</li>
- </ol>
- <div class="timer" id="timer">⏱ Golden-hour timer: <b id="timer-val">60:00</b> <button id="btn-timer" class="btn">Start</button></div>
- </div>
-</section>
-<section id="tab-report" class="tab">
- <h2 class="public-title">Report a number <span>Do not call the scammer back. Netra will handle it after officer approval.</span></h2>
- <div class="glass panel call-panel" id="outbound-panel">
- <h3>Give Netra the number — Netra calls, so you do not have to</h3>
- <p class="muted">A scammer contacted you? Enter their number here instead of calling back yourself. An officer reviews and approves first. Netra then calls as an innocent victim persona, talks to them, and collects identity, payment and network details for the police report. <b>Demo mode places no real call.</b> A live call needs a configured Twilio/Exotel provider, operator enablement and lawful authorisation.</p>
- <div class="row wrap">
- <input id="oc-number" placeholder="Scammer number, e.g. +91 98765 43210" style="flex:1" autocomplete="off">
- <select id="oc-persona" class="spy-sel"><option value="">Auto victim persona</option></select>
- <select id="oc-mode" class="spy-sel"><option value="demo" selected>Demo call (simulation)</option><option value="live">Live call (provider + lawful authorisation)</option></select>
- </div>
- <textarea id="oc-context" rows="2" placeholder="What did they message or say? Paste it here (optional) — helps Netra open the call naturally"></textarea>
- <div class="row wrap">
- <label class="muted"><input type="checkbox" id="oc-reported" style="width:auto"> This number contacted me or was reported for a scam</label>
- <label class="muted"><input type="checkbox" id="oc-lawful" style="width:auto"> Officer: lawful authorisation attested (live calls only)</label>
- </div>
- <div class="row wrap">
- <button id="oc-create" class="primary big">Submit number to Netra</button>
- <button id="oc-approve" class="primary big">Officer approve &amp; call</button>
- <button id="oc-demo-step" class="btn big">Simulate scammer answer</button>
- <button id="oc-end" class="btn danger">End call</button>
- <button id="oc-report" class="btn">Police report</button>
- <span id="oc-status" class="muted" aria-live="polite"></span>
- </div>
- <div class="row"><input id="oc-text" placeholder="Type what the person on the call said (demo / transcript)…">
- <button id="oc-turn" class="primary">Submit call turn</button></div>
- <div class="grid3">
- <div><h3>Call transcript</h3><div id="oc-transcript" class="wa-chat"></div></div>
- <div><h3>Call state</h3><div id="oc-state"></div></div>
- <div><h3>Details collected</h3><div id="oc-intel"></div></div>
- </div>
- </div>
-
-</section>
-<section id="tab-officer" class="tab">
- <div class="head-actions">
-  <button id="btn-demo" class="primary">Load live feed demo</button>
-  <label class="btn">Upload NCRP CSV<input id="file" type="file" accept=".csv,.txt" hidden></label>
-  <a class="btn" href="/api/export.csv">Export CSV</a>
- </div>
- <div id="feed-status" class="feed-status" aria-live="polite"></div><div id="stats" class="stats"></div>
- 
- <div class="warn"> <b>Incoming-first:</b> a scammer WhatsApp/Telegram message or call reaches Netra → auto-case and intel extraction → officer <b>Approve &amp; Auto-Engage</b> → Netra engages and collects the gang’s details. No number needs to be entered. Test/consenting contacts only; the AI never sends an OTP or money.</div>
- <div class="grid3">
- <div class="glass panel"><h3>Incoming queue <span id="incoming-pending" class="pill high"></span></h3>
- <div id="incoming-cases"><p class="muted">Incoming messages and calls will appear here…</p></div>
- <h3>Demo incoming message (webhook simulation)</h3>
- <textarea id="sim-text" rows="3" placeholder="Paste a scammer message here — e.g. TCS internship selected, pay a training fee of 3500 to hr@okaxis"></textarea>
- <div class="row wrap"><button id="sim-send" class="primary">Send incoming message</button>
- <label class="muted"><input type="checkbox" id="sim-auto" style="width:auto"> Officer pre-authorise auto-engage</label></div>
- </div>
- <div class="glass panel"><h3>↪ Public forward — forwarded by a citizen</h3>
- <p class="muted">Forward or paste a suspicious message. Netra returns a verdict, creates a case, and engages the scammer after officer approval.</p>
- <textarea id="fwd-text" rows="4" placeholder="Paste the forwarded WhatsApp / SMS message here…"></textarea>
- <div class="row wrap"><button id="fwd-send" class="primary big">↪ Forward to Netra</button></div>
- <div id="fwd-verdict" aria-live="assertive"></div>
- <h3>Selected case conversation</h3>
- <div id="incoming-status" class="muted">Select a case from the queue.</div>
- <div class="row wrap"><button id="i-approve" class="primary">Approve &amp; Auto-Engage</button>
- <button id="i-report" class="btn">Police report</button></div>
- <div id="incoming-chat" class="wa-chat"></div>
- <div class="row"><input id="incoming-next" placeholder="Next scammer message (demo)…">
- <button id="i-next" class="primary">Incoming</button></div>
- </div>
- <div class="glass panel"><h3>Intel + scam script</h3><div id="incoming-intel"></div>
- <h3>Money trail — mule / freeze ranking</h3>
- <button id="mt-refresh" class="btn">↻ Refresh</button><div id="money-trail"></div></div>
- </div>
-
- 
- 
- <div class="glass panel"><h3>Officer triage — risk queue (human decides)</h3>
- <div class="row"><input id="search" placeholder="Search domain / fraud type…">
- <select id="filter"><option value="">All levels</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select></div>
- <div id="records"></div></div>
- <div class="glass panel"><h3>Awareness poster / Predictive patrol</h3><div id="poster-predict"></div></div>
- <div class="glass panel"><h3>Audit log</h3><div id="audit" class="audit"></div></div>
-
- <details class="advanced" id="advanced"><summary>Advanced tools — voice, spy console, honeypot, network map</summary>
-  <div class="advanced-body">
-   <h2 class="adv-title">Voice call</h2><div class="glass panel call-panel">
- <h3>Voice call demo — Netra answers the scammer’s call</h3>
- <p class="muted">Speak into the microphone or type the caller’s words → Netra identifies the scam script, extracts details, and <b>replies in the selected voice language</b>. The recording stays in this browser; the transcript and intel are saved.</p>
- <div class="row wrap">
- <input id="voice-from" placeholder="Caller number (optional, demo)" style="flex:1">
- <select id="voice-persona" class="spy-sel"><option value="">Auto victim persona</option></select>
- <select id="voice-lang" class="spy-sel"><option value="ta-IN">Tamil voice (ta-IN)</option><option value="en-IN">English (en-IN)</option></select>
- <label class="muted"><input type="checkbox" id="voice-speak" checked style="width:auto"> Netra replies by voice</label>
- </div>
- <div class="row wrap">
- <button id="v-start" class="primary big">Incoming call — Start</button>
- <button id="v-approve" class="primary big">Answer / Approve</button>
- <button id="v-mic" class="btn big">Speak as caller</button>
- <button id="v-record" class="btn">⏺ Record mic</button>
- <button id="v-end" class="btn danger">End call</button>
- <span id="voice-timer" class="pill">00:00</span><span id="voice-status" class="muted"></span>
- </div>
- <audio id="voice-audio" controls hidden></audio>
- <div class="row wrap">
- <button class="btn sample-call" data-text="I am Inspector Verma, CBI Delhi. Your Aadhaar used in money laundering case. Digital arrest, do not disconnect, do not tell family.">▶ Sample: Digital arrest</button>
- <button class="btn sample-call" data-text="Sir, your bank account KYC is pending and the account will be blocked. Share the OTP so we can verify it.">▶ Sample: KYC / OTP</button>
- <button class="btn" onclick="document.querySelector('#sim-text').value='I have sent the wedding invitation. Install Shaadi_Card.apk to view it and also check your RTO challan.'">▶ Sample: APK wedding invite</button>
- <button class="btn" onclick="document.querySelector('#sim-text').value='Rent your bank account to us for 5% commission. Send the account kit.'">▶ Sample: Mule account rent</button>
- <button class="btn sample-call" data-text="Congratulations, you are selected for the TCS internship. Pay the training fee of 3500 to hr.tcs@okaxis and I will send the offer letter.">▶ Sample: Fake internship</button>
- </div>
- <div class="row"><input id="voice-text" placeholder="Type what the caller said (if not using the microphone)…">
- <button id="v-turn" class="primary">Submit caller turn →</button></div>
- <div class="grid3">
- <div><h3>Call recording transcript</h3><div id="voice-transcript" class="wa-chat"></div></div>
- <div><h3>Scam script</h3><div id="voice-script"></div></div>
- <div><h3>Call intel</h3><div id="voice-intel"></div></div>
- </div>
- </div>
- 
-   <h2 class="adv-title">Spy console</h2><div id="tab-spy">
- <div class="warn"> <b>Test / consenting numbers only.</b> Officer approves before Netra sends anything. AI never sends money, OTP, password. Real operations need legal authorisation.</div>
- <div class="glass panel spy-target">
- <h3>Enter a suspect number or link — the Netra spy engages</h3>
- <div class="row wrap">
- <input id="spy-target" class="spy-big" placeholder="+91 98765 43210 · wa.me/91… · t.me/… · fake-site.xyz">
- <select id="spy-channel" class="spy-sel">
- <option value="whatsapp" selected> WhatsApp (main)</option>
- <option value="telegram"> Telegram</option>
- <option value="demo"> Demo chat</option>
- </select>
- <select id="spy-persona" class="spy-sel"><option value="">Auto victim persona</option></select>
- </div>
- <textarea id="spy-context" rows="2" placeholder="Context (optional): paste the message they sent, or internship / investment details…"></textarea>
- <div class="row wrap"><button id="spy-deploy" class="primary big">Deploy Spy (investigate first)</button>
- <span id="connector-status" class="muted"></span></div>
- </div>
- <div class="grid3">
- <div class="glass panel"><h3>Spy cases</h3><div id="spy-cases"></div></div>
- <div class="glass panel"><h3>Live conversation</h3>
- <div id="spy-status" class="muted">Enter a target → investigation → officer approval → Netra engages.</div>
- <div class="row wrap">
- <button id="s-approve" class="primary">Approve &amp; send opening</button>
- <button id="s-pause" class="btn">⏸ Pause</button>
- <button id="s-resume" class="btn">▶ Resume</button>
- <button id="s-report" class="btn">Police report</button>
- </div>
- <div id="spy-chat" class="wa-chat"></div>
- <div class="row"><input id="spy-incoming" placeholder="Paste the scammer’s reply (demo / simulated incoming)…">
- <button id="s-incoming" class="primary">Simulate incoming</button></div>
- <div class="row"><input id="spy-takeover" placeholder="Officer takeover message…">
- <button id="s-takeover" class="btn">Takeover</button></div>
- </div>
- <div class="glass panel"><h3>Intel panel</h3><div id="spy-intel"></div>
- <h3>Investigation / linked</h3><div id="spy-linked"></div></div>
- </div>
-</div>
-   <h2 class="adv-title">Honeypot</h2>
- <div class="warn"> Guardrails: AI never sends money, OTP, password · officer approves/pauses/takes over · demo = simulated scammers / test accounts only, no real suspect contacted.</div>
- <div class="grid3">
- <div class="glass panel"><h3>1. Scammer persona</h3><div id="personas"></div>
- <h3>Cases</h3><div id="cases"></div></div>
- <div class="glass panel"><h3>2. Live honeypot conversation</h3>
- <div id="thoon-status" class="muted">Create a case → Officer Approve → Next message.</div>
- <div class="row wrap">
- <button id="t-approve" class="primary">Approve</button>
- <button id="t-step" class="primary">▶ Next message</button>
- <button id="t-pause" class="btn">⏸ Pause</button>
- <button id="t-resume" class="btn">▶ Resume</button>
- <button id="t-report" class="btn">Police report</button>
- </div>
- <div id="chat"></div>
- <div class="row"><input id="custom" placeholder="Custom scammer message (prove any situation)…">
- <button id="t-custom" class="btn">Send as scammer</button></div>
- <div class="row"><input id="takeover" placeholder="Officer takeover message…">
- <button id="t-takeover" class="btn">Takeover</button></div>
- </div>
- <div class="glass panel"><h3>3. Extracted identifiers</h3><div id="extracted"></div>
- <h3>Shared suspect profile</h3><div id="profile"></div></div>
- </div>
-
-   <h2 class="adv-title">Network map</h2>
- <div class="glass panel"><h3>Live Fraud Net Map — clusters + shared identifiers</h3>
- <div id="netmap"></div><div id="clusters"></div></div>
- <div class="glass panel"><h3>TN district heat (demo mapping, labelled)</h3><div id="heat"></div></div>
-
+  <div class="brand">
+    <div class="logo" aria-hidden="true">N</div>
+    <div class="brand-copy">
+      <p class="eyebrow">Cybercrime response</p>
+      <h1>NETRA</h1>
+      <p>Check a suspicious message, report a scam number, and give officers evidence they can act on.</p>
+    </div>
+    <div class="header-actions">
+      <div class="engine" id="engine" aria-live="polite">Checking services…</div>
+      <a class="btn danger" href="tel:1930">Call 1930</a>
+    </div>
   </div>
- </details>
+  <div class="status-strip" id="status-strip" aria-label="Service status">
+    <span class="status-chip loading">Threat feed</span>
+    <span class="status-chip loading">WhatsApp</span>
+    <span class="status-chip loading">Telegram</span>
+    <span class="status-chip loading">Voice calls</span>
+  </div>
+  <nav class="flow-cards" aria-label="Main actions">
+    <button class="flow-card active" data-tab="check" aria-current="page"><span class="flow-num">1</span><b>Check a link</b><small>Paste a message. See the verdict and the evidence behind it.</small></button>
+    <button class="flow-card" data-tab="report"><span class="flow-num">2</span><b>Report a number</b><small>Queue a scam number for officer review. Do not call it back.</small></button>
+    <button class="flow-card" data-tab="officer"><span class="flow-num">3</span><b>Officer</b><small>Live threat feed, incoming cases, triage and police reports.</small></button>
+  </nav>
+</header>
+
+<main id="main">
+<section id="tab-check" class="tab active" aria-labelledby="check-title">
+  <div class="section-head">
+    <div><p class="eyebrow">Before you click or pay</p><h2 id="check-title">Check before you trust</h2>
+    <p>Paste the message exactly as it arrived. Netra checks the wording, links and identifiers against live threat feeds and domain records.</p></div>
+    <button class="btn" id="btn-font" type="button">Large text</button>
+  </div>
+
+  <div class="quick-grid" aria-label="Quick actions">
+    <button class="quick-card" data-focus="public-text"><b>Check a message</b><small>Link, SMS or WhatsApp forward</small></button>
+    <button class="quick-card urgent" data-show="rescue-steps"><b>I sent money</b><small>Golden-hour rescue steps</small></button>
+    <button class="quick-card" data-tab-jump="report"><b>Report the number</b><small>Send it to the officer queue</small></button>
+    <a class="quick-card" href="tel:1930"><b>Call 1930</b><small>National cyber helpline</small></a>
+  </div>
+
+  <div class="panel check-panel">
+    <div class="panel-head"><div><h3>Suspicious message</h3><p>Nothing in the message is opened or visited. Links are checked passively.</p></div><span id="char-count" class="muted">0 characters</span></div>
+    <label class="sr-only" for="public-text">Suspicious message or link</label>
+    <textarea id="public-text" rows="5" placeholder="Paste the suspicious WhatsApp, SMS or email message here…"></textarea>
+    <div class="row">
+      <button id="btn-check" class="primary big" type="button">Check safety</button>
+      <button id="btn-mic" class="btn big" type="button">Speak instead</button>
+      <button id="btn-clear" class="btn big" type="button">Clear</button>
+    </div>
+    <div id="verdict" aria-live="polite"></div>
+  </div>
+
+  <div class="panel rescue" id="rescue-steps" hidden>
+    <div class="panel-head"><div><h3>Sent money? Act in the golden hour</h3><p>The first hour gives the best chance of freezing the transfer.</p></div>
+    <div class="timer"><b id="timer-val">60:00</b><button id="btn-timer" class="btn" type="button">Start timer</button></div></div>
+    <ol class="steps">
+      <li>Call <b>1930</b> and ask for the transaction to be frozen.</li>
+      <li>Dispute the payment and freeze the account in your bank or UPI app.</li>
+      <li>File the complaint at <b>cybercrime.gov.in</b>.</li>
+      <li>Save screenshots, the UPI ID, phone number and transaction reference.</li>
+      <li>Never share an OTP, PIN or password with anyone.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="tab-report" class="tab" aria-labelledby="report-title">
+  <div class="section-head">
+    <div><p class="eyebrow">Do not call the scammer back</p><h2 id="report-title">Report a number</h2>
+    <p>Your report creates an officer case with the context you provide. Netra contacts the number only after officer approval, through a connected provider and with lawful authorisation.</p></div>
+  </div>
+
+  <div class="report-layout">
+    <form class="panel" id="report-form">
+      <div class="panel-head"><div><h3>Number and context</h3><p>Use the number that contacted you, including country code.</p></div></div>
+      <label for="oc-number">Scammer number</label>
+      <input id="oc-number" inputmode="tel" autocomplete="off" placeholder="+91 98765 43210" required>
+      <label for="oc-context">What did they say?</label>
+      <textarea id="oc-context" rows="4" placeholder="Paste their message, or briefly describe the call. Include any link, UPI ID or name they used."></textarea>
+      <label for="oc-persona">Engagement profile</label>
+      <select id="oc-persona"><option value="">Choose automatically from the scam type</option></select>
+      <label class="check-line"><input type="checkbox" id="oc-reported"> This number contacted me or was reported for a scam.</label>
+      <button id="oc-create" class="primary big full" type="submit">Submit to officer queue</button>
+      <p class="fineprint">Emergency, helpline and short-code numbers are blocked. A number can be queued at most three times a day.</p>
+    </form>
+
+    <div class="panel case-panel" aria-live="polite">
+      <div class="panel-head"><div><h3>Case status</h3><p id="oc-status">No report submitted in this session yet.</p></div><span class="pill" id="oc-state-pill">Not submitted</span></div>
+      <ol class="timeline" id="oc-timeline">
+        <li class="current"><b>Submit report</b><small>Number and context are recorded.</small></li>
+        <li><b>Officer review</b><small>An officer checks the report before any contact.</small></li>
+        <li><b>Approved engagement</b><small>Netra collects identity, payment and network details.</small></li>
+        <li><b>Police report</b><small>Transcript, identifiers and evidence hash are packaged.</small></li>
+      </ol>
+      <div class="officer-box">
+        <h4>Officer decision</h4>
+        <label class="check-line"><input type="checkbox" id="oc-lawful"> Lawful authorisation is attested for a live call.</label>
+        <div class="row">
+          <button id="oc-approve" class="primary" type="button" disabled>Approve and call</button>
+          <button id="oc-end" class="btn danger" type="button" disabled>End case</button>
+          <button id="oc-report" class="btn" type="button" disabled>Police report</button>
+        </div>
+        <p class="fineprint" id="telephony-note">Checking voice provider…</p>
+      </div>
+      <h4>Details found in your report</h4>
+      <div id="oc-intel"><p class="muted">Identifiers from the submitted context will appear here.</p></div>
+      <h4>Call transcript</h4>
+      <div id="oc-transcript" class="transcript"><p class="muted">A transcript appears only when an approved live call takes place.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="tab-officer" class="tab" aria-labelledby="officer-title">
+  <div class="section-head">
+    <div><p class="eyebrow">Human decides, Netra prepares evidence</p><h2 id="officer-title">Officer workspace</h2>
+    <p>Published threat-feed indicators, messages forwarded by citizens, and cases waiting for approval — in one queue.</p></div>
+    <div class="row compact">
+      <button id="btn-feed" class="primary" type="button">Refresh live feed</button>
+      <label class="btn">Upload complaints<input id="file" type="file" accept=".csv,.txt" hidden></label>
+      <a class="btn" href="/api/export.csv">Export CSV</a>
+    </div>
+  </div>
+  <div id="feed-status" class="feed-status" aria-live="polite">Live feed loads when this workspace opens.</div>
+  <div id="stats" class="stats" aria-label="Threat feed summary"></div>
+
+  <div class="officer-grid">
+    <div class="panel">
+      <div class="panel-head"><div><h3>Incoming cases</h3><p>WhatsApp, Telegram and citizen forwards waiting for review.</p></div><span id="incoming-pending" class="pill high"></span></div>
+      <div id="incoming-cases"><p class="muted">Loading cases…</p></div>
+      <h4>Add a message received elsewhere</h4>
+      <textarea id="fwd-text" rows="3" placeholder="Paste the actual message a citizen received…"></textarea>
+      <button id="fwd-send" class="primary" type="button">Add to officer queue</button>
+      <div id="fwd-verdict" aria-live="polite"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><div><h3>Selected case</h3><p id="incoming-status">Choose a case from the queue.</p></div></div>
+      <div class="row compact">
+        <button id="i-approve" class="primary" type="button" disabled>Approve engagement</button>
+        <button id="i-report" class="btn" type="button" disabled>Police report</button>
+      </div>
+      <div id="incoming-chat" class="transcript"><p class="muted">The conversation will appear here.</p></div>
+      <label for="incoming-next">Record a further message from the suspect</label>
+      <div class="row compact"><input id="incoming-next" placeholder="Paste the suspect's actual next message…"><button id="i-next" class="primary" type="button" disabled>Add</button></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><div><h3>Intel and next action</h3><p>Identifiers, scam pattern and freeze priority.</p></div></div>
+      <div id="incoming-intel"><p class="muted">Select a case to see extracted details.</p></div>
+      <h4>Money trail</h4>
+      <button id="mt-refresh" class="btn" type="button">Refresh ranking</button>
+      <div id="money-trail"><p class="muted">Payment identifiers from real cases will be ranked here.</p></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><div><h3>Threat-feed triage</h3><p>Every row is a published feed indicator or an officer-uploaded complaint. Source and fetch time stay attached.</p></div></div>
+    <div class="row compact">
+      <input id="search" type="search" placeholder="Search domain or fraud type…">
+      <select id="filter" aria-label="Risk level"><option value="">All risk levels</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select>
+    </div>
+    <div id="records"><p class="muted">Loading the live threat feed…</p></div>
+  </div>
+
+  <div class="two-grid">
+    <div class="panel"><div class="panel-head"><div><h3>Linked infrastructure</h3><p>Domains are linked only by shared IP, nameserver, hosting or identifiers found in cases.</p></div></div>
+      <div id="clusters"><p class="muted">Links appear when the evidence supports them.</p></div>
+      <div id="poster-out"></div>
+    </div>
+    <div class="panel"><div class="panel-head"><div><h3>Audit log</h3><p>Every intake, approval and decision is recorded.</p></div></div>
+      <div id="audit" class="audit">No actions recorded yet.</div>
+    </div>
+  </div>
 </section>
 </main>
-<footer>Netra finds the net, traps the gang · Officer decides · Shared indicator = lead, not proof</footer>
+<footer>Netra prepares evidence. An officer makes the decision. A shared identifier is a lead, not proof.</footer>
+<div id="toast" role="status" aria-live="polite"></div>
 <script src="app.js"></script>
 </body></html>

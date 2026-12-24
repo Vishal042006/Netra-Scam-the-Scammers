@@ -29,20 +29,24 @@ function extractIndicators(rawText) {
 
   for (const m of text.matchAll(/https?:\/\/[^\s<>"')\]]+/gi)) push(found.urls, m[0].replace(/[.,;]+$/, ''));
   const urlDomains = new Set(found.urls.map(domainOf));
+  // Identifiers are read from the message around a link, never from inside a
+  // URL path/query: long tracking numbers in a link are not phone numbers,
+  // and a host suffix inside another host is not a second domain.
+  const prose = text.replace(/https?:\/\/[^\s<>"')\]]+/gi, ' ');
   const domRe = new RegExp(`\\b(?:[a-z0-9-]+\\.)+(?:${TLDS})\\b(?:\\/[^\\s<>"')\\]]*)?`, 'gi');
-  for (const m of text.matchAll(domRe)) {
+  for (const m of prose.matchAll(domRe)) {
     const d = domainOf(m[0]);
     if (!urlDomains.has(d) && !/@/.test(m[0])) push(found.domains, d);
   }
   for (const d of urlDomains) push(found.domains, d);
 
   // UPI: name@bankhandle (exclude email-like with .com etc.)
-  for (const m of text.matchAll(/\b[a-z0-9._-]{2,}@[a-z]{2,}(?:bank|pay|axis|sbi|hdfc|icici|kotak|pnb|bob|upi|ok\w*|ybl|ibl|axl|paytm|gpay|phonepe|freecharge|airtel|jio|apl|rapl|waicici|wahdfcbank|okhdfcbank|okaxis|oksbi|okicici)\b/gi))
+  for (const m of prose.matchAll(/\b[a-z0-9._-]{2,}@[a-z]{2,}(?:bank|pay|axis|sbi|hdfc|icici|kotak|pnb|bob|upi|ok\w*|ybl|ibl|axl|paytm|gpay|phonepe|freecharge|airtel|jio|apl|rapl|waicici|wahdfcbank|okhdfcbank|okaxis|oksbi|okicici)\b/gi))
     push(found.upis, m[0].toLowerCase());
-  for (const m of text.matchAll(/\b[\w.+-]+@[\w-]+\.[a-z]{2,}\b/gi))
+  for (const m of prose.matchAll(/\b[\w.+-]+@[\w-]+\.[a-z]{2,}\b/gi))
     if (!found.upis.includes(m[0].toLowerCase())) push(found.emails, m[0].toLowerCase());
 
-  for (const m of text.matchAll(/(?:\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}\b/g)) {
+  for (const m of prose.matchAll(/(?:\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}\b/g)) {
     const digits = m[0].replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '');
     if (digits.length === 10) push(found.phones, digits);
   }

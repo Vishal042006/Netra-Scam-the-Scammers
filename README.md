@@ -1,29 +1,19 @@
-# Netra
+# Netra — Scam the Scammers
 
-**v5.3 — Give Netra the number, Netra calls.** Citizen submits a reported scammer number instead of calling back; officer approves; Netra calls as a victim persona and collects details. Demo simulation by default (no real call); Twilio/Exotel live connector gated by provider config + `NETRA_ALLOW_REAL_CALLS=1` + lawful authorisation.
+**v5.5 — Clean, real-data product.** Three flows only:
 
-**v5.2 — Fully English website UI.** All interface text, verdicts, trend advice
-and poster text are in professional English. The Tamil voice option remains
-available in the voice demo, labelled in English. (Scammer-facing honeypot
-persona conversation is unchanged — it mirrors how victims actually speak.)
+| Flow | What happens |
+|---|---|
+| **1. Check a link** | Paste a suspicious message. Netra checks wording, identifiers, live OpenPhish threat-feed listing, brand look-alikes, DNS and RDAP domain age — then shows the verdict with its evidence. Links are never opened. |
+| **2. Report a number** | A reported scam number and its context enter the officer queue with a clear status timeline. Netra calls only after officer approval, through a connected Twilio/Exotel provider, with lawful authorisation. If no provider is connected, the report stays queued and no call is claimed. |
+| **3. Officer** | Live published threat-feed indicators, citizen forwards, connected WhatsApp/Telegram incoming cases, money-trail ranking, triage, Section 79(3)(b) notice, evidence packet and audit log. |
 
- 🕸️🪤 — Scam the Scammers
+Connection status is shown honestly in the header: threat feed, WhatsApp,
+Telegram and voice calls each say whether they are actually connected.
 
 **TN Police Hackathon 2026 · Cyber Crime Wing · Theme 2 + Theme 3 unified**
 
-> **Valai finds the fraud net. Thoon engages the gang. The officer decides.**
-
-One app, one server, one shared identifier graph:
-
-| Tab | Who | What |
-|---|---|---|
-| 🏠 **Public** | Common people, elders | Paste/forward a doubt message → 🔴/🟠/🟢 verdict in Tanglish + Tamil voice, rescue steps, golden-hour timer, 1930 |
-| 👮 **Officer** | Cyber patrolling | NCRP CSV ingest / live feed demo → extraction → risk queue with reasons → triage → Section 79(3)(b) notice + evidence packet → awareness poster, predictive patrol, audit log |
-| 🪤 **Thoon Honeypot** | Officer-approved AI | AI poses as an innocent victim (5 backstories), chats with simulated scammer personas, extracts UPI/bank/phone/links/identity live, police intelligence report |
-| 🗺️ **Net Map** | Officer / judges | Animated fraud-net graph (domains + identifiers + honeypot cases), gang clusters, TN district heat |
-
-
-> **v5.1 UI:** clean professional institutional theme — ivory paper, deep navy ink, brass accent; no gradients/glass. All tabs and features unchanged, layout simplified with underline tabs, white cards and calmer animations.
+> **Netra finds the net, engages the gang, and prepares evidence. The officer decides.**
 
 ## Why unified is stronger
 - **Shared extraction** (`src/shared.js`): patrol indicators, honeypot identifiers and fake-internship fields join one profile graph.
@@ -35,7 +25,7 @@ One app, one server, one shared identifier graph:
 ```bash
 cd valai-thoon
 npm start          # http://localhost:4175  (zero dependencies, Node >= 18)
-npm test           # 44 tests
+npm test           # 54 tests
 ```
 
 ## Gemini (human-like honeypot replies)
@@ -51,10 +41,11 @@ feed needs none; cached real snapshot in `data/feeds-cache.json` for offline dem
 See `.env.example`.
 
 ## Data honesty
-- Real public threat feeds (OpenPhish live; URLhaus/PhishTank with free keys), each indicator labelled with source + fetched date.
-- Synthetic data is used **only** as a clearly labelled NCRP complaint wrapper around real indicators, and for simulated scammer personas.
-- District heat is a demo mapping until a real NCRP district field is supplied.
-- Malicious URLs are **never visited** (passive DNS/metadata only). No real suspect is contacted — honeypot demo uses simulated scammers / test accounts only.
+- Officer triage loads **published threat-feed indicators only** (OpenPhish live; URLhaus/PhishTank with free keys), each labelled with source + fetched time.
+- Netra does not invent complaint text, amounts, districts, UPI IDs, phone numbers, handles or gang links around a feed URL. District heat appears only when an officer upload actually supplies a district.
+- Identifiers are extracted from the message around a link, never from tracking numbers inside a URL path or query.
+- Malicious URLs are **never visited** (passive feed/DNS/RDAP metadata only).
+- A reported number is queued, not called, until officer approval + a connected provider + lawful authorisation are all present.
 
 ## Safety guardrails
 - AI never sends money, OTP, password, PIN or credentials — hard gate after LLM output, officer takeover messages are safety-checked too.
@@ -64,7 +55,7 @@ See `.env.example`.
 
 ## API (single server)
 `GET /api/health` · `GET /api/engine` · `POST /api/extract` (shared) · `GET /api/profile` (shared graph)
-Valai: `GET /api/demo|state` · `POST /api/ingest|rescue|triage` · `GET /api/notice|evidence|poster|export.csv|audit`
+Valai: `GET /api/feed|state` · `GET /api/status` · `POST /api/ingest|rescue|triage` · `GET /api/notice|evidence|poster|export.csv|audit`
 Thoon: `GET /api/personas` · `GET|POST /api/cases` · `POST /api/cases/:id/approve|pause|resume|takeover|step|report`
 
 ## Structure
