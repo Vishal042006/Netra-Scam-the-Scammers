@@ -87,6 +87,35 @@
  <div><h3>Call intel</h3><div id="voice-intel"></div></div>
  </div>
  </div>
+ <div class="glass panel call-panel" id="outbound-panel">
+ <h3>Give Netra the number — Netra calls, so you do not have to</h3>
+ <p class="muted">A scammer contacted you? Enter their number here instead of calling back yourself. An officer reviews and approves first. Netra then calls as an innocent victim persona, talks to them, and collects identity, payment and network details for the police report. <b>Demo mode places no real call.</b> A live call needs a configured Twilio/Exotel provider, operator enablement and lawful authorisation.</p>
+ <div class="row wrap">
+ <input id="oc-number" placeholder="Scammer number, e.g. +91 98765 43210" style="flex:1" autocomplete="off">
+ <select id="oc-persona" class="spy-sel"><option value="">Auto victim persona</option></select>
+ <select id="oc-mode" class="spy-sel"><option value="demo" selected>Demo call (simulation)</option><option value="live">Live call (provider + lawful authorisation)</option></select>
+ </div>
+ <textarea id="oc-context" rows="2" placeholder="What did they message or say? Paste it here (optional) — helps Netra open the call naturally"></textarea>
+ <div class="row wrap">
+ <label class="muted"><input type="checkbox" id="oc-reported" style="width:auto"> This number contacted me or was reported for a scam</label>
+ <label class="muted"><input type="checkbox" id="oc-lawful" style="width:auto"> Officer: lawful authorisation attested (live calls only)</label>
+ </div>
+ <div class="row wrap">
+ <button id="oc-create" class="primary big">Submit number to Netra</button>
+ <button id="oc-approve" class="primary big">Officer approve &amp; call</button>
+ <button id="oc-demo-step" class="btn big">Simulate scammer answer</button>
+ <button id="oc-end" class="btn danger">End call</button>
+ <button id="oc-report" class="btn">Police report</button>
+ <span id="oc-status" class="muted" aria-live="polite"></span>
+ </div>
+ <div class="row"><input id="oc-text" placeholder="Type what the person on the call said (demo / transcript)…">
+ <button id="oc-turn" class="primary">Submit call turn</button></div>
+ <div class="grid3">
+ <div><h3>Call transcript</h3><div id="oc-transcript" class="wa-chat"></div></div>
+ <div><h3>Call state</h3><div id="oc-state"></div></div>
+ <div><h3>Details collected</h3><div id="oc-intel"></div></div>
+ </div>
+ </div>
 </section>
 
 <section id="tab-spy" class="tab">

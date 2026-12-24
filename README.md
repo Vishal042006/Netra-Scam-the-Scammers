@@ -1,5 +1,7 @@
 # Netra
 
+**v5.3 — Give Netra the number, Netra calls.** Citizen submits a reported scammer number instead of calling back; officer approves; Netra calls as a victim persona and collects details. Demo simulation by default (no real call); Twilio/Exotel live connector gated by provider config + `NETRA_ALLOW_REAL_CALLS=1` + lawful authorisation.
+
 **v5.2 — Fully English website UI.** All interface text, verdicts, trend advice
 and poster text are in professional English. The Tamil voice option remains
 available in the voice demo, labelled in English. (Scammer-facing honeypot
@@ -218,3 +220,12 @@ keep rising. Sources labelled in `/api/trends` note.
    feed-listed/look-alike domains, APK device triage, mule-supplier lead;
    P3 link verification, crypto-exit trace, evidence packet. Every action
    officer-approved; Netra contacts nobody, moves no money.
+
+
+## Outbound call API
+`GET /api/call/status` · `POST /api/call {number, context?, personaId?, reportedScam:true}` ·
+`POST /api/call/:id/approve {mode:"demo"|"live", lawfulAuthorization?}` ·
+`POST /api/call/:id/turn {transcript}` · `POST /api/call/:id/demo-step` ·
+`POST /api/call/:id/pause|resume|end|report`
+Webhooks: `POST /webhooks/twilio/voice|gather|status?case=<id>`, `POST /webhooks/exotel/status?case=<id>`.
+Emergency/helpline/short-code numbers are blocked; max 3 call cases per number per day.

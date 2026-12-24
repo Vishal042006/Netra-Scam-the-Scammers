@@ -167,6 +167,7 @@ async function loadConnectors() {
       (e.victimPersonas || []).map((p) => `<option value="${esc(p.id)}">${esc(p.name)} ${p.age}, ${esc(p.city)} — ${esc(p.job)}</option>`).join('');
     $('#spy-persona').innerHTML = personaOpts;
     const vp = $('#voice-persona'); if (vp) vp.innerHTML = personaOpts;
+    const ocp = $('#oc-persona'); if (ocp) ocp.innerHTML = personaOpts;
   } catch { /* noop */ }
 }
 function renderSpy() {
@@ -408,3 +409,71 @@ async function renderMoneyTrail() {
 }
 const mtBtn = $('#mt-refresh'); if (mtBtn) mtBtn.onclick = renderMoneyTrail;
 renderMoneyTrail(); setInterval(renderMoneyTrail, 15000);
+
+
+// ---- Outbound call: citizen gives number, Netra calls instead ----
+let outboundCase = null;
+function renderOutbound() {
+  if (!outboundCase) return; const c = outboundCase;
+  $('#oc-status').textContent = `${c.label} · ${c.status} · ${c.call?.mode || 'demo'} · victim: ${c.victimPersona?.name}, ${c.victimPersona?.city}`;
+  const tr = c.call?.transcript || [];
+  $('#oc-transcript').innerHTML = tr.map((t) =>
+    `<div class="msg ${t.speaker === 'netra' ? 'honeypot_ai' : 'scammer_sim'}">${esc(t.text)}` +
+    `<small>${t.speaker === 'netra' ? 'Netra (victim persona)' : 'Person called'} · ${Math.floor(t.tSec / 60)}:${String(t.tSec % 60).padStart(2, '0')}${t.goal ? ' · ' + esc(t.goal) : ''}</small></div>`).join('')
+    || '<p class="muted">Submit a number, then officer approval starts the call. The transcript will appear here.</p>';
+  $('#oc-transcript').scrollTop = 1e9;
+  $('#oc-state').innerHTML = `<span class="pill">${esc(c.call?.state || c.status)}</span>` +
+    `<span class="pill">${esc(c.call?.mode || 'demo')}</span>` +
+    (c.call?.events || []).map((e) => `<div class="rec"><b>${esc(e.state)}</b><br><small>${esc(e.note || '')}</small></div>`).join('');
+  $('#oc-intel').innerHTML = intelHtml(c) +
+    (c.call?.summary ? `<div class="rec"><b>Call summary</b><pre style="white-space:pre-wrap;font-size:12px">${esc(JSON.stringify(c.call.summary, null, 2))}</pre></div>` : '');
+}
+async function loadTelephony() {
+  try { const t = await api('/api/call/status');
+    $('#oc-status').textContent = 'Telephony: ' + t.mode + (t.provider ? ' · provider ' + t.provider : '');
+  } catch { /* noop */ }
+}
+$('#oc-create').onclick = async () => {
+  try {
+    outboundCase = await post('/api/call', { number: $('#oc-number').value.trim(),
+      context: $('#oc-context').value, personaId: $('#oc-persona').value || undefined,
+      reportedScam: $('#oc-reported').checked });
+    renderOutbound();
+    $('#oc-status').textContent += ' — awaiting officer approval. No call has been placed yet.';
+  } catch (e) { alert(e.message); }
+};
+$('#oc-approve').onclick = async () => {
+  if (!outboundCase) return alert('Please submit a number first');
+  try {
+    const r = await post(`/api/call/${outboundCase.id}/approve`,
+      { mode: $('#oc-mode').value, lawfulAuthorization: $('#oc-lawful').checked });
+    outboundCase = r.case; renderOutbound(); speakReply(r.spokenReply);
+  } catch (e) { alert(e.message); }
+};
+async function outboundTurn(text) {
+  if (!outboundCase) return alert('Please submit a number first');
+  try {
+    const r = await post(`/api/call/${outboundCase.id}/turn`, { transcript: text });
+    outboundCase = r.case; renderOutbound(); if (r.replied) speakReply(r.spokenReply);
+  } catch (e) { alert(e.message); }
+}
+$('#oc-turn').onclick = () => { const t = $('#oc-text').value.trim(); $('#oc-text').value = ''; outboundTurn(t); };
+$('#oc-text').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#oc-turn').click(); });
+$('#oc-demo-step').onclick = async () => {
+  if (!outboundCase) return alert('Please submit a number first');
+  try {
+    const r = await post(`/api/call/${outboundCase.id}/demo-step`);
+    outboundCase = r.case; renderOutbound(); if (r.replied) speakReply(r.spokenReply);
+  } catch (e) { alert(e.message); }
+};
+$('#oc-end').onclick = async () => {
+  if (!outboundCase) return;
+  try { speechSynthesis.cancel(); } catch { /* noop */ }
+  outboundCase = await post(`/api/call/${outboundCase.id}/end`); renderOutbound();
+};
+$('#oc-report').onclick = async () => {
+  if (!outboundCase) return alert('Please submit a number first');
+  const r = await api(`/api/call/${outboundCase.id}/report`);
+  $('#oc-intel').innerHTML = `<div class="rec"><b>Police Intelligence Report</b><pre style="white-space:pre-wrap;font-size:12px">${esc(JSON.stringify(r.policeIntelligence, null, 2))}</pre><small>SHA-256 ${esc(r.sha256)}</small></div>`;
+};
+loadTelephony();

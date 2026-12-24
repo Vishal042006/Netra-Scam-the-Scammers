@@ -24,6 +24,7 @@ const { trendCatalogue, detectTrends } = require('./src/incoming/trends');
 const { checkText } = require('./src/incoming/feedcheck');
 const { moneyTrail } = require('./src/incoming/moneytrail');
 const { officerActions } = require('./src/incoming/actions');
+const { telephonyStatus, newOutboundCall, approveOutboundCall, demoStep, endOutboundCall, twiml, setState } = require('./src/call/outbound');
 
 const PORT = process.env.PORT || 4175;
 let state = null;            // Valai pipeline result
@@ -60,13 +61,20 @@ function readBody(req) {
     req.on('end', () => { try { resolve(JSON.parse(b || '{}')); } catch { resolve({ raw: b }); } });
   });
 }
+function readForm(req) {
+  return new Promise((resolve) => {
+    let b = ''; req.on('data', (c) => { b += c; if (b.length > 1e6) req.destroy(); });
+    req.on('end', () => { try { resolve(Object.fromEntries(new URLSearchParams(b))); } catch { resolve({}); } });
+  });
+}
+const callAttempts = {}; // phone -> [timestamps], anti-harassment rate limit
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   const p = url.pathname;
   try {
-    if (p === '/api/health') return send(res, 200, { status: 'ok', app: 'netra', version: '5.2.0', mode: 'incoming-first+trends9+dual-feed+moneytrail+officer-actions',
+    if (p === '/api/health') return send(res, 200, { status: 'ok', app: 'netra', version: '5.3.0', mode: 'incoming-first+outbound-call+trends9+dual-feed+moneytrail+officer-actions',
       autoEngage: autoEngageEnabled(), engine: engineStatus() });
     if (p === '/api/engine') return send(res, 200, engineStatus());
 
@@ -264,7 +272,7 @@ const server = http.createServer(async (req, res) => {
       return report;
     }
     if (p === '/api/incoming' && req.method === 'GET') {
-      const cases = Object.values(spyCases).filter((c) => c.origin && c.origin !== 'target');
+      const cases = Object.values(spyCases).filter((c) => c.origin && c.origin !== 'target' && c.origin !== 'outbound_call');
       return send(res, 200, { cases, pending: cases.filter((c) => c.status === 'pending_approval').length,
         autoEngage: autoEngageEnabled(), connectors: connectorStatus() });
     }
@@ -333,6 +341,78 @@ const server = http.createServer(async (req, res) => {
       }
       if (vm[2] === 'end') { endVoiceCall(c); audit('voice-end', c.id); return send(res, 200, c); }
       if (vm[2] === 'report') { audit('voice-report', c.id); return send(res, 200, makeReport(c)); }
+    }
+
+    // ---- Outbound call: citizen gives number, Netra calls instead ----
+    if (p === '/api/call/status') return send(res, 200, telephonyStatus());
+    if (p === '/api/call' && req.method === 'GET')
+      return send(res, 200, { cases: Object.values(spyCases).filter((c) => c.origin === 'outbound_call'),
+        telephony: telephonyStatus() });
+    if (p === '/api/call' && req.method === 'POST') {
+      const b = await readBody(req);
+      try {
+        const c = newOutboundCall(b, ctx());
+        const now = Date.now();
+        const recent = (callAttempts[c.call.to] || []).filter((t) => now - t < 864e5);
+        if (recent.length >= 3) return send(res, 429, { error: 'Rate limit: this number already has 3 call cases today. Officer review required.' });
+        recent.push(now); callAttempts[c.call.to] = recent;
+        spyCases[c.id] = c; audit('outbound-call-created', `${c.id} ${c.call.toMasked}`);
+        return send(res, 201, c);
+      } catch (e) { return send(res, 400, { error: e.message }); }
+    }
+    const cm = p.match(/^\/api\/call\/([^/]+)\/(approve|turn|demo-step|pause|resume|end|report)$/);
+    if (cm) {
+      const c = spyCases[cm[1]];
+      if (!c || c.origin !== 'outbound_call') return send(res, 404, { error: 'outbound call case not found' });
+      const b = await readBody(req);
+      try {
+        if (cm[2] === 'approve') {
+          const r = await approveOutboundCall(c, { mode: b.mode === 'live' ? 'live' : 'demo',
+            lawfulAuthorization: b.lawfulAuthorization === true });
+          audit('outbound-call-approved', `${c.id} mode=${r.mode}`); return send(res, 200, r);
+        }
+        if (cm[2] === 'turn') {
+          if (c.status !== 'active') return send(res, 409, { error: 'Officer approval required before Netra can speak on the call' });
+          const r = await voiceTurn(c, b.transcript || b.text || '');
+          audit('outbound-call-turn', `${c.id} replied=${r.replied}`); return send(res, 200, r);
+        }
+        if (cm[2] === 'demo-step') {
+          const r = await demoStep(c); audit('outbound-call-demo-step', c.id); return send(res, 200, r);
+        }
+        if (cm[2] === 'pause') { c.status = 'paused'; setState(c, 'paused', 'Officer paused'); audit('outbound-call-paused', c.id); }
+        if (cm[2] === 'resume') { c.status = 'active'; setState(c, 'connected', 'Officer resumed'); audit('outbound-call-resumed', c.id); }
+        if (cm[2] === 'end') { endOutboundCall(c); audit('outbound-call-end', c.id); return send(res, 200, c); }
+        if (cm[2] === 'report') { audit('outbound-call-report', c.id); return send(res, 200, makeReport(c)); }
+      } catch (e) { return send(res, /refused|required/.test(e.message) ? 403 : 400, { error: e.message }); }
+      return send(res, 200, c);
+    }
+    // Telephony webhooks (only reachable in live mode; officer-approved)
+    if (p === '/webhooks/twilio/voice' && req.method === 'POST') {
+      const c = spyCases[url.searchParams.get('case')];
+      if (!c || c.origin !== 'outbound_call' || c.call.mode !== 'live')
+        return send(res, 404, { error: 'live call case not found' });
+      await readForm(req); setState(c, 'connected', 'Twilio answered');
+      const { pushLine } = require('./src/call/outbound');
+      if (!c.call.transcript.some((t) => t.speaker === 'netra')) pushLine(c, 'netra', c.opening, { goal: 'opening' });
+      return send(res, 200, twiml(c, c.opening, process.env.PUBLIC_BASE_URL || ''), 'text/xml');
+    }
+    if (p === '/webhooks/twilio/gather' && req.method === 'POST') {
+      const c = spyCases[url.searchParams.get('case')];
+      if (!c || c.origin !== 'outbound_call' || c.call.mode !== 'live')
+        return send(res, 404, { error: 'live call case not found' });
+      const form = await readForm(req);
+      const r = await voiceTurn(c, form.SpeechResult || '');
+      audit('outbound-call-twilio-turn', `${c.id} replied=${r.replied}`);
+      return send(res, 200, twiml(c, r.spokenReply || 'Please tell me more.', process.env.PUBLIC_BASE_URL || ''), 'text/xml');
+    }
+    if ((p === '/webhooks/twilio/status' || p === '/webhooks/exotel/status') && req.method === 'POST') {
+      const c = spyCases[url.searchParams.get('case')];
+      const form = await readForm(req);
+      if (c && c.origin === 'outbound_call') {
+        setState(c, String(form.CallStatus || form.Status || 'status-update').toLowerCase(), 'Provider status callback');
+        audit('outbound-call-status', `${c.id} ${c.call.state}`);
+      }
+      return send(res, 200, { ok: true });
     }
     // Webhooks: unknown sender -> auto-case (pending). Officer approve ->
     // auto-engage reply; NETRA_AUTO_ENGAGE=1 pre-authorises test numbers.
