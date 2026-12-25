@@ -14,7 +14,7 @@ test('v5 trends: courier/customs, TRAI, loan-app, remote-access detected', () =>
     .some((t) => t.key === 'loan_app_harassment'));
   assert.ok(detectTrends('Refund ku AnyDesk install panni screen share pannunga')
     .some((t) => t.key === 'remote_access_care'));
-  assert.equal(trendCatalogue().length, 9);
+  assert.equal(trendCatalogue().length, 11);
   const r = incomingRisk('FedEx parcel drugs customs seized, urgent, pay Rs 50000 to verify@okhdfc');
   assert.equal(r.verdict, 'danger');
   assert.ok(r.trendAdvice.join(' ').includes('1930'));

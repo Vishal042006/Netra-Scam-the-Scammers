@@ -25,6 +25,8 @@ const { newVoiceCase, approveVoice, voiceTurn, endVoiceCall } = require('./src/i
 const { trendCatalogue, detectTrends } = require('./src/incoming/trends');
 const { checkText } = require('./src/incoming/feedcheck');
 const { moneyTrail } = require('./src/incoming/moneytrail');
+const { verifyOfficialChannel } = require('./src/incoming/govcheck');
+const { freezePacket, freezePacketText, muleSignals } = require('./src/incoming/freeze');
 const { officerActions } = require('./src/incoming/actions');
 const { telephonyStatus, publicBaseUrl, validateTwilioSignature, newOutboundCall, approveOutboundCall, demoStep, endOutboundCall, twiml, setState } = require('./src/call/outbound');
 
@@ -79,10 +81,10 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   const p = url.pathname;
   try {
-    if (p === '/api/health') return send(res, 200, { status: 'ok', app: 'netra', version: '5.9.0', mode: 'human-spy+training-loop+nb-spam+12-voices+twilio-signed-webhooks+mobile-pwa',
+    if (p === '/api/health') return send(res, 200, { status: 'ok', app: 'netra', version: '6.0.0', mode: 'human-spy+training-loop+nb-spam+12-voices+twilio-signed-webhooks+mobile-pwa+govcheck+golden-hour-freeze',
       autoEngage: autoEngageEnabled(), engine: engineStatus() });
     if (p === '/api/engine') return send(res, 200, engineStatus());
-    if (p === '/api/status') return send(res, 200, { version: '5.9.0', engine: engineStatus(),
+    if (p === '/api/status') return send(res, 200, { version: '6.0.0', engine: engineStatus(),
       connectors: connectorStatus(), telephony: telephonyStatus(),
       feed: state ? { generatedAt: state.generatedAt, feedStatus: state.feedStatus, stats: state.stats } : null });
 
@@ -129,6 +131,9 @@ const server = http.createServer(async (req, res) => {
       if (feedCheck.feedListed) { v.score = Math.min(100, Math.max(v.score, 85)); }
       else if (boost) { v.score = Math.min(100, v.score + boost); }
       if (feedCheck.lookalikes.length) v.score = Math.min(100, Math.max(v.score, 55));
+      const govCheck = verifyOfficialChannel(body.text || '');
+      if (govCheck.impersonationRisk >= 70) v.score = Math.min(100, Math.max(v.score, govCheck.impersonationRisk));
+      else if (govCheck.impersonationRisk >= 30) v.score = Math.min(100, Math.max(v.score, 40));
       v.verdict = v.score >= 45 ? 'danger' : v.score >= 20 ? 'suspicious' : 'likely-safe';
       const domainChecks = await Promise.all((v.indicators.domains || []).slice(0, 3).map(async (domain) => {
         const e = await enrich(domain, v.indicators.urls.filter((u) => u.includes(domain)));
@@ -141,11 +146,12 @@ const server = http.createServer(async (req, res) => {
         ...(types.has('phone') ? ['A phone number is present in the message'] : []),
         ...feedCheck.matched.map((m) => m.why),
         ...feedCheck.lookalikes.map((l) => l.why),
+        ...govCheck.findings,
         ...domainChecks.filter((d) => d.domainAgeDays !== null && d.domainAgeDays < 30)
           .map((d) => `${d.domain} was registered ${d.domainAgeDays} day(s) ago`),
       ];
       audit('rescue-check', `verdict=${v.verdict} score=${v.score} feedListed=${feedCheck.feedListed}`);
-      return send(res, 200, { ...v, shared, feedCheck, trends: detectTrends(body.text || ''),
+      return send(res, 200, { ...v, shared, feedCheck, govCheck, muleSignals: muleSignals(body.text || ''), trends: detectTrends(body.text || ''),
         domainChecks, reasons, checkedAt: new Date().toISOString() });
     }
     if (p === '/api/triage' && req.method === 'POST') {
@@ -317,7 +323,8 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/check' && req.method === 'POST') {
       const b = await readBody(req);
       const feedCheck = await checkText(b.text || '');
-      return send(res, 200, { feedCheck, trends: detectTrends(b.text || '') });
+      return send(res, 200, { feedCheck, govCheck: verifyOfficialChannel(b.text || ''),
+        muleSignals: muleSignals(b.text || ''), trends: detectTrends(b.text || '') });
     }
     if (p === '/api/actions') {
       const c = spyCases[url.searchParams.get('case')] || cases[url.searchParams.get('case')];
@@ -327,6 +334,16 @@ const server = http.createServer(async (req, res) => {
     }
     if (p === '/api/money-trail')
       return send(res, 200, moneyTrail({ cases: allCases(), records: state?.records || [] }));
+    if (p === '/api/freeze-packet') {
+      const packet = freezePacket({ cases: allCases(), records: state?.records || [] });
+      audit('freeze-packet', `queue=${packet.freezeQueue.length} sha256=${packet.sha256.slice(0, 12)}`);
+      if (url.searchParams.get('format') === 'text') {
+        res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8',
+          'Content-Disposition': 'attachment; filename="netra-freeze-packet.txt"' });
+        return res.end(freezePacketText(packet));
+      }
+      return send(res, 200, packet);
+    }
     async function enrichFeed(c) {
       try { c.feedCheck = await checkText(c.messages.map((m) => m.text).join(' ') + ' ' + (c.context || ''));
         if (c.feedCheck.feedListed && c.incomingRisk) {

@@ -137,6 +137,7 @@ function verdictHtml(v) {
   const identifiers = v.shared?.identifiers || [];
   const domains = (v.domainChecks || []).map((d) => `<li><b>${esc(d.domain)}</b> — DNS ${esc(d.dnsStatus)}${d.domainAgeDays !== null && d.domainAgeDays !== undefined ? `, registered ${d.domainAgeDays} day(s) ago` : ''}${d.registrar ? `, registrar ${esc(d.registrar)}` : ''}</li>`).join('');
   const trends = (v.trends || []).map((t) => `<li><b>${esc(t.label)}.</b> ${esc(t.advice)}</li>`).join('');
+  const gov = (v.govCheck?.officialChannels || []).map((c) => `<li><b>${esc(c.claim)}:</b> use ${esc(c.useInstead)} instead. ${esc(c.advice)}</li>`).join('');
   const reasons = (v.reasons || []).filter(Boolean);
   return `<article class="verdict ${esc(v.verdict)} reveal">
     <div class="verdict-top"><div><p class="eyebrow">Verdict</p><h3>${copy[0]}</h3><p>${copy[1]}</p></div>
@@ -146,6 +147,7 @@ function verdictHtml(v) {
     ${identifiers.length ? `<h4>Identifiers found</h4><div>${pills(identifiers)}</div>` : ''}
     ${domains ? `<h4>Domain evidence</h4><ul class="evidence-list">${domains}</ul>` : ''}
     ${trends ? `<h4>Known scam pattern</h4><ul class="evidence-list">${trends}</ul>` : ''}
+    ${gov ? `<h4>Official channel check</h4><ul class="evidence-list">${gov}</ul>` : ''}
     <p class="fineprint">Checked ${esc(fmtTime(v.checkedAt))} against ${esc(v.feedCheck?.feed?.source || 'the threat feed')} (${v.feedCheck?.feed?.indicatorCount || 0} indicators${v.feedCheck?.feed?.cached ? ', cached snapshot' : ''}). Links were not opened.</p>
     <div class="row compact"><button class="btn" type="button" data-report-from-check>Report this number</button>
     <button class="btn" type="button" data-copy-verdict>Copy summary</button></div>
@@ -505,6 +507,17 @@ async function renderMoneyTrail() {
   } catch { /* supplementary */ }
 }
 $('#mt-refresh').onclick = renderMoneyTrail;
+const freezeBtn = $('#freeze-packet');
+if (freezeBtn) freezeBtn.onclick = async () => {
+  try {
+    const t = await api('/api/freeze-packet');
+    $('#money-trail').innerHTML = `<p class="muted">Golden-hour freeze packet ready · ${t.freezeQueue.length} account(s) queued · SHA-256 ${esc(t.sha256.slice(0, 16))}…</p>` +
+      `<p class="warn-inline">${esc(t.goldenHourNote)}</p>` +
+      (t.freezeQueue.map((q) => `<article class="rec"><b>${q.order}. [${esc(q.tier)}] ${esc(q.type)}: ${esc(q.value)}</b><p class="muted">${esc(q.why)}</p></article>`).join('')
+        || '<div class="empty"><b>No payment identifiers yet.</b><p>Collect UPI/bank details in a case first, then regenerate.</p></div>') +
+      '<p><a class="btn" href="/api/freeze-packet?format=text" download>Download freeze packet (.txt)</a></p>';
+  } catch (err) { toast(err.message, 'error'); }
+};
 setInterval(() => { if ($('#tab-officer').classList.contains('active')) renderIncomingQueue(); }, 5000);
 
 loadStatus();
