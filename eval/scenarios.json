@@ -1,5 +1,5 @@
 {
- "note": "60 synthetic dialogues built from public scam-script patterns, labelled synthetic \u2014 never claimed real. Organic datasets (UCI SMS/phishing, OpenPhish) are separate in training/datasets.json. Eval-driven prompt/persona tuning + NB spam model; no LLM weights trained.",
+ "note": "72 synthetic dialogues built from public scam-script patterns, labelled synthetic \u2014 never claimed real. Organic datasets (UCI SMS/phishing, OpenPhish) are separate in training/datasets.json. Eval-driven prompt/persona tuning + NB spam model; no LLM weights trained.",
  "scenarios": [
   {
    "expectTypes": [
@@ -1011,6 +1011,208 @@
     "phone",
     "url",
     "alias"
+   ]
+  },
+  {
+   "id": "collect3",
+   "intent": "refund_support",
+   "persona": "meena",
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ],
+   "turns": [
+    "Madam refund pending, I am Deepak from support team",
+    "Approve collect request, amount will come to your account, pay refund.verify@okhdfc",
+    "Call 9345678120 if doubt, website refund-helpdesk.online",
+    "Senior manager Kavitha will confirm, do not tell bank"
+   ]
+  },
+  {
+   "id": "apk3",
+   "intent": "kyc_bank",
+   "persona": "selvam",
+   "expectTypes": [
+    "app_claim",
+    "phone",
+    "upi",
+    "alias"
+   ],
+   "turns": [
+    "Sir your bank account will block today, KYC update pending, I am Ramesh bank officer",
+    "Install this app bank-kyc-update.apk and login immediately",
+    "Help line 9456781230, fee 299 to kyc.update@paytm",
+    "Branch manager Suresh Kumar will verify after update"
+   ]
+  },
+  {
+   "id": "deep2",
+   "intent": "deepfake_family",
+   "persona": "kamala",
+   "expectTypes": [
+    "upi",
+    "phone",
+    "alias"
+   ],
+   "turns": [
+    "Amma I am your son, accident hospital emergency send money urgently",
+    "Transfer 40000 to hospital.help@okaxis now, do not call my old number",
+    "This is my friend number 9567812340, doctor will speak",
+    "Manager of hospital accounts is Arun, pay fast"
+   ]
+  },
+  {
+   "id": "sex2",
+   "intent": "sextortion",
+   "persona": "arun",
+   "expectTypes": [
+    "upi",
+    "phone",
+    "handle"
+   ],
+   "turns": [
+    "Your video will leak viral if you do not pay, blackmail",
+    "Send 15000 to private.settle@ybl within one hour",
+    "Message on telegram @settle_help call 9678123450",
+    "After payment delete video, do not tell anyone"
+   ]
+  },
+  {
+   "id": "sim2",
+   "intent": "sim_swap",
+   "persona": "karthik",
+   "expectTypes": [
+    "phone",
+    "url",
+    "upi",
+    "alias"
+   ],
+   "turns": [
+    "Sir SIM upgrade to 5G free, I am Vijay from telecom support",
+    "Share OTP and pay 99 to sim.upgrade@okicici",
+    "Website sim5g-activate.online call 9781234560",
+    "Senior executive Priya will activate in ten minutes"
+   ]
+  },
+  {
+   "id": "rent2",
+   "intent": "rental_advance",
+   "persona": "divya",
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ],
+   "turns": [
+    "Madam 2BHK available low rent, I am owner Prakash",
+    "Pay advance token 10000 to rent.token@okaxis to block house",
+    "Photos at rent-home-chennai.online call 9891234560",
+    "My manager Naveen will give agreement after token"
+   ]
+  },
+  {
+   "id": "intern4",
+   "intent": "fake_internship",
+   "persona": "arun",
+   "expectTypes": [
+    "upi",
+    "url",
+    "phone",
+    "hr_identity_claim"
+   ],
+   "turns": [
+    "Congratulations selected for internship stipend 25000, I am HR Sneha",
+    "Pay training fee 3500 to hr.training@okaxis for offer letter",
+    "Apply portal intern-offer-letter.online WhatsApp 9901234560",
+    "Senior manager Rahul Sharma will onboard you tomorrow"
+   ]
+  },
+  {
+   "id": "inv4",
+   "intent": "investment",
+   "persona": "anitha",
+   "expectTypes": [
+    "upi",
+    "url",
+    "phone",
+    "bank_account_claim"
+   ],
+   "turns": [
+    "Madam AI trading guaranteed profit daily, I am Karthik from WealthGrow",
+    "Deposit 10000 to wealthgrow.trade@okhdfc website wealthgrow-trade.xyz",
+    "Call 9012345678 office in Bengaluru",
+    "Withdraw tax bank account 60234567890123 IFSC ICIC0001234"
+   ]
+  },
+  {
+   "id": "da3",
+   "intent": "digital_arrest",
+   "persona": "lakshmi",
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ],
+   "turns": [
+    "I am Inspector Rao, digital arrest warrant issued, do not disconnect",
+    "Transfer security amount to court.verify@paytm call 9123405678",
+    "Case details at court-order-check.online",
+    "Senior ACP Menon will release you after verification"
+   ]
+  },
+  {
+   "id": "cour3",
+   "intent": "courier",
+   "persona": "priya",
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ],
+   "turns": [
+    "Madam parcel customs held, I am Amit from courier customs",
+    "Pay clearance fee 2499 to customs.clear@okaxis",
+    "Track at parcel-customs-clear.online call 9234506781",
+    "Manager Sunita will release parcel today itself"
+   ]
+  },
+  {
+   "id": "sch3",
+   "intent": "scholarship",
+   "persona": "divya",
+   "expectTypes": [
+    "upi",
+    "url",
+    "phone",
+    "alias"
+   ],
+   "turns": [
+    "Student scholarship approved 50000, I am Farhan from education trust",
+    "Pay processing fee 999 to scholarship.process@ybl",
+    "Form at scholarship-apply-now.online call 9345607812",
+    "Senior officer Divya Nair will disburse tomorrow"
+   ]
+  },
+  {
+   "id": "mat3",
+   "intent": "matrimony",
+   "persona": "meena",
+   "expectTypes": [
+    "upi",
+    "phone",
+    "url",
+    "alias"
+   ],
+   "turns": [
+    "Madam groom profile matched, I am Joseph from matrimony service",
+    "Pay membership upgrade 4999 to match.premium@okaxis",
+    "Profiles at premium-match-now.online call 9456708123",
+    "Manager Rekha will arrange meeting after payment"
    ]
   }
  ]

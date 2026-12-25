@@ -49,7 +49,7 @@ test('v5.7: datasets manifest labels organic vs synthetic honestly', () => {
   assert.ok(m.datasets.some((d) => d.kind.includes('organic') && d.license.includes('CC BY')));
   assert.ok(m.datasets.some((d) => d.kind.includes('SYNTHETIC')));
   const sc = JSON.parse(fs.readFileSync(path.join(__dirname, '../eval/scenarios.json'), 'utf8'));
-  assert.strictEqual(sc.scenarios.length, 60);
+  assert.strictEqual(sc.scenarios.length, 72);
 });
 test('v5.7: incoming risk carries spam-model signal, capped', () => {
   const r = incomingRisk('Congratulations you won free cash prize claim now pay fee to prize@ybl', null);

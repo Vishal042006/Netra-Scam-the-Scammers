@@ -26,7 +26,7 @@ const { trendCatalogue, detectTrends } = require('./src/incoming/trends');
 const { checkText } = require('./src/incoming/feedcheck');
 const { moneyTrail } = require('./src/incoming/moneytrail');
 const { officerActions } = require('./src/incoming/actions');
-const { telephonyStatus, newOutboundCall, approveOutboundCall, demoStep, endOutboundCall, twiml, setState } = require('./src/call/outbound');
+const { telephonyStatus, publicBaseUrl, validateTwilioSignature, newOutboundCall, approveOutboundCall, demoStep, endOutboundCall, twiml, setState } = require('./src/call/outbound');
 
 const PORT = process.env.PORT || 4175;
 let state = null;            // Valai pipeline result
@@ -79,10 +79,10 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   const p = url.pathname;
   try {
-    if (p === '/api/health') return send(res, 200, { status: 'ok', app: 'netra', version: '5.7.0', mode: 'human-spy+training-loop+nb-spam+12-voices',
+    if (p === '/api/health') return send(res, 200, { status: 'ok', app: 'netra', version: '5.8.0', mode: 'human-spy+training-loop+nb-spam+12-voices+twilio-signed-webhooks',
       autoEngage: autoEngageEnabled(), engine: engineStatus() });
     if (p === '/api/engine') return send(res, 200, engineStatus());
-    if (p === '/api/status') return send(res, 200, { version: '5.7.0', engine: engineStatus(),
+    if (p === '/api/status') return send(res, 200, { version: '5.8.0', engine: engineStatus(),
       connectors: connectorStatus(), telephony: telephonyStatus(),
       feed: state ? { generatedAt: state.generatedAt, feedStatus: state.feedStatus, stats: state.stats } : null });
 
@@ -421,28 +421,42 @@ const server = http.createServer(async (req, res) => {
       } catch (e) { return send(res, /refused|required/.test(e.message) ? 403 : 400, { error: e.message }); }
       return send(res, 200, c);
     }
-    // Telephony webhooks (only reachable in live mode; officer-approved)
+    // Telephony webhooks (only reachable in live mode; officer-approved).
+    // When a Twilio auth token is configured, callbacks must carry a valid
+    // X-Twilio-Signature or they are rejected before touching any case.
+    async function twilioForm(req) {
+      const form = await readForm(req);
+      if (process.env.TWILIO_AUTH_TOKEN) {
+        const fullUrl = publicBaseUrl() + req.url;
+        if (!validateTwilioSignature(fullUrl, form, req.headers['x-twilio-signature'], process.env.TWILIO_AUTH_TOKEN))
+          return null;
+      }
+      return form;
+    }
     if (p === '/webhooks/twilio/voice' && req.method === 'POST') {
       const c = spyCases[url.searchParams.get('case')];
       if (!c || c.origin !== 'outbound_call' || c.call.mode !== 'live')
         return send(res, 404, { error: 'live call case not found' });
-      await readForm(req); setState(c, 'connected', 'Twilio answered');
+      if (!(await twilioForm(req))) return send(res, 403, { error: 'invalid Twilio signature' });
+      setState(c, 'connected', 'Twilio answered');
       const { pushLine } = require('./src/call/outbound');
       if (!c.call.transcript.some((t) => t.speaker === 'netra')) pushLine(c, 'netra', c.opening, { goal: 'opening' });
-      return send(res, 200, twiml(c, c.opening, process.env.PUBLIC_BASE_URL || ''), 'text/xml');
+      return send(res, 200, twiml(c, c.opening, publicBaseUrl()), 'text/xml');
     }
     if (p === '/webhooks/twilio/gather' && req.method === 'POST') {
       const c = spyCases[url.searchParams.get('case')];
       if (!c || c.origin !== 'outbound_call' || c.call.mode !== 'live')
         return send(res, 404, { error: 'live call case not found' });
-      const form = await readForm(req);
+      const form = await twilioForm(req);
+      if (!form) return send(res, 403, { error: 'invalid Twilio signature' });
       const r = await voiceTurn(c, form.SpeechResult || '');
       audit('outbound-call-twilio-turn', `${c.id} replied=${r.replied}`);
-      return send(res, 200, twiml(c, r.spokenReply || 'Please tell me more.', process.env.PUBLIC_BASE_URL || ''), 'text/xml');
+      return send(res, 200, twiml(c, r.spokenReply || 'Please tell me more.', publicBaseUrl()), 'text/xml');
     }
     if ((p === '/webhooks/twilio/status' || p === '/webhooks/exotel/status') && req.method === 'POST') {
       const c = spyCases[url.searchParams.get('case')];
-      const form = await readForm(req);
+      const form = p.startsWith('/webhooks/twilio/') ? await twilioForm(req) : await readForm(req);
+      if (!form) return send(res, 403, { error: 'invalid Twilio signature' });
       if (c && c.origin === 'outbound_call') {
         setState(c, String(form.CallStatus || form.Status || 'status-update').toLowerCase(), 'Provider status callback');
         audit('outbound-call-status', `${c.id} ${c.call.state}`);

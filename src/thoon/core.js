@@ -23,7 +23,7 @@ function extract(text,msgId){
  const feeAmt=prose.match(/(?:fee|deposit|charge|amount|pay|transfer)[^\d₹]{0,25}([\d,]{3,7})\b/i);
  if(feeAmt&&!/^\d{10}$/.test(feeAmt[1].replace(/,/g,'')))add('amount_demand','₹'+feeAmt[1],'observed');
  // Identity: alias, rank/designation, company, network roles
- const name=prose.match(/(?:I am|myself|my name is|name is|peru)\s+(?:(?:Inspector|Officer|ACP|DCP|SI|Dr|Mr|Mrs|Miss|bank officer|officer|support executive|EB officer|army officer|HR executive|senior manager|manager)\s+)?([A-Z][a-z]+(?:\s[A-Z][a-z]+)?)/);
+ const name=prose.match(/(?:I am|myself|my name is|name is|peru)\s+(?:(?:Inspector|Officer|ACP|DCP|SI|Dr|Mr|Mrs|Miss|bank officer|officer|support executive|EB officer|army officer|HR executive|senior manager|manager|owner|HR)\s+)?([A-Z][a-z]+(?:\s[A-Z][a-z]+)?)/);
  if(name&&!/^(from|the|a|an|bank|officer|support|army)$/i.test(name[1]))add('alias',name[1],'claim');
  const rank=prose.match(/\b(Inspector|Sub[- ]Inspector|ACP|DCP|DSP|Commissioner|Customs Officer|Bank Manager|HR Executive|HR Manager|Senior Manager|Manager|Team Leader|Officer|bank officer|support executive|EB officer|army officer|officer)\s+([A-Z][a-z]+(?:\s[A-Z][a-z]+)?)/);
  if(rank){add('designation_claim',rank[1],'claim');add('alias',rank[2],'claim')}

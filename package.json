@@ -1,7 +1,7 @@
 {
   "name": "netra",
-  "version": "5.7.0",
-  "description": "Netra \u2014 Scam the Scammers. Human-like AI spy: 12 voice personas, NB spam model trained on organic UCI SMS, 60-scenario eval loop, officer-approved engagement, network trace.",
+  "version": "5.8.0",
+  "description": "Netra \u2014 Scam the Scammers. Human-like AI spy: 12 voice personas, NB spam model trained on organic UCI SMS, 72-scenario eval loop, officer-approved engagement, signed Twilio webhooks, network trace.",
   "main": "server.js",
   "type": "commonjs",
   "license": "MIT",

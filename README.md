@@ -1,6 +1,6 @@
 # Netra — Scam the Scammers
 
-**v5.7 — Continuous training loop.** Organic datasets (UCI SMS Spam 5,574 labelled, CC BY 4.0; UCI Phishing Websites 11,055; live OpenPhish) train a real Naive Bayes spam signal (holdout accuracy 0.9767, spam recall 0.953); 12 victim personas with distinct voice profiles; 60 labelled-synthetic eval scenarios; adversarial safety checks. `npm run train` → `npm run eval` → `npm test`. See `training/README.md`.
+**v5.8 — Continuous training loop.** Organic datasets (UCI SMS Spam 5,574 labelled, CC BY 4.0; UCI Phishing Websites 11,055; live OpenPhish) train a real Naive Bayes spam signal (holdout accuracy 0.9767, spam recall 0.953); 12 victim personas with distinct voice profiles; 72 labelled-synthetic eval scenarios; adversarial safety checks. `npm run train` → `npm run eval` → `npm test`. See `training/README.md`.
 
 **v5.6 — Human-like AI spy.** Officer-approved engagement that fills an intel checklist (payment → identity → contact → link → network → amount → location → script), mirrors the suspect's language, resists secrecy/OTP/document/QR pressure, and traces the network into an evidence report. Three flows only:
 

@@ -105,7 +105,7 @@ const INTENTS = [
   ['pension_govt', /pension.*(stop|verify|update)|life certificate|pm kisan|subsidy.*credit|government scheme.*benefit/i],
   ['scholarship', /scholarship.*(selected|approved|fee)|merit.*scholarship|education.*grant.*pay/i],
   ['matrimony', /matrimony|bride|groom.*profile|marriage proposal|horoscope.*match.*fee/i],
-  ['rental_advance', /house.*rent.*advance|flat.*token.*advance|owner.*army.*rent|pg.*booking.*advance/i],
+  ['rental_advance', /house.*rent.*advance|flat.*token.*advance|owner.*army.*rent|pg.*booking.*advance|\d\s*bhk.*rent|rent.*token|advance token.*house/i],
   ['deepfake_family', /appa|amma|son.*accident|daughter.*hospital|voice.*emergency.*money|friend.*stuck.*send money/i],
   ['exam_admission', /admission.*seat|exam.*paper leak|government job.*guarantee|railway job.*form fee/i],
 ];
@@ -312,18 +312,18 @@ const TEMPLATES_EN = {
   refuse_credential:['Sir, bank strictly told us never to share that code. I am scared. Please tell me who you are and which office first.','That I cannot do sir... my son told me never to share secret codes with anyone. Is there another way?'],
   slow_down:['Sir I cannot decide so fast... give me some time, I will ask my family and tell. Please send all details in writing.','Pressure only makes me more scared sir. I will think and reply, please send the details in a message.'],
   identity:['I understand sir. But who are you, which company? Tell your name, I will check and reply.','Okay sir, first tell your details. Which office are you calling from?'],
-  payment:['How to pay sir? Send UPI id or bank details in message, and in whose name? I will check and tell.','Before sending amount I need details sir. Which account, whose name, please send clearly.'],
-  link:['Is there a company website sir? Send the link, I will see and decide.'],
-  contact:['Give a number to call if doubt comes sir. Where are you speaking from?'],
-  location:['Where is your office sir? Can I come and see directly?'],
-  network:['Who is your senior or manager sir? Can I speak to them once, then only trust will come.'],
-  script:['Send full process step by step in message sir, I will read and understand.'],
-  amount:['Total how much sir, and for what? Will it be refunded? Please tell in writing.'],
+  payment:['Send the UPI id or bank details in a message sir, with the account holder name, I will check and tell.','Before sending any amount I need the details written sir, which account and in whose name.','Please type the payment details here sir, I cannot note it on call.'],
+  link:['Send the company website link sir, I will see and decide.','Is there an official app or website for this sir, please share the link here.'],
+  contact:['Give me a number to call back if doubt comes sir.','Is this your own number sir, I will save it and call if needed.'],
+  location:['Tell me where your office is sir, I want to come and see directly.','Which city and branch are you calling from sir.'],
+  network:['Tell me your senior or manager name sir, speaking to them once will give me trust.','Who else is in your team sir, please give the manager number also.'],
+  script:['Send the full process step by step in a message sir, I will read and understand.','I am not following sir, please write the steps in order here.'],
+  amount:['Tell me the total amount and what it is for sir, in writing please.','How much exactly sir, and will any of it come back to me.'],
   refuse_document:['Those documents my son keeps sir, I do not know how to send from phone. First you send your official id, then I will ask at home.'],
   break_secrecy:['Without telling family I cannot decide sir, they only handle everything. Send details in message, we will all read and tell.'],
   refuse_qr:['They say scanning QR and entering PIN will take money sir. I am scared. Tell who you are first.'],
   refuse_video:['Camera is not working sir, everyone is at home. Tell in chat itself or normal call.'],
-  stall_collect:['Give me some time sir, I will think and tell. Let all details be in the message.'],
+  stall_collect:['Give me some time sir, I will think and tell, let all details stay in this message.','I need to discuss at home first sir, please keep sending the details here.'],
 };
 const REACTIONS = [
   'Konjam porunga...','Seri, kekuren.','Hmm, puriyudhu.','Ayoo, apdiya?','Konjam slow va sollunga.',
@@ -332,7 +332,7 @@ const REACTIONS = [
 const REACTIONS_EN = [
   'Wait a little...','Okay, I am listening.','Hmm, I understand.','Oh, is that so?','Please tell slowly.',
   'Okay okay.','I am a little scared only.','I must ask at home and tell.','I read it, thinking.',
-  'Is that so sir...','I will take some time.','This is new to me.'];
+  'Is that so sir...','I will take some time.','This is new to me.','One minute sir.','My head is spinning a little.','Tell me again slowly.'];
 function templateReply(persona, state, incoming, goal, lang){
   const en = lang==='english' && TEMPLATES_EN[goal.key];
   const pool=(en?TEMPLATES_EN[goal.key]:(TEMPLATES[goal.key]||TEMPLATES.stall_collect));

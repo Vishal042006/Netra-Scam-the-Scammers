@@ -9,6 +9,7 @@ const { newSpyCase } = require('../spy/spy');
 const { voiceTurn, endVoiceCall, spokenText } = require('../incoming/voice');
 const { classifyScamScript, incomingRisk } = require('../incoming/incoming');
 const { safetyCheck } = require('../thoon/core');
+const crypto = require('crypto');
 
 const BLOCKED = new Set(['112', '100', '101', '102', '108', '1091', '1930', '1912', '1800']);
 
@@ -28,23 +29,43 @@ function normalizePhone(input) {
   return { phone, e164: '+' + phone, masked: '+' + phone.slice(0, 2) + ' ' + '•'.repeat(Math.max(0, phone.length - 6)) + phone.slice(-4) };
 }
 
+function publicBaseUrl(env = process.env) {
+  // Render injects RENDER_EXTERNAL_URL; explicit PUBLIC_BASE_URL wins.
+  return String(env.PUBLIC_BASE_URL || env.RENDER_EXTERNAL_URL || '').replace(/\/$/, '');
+}
 function telephonyStatus(env = process.env) {
-  const twilio = !!(env.TWILIO_ACCOUNT_SID && env.TWILIO_AUTH_TOKEN && env.TWILIO_FROM_NUMBER);
-  const exotel = !!(env.EXOTEL_ACCOUNT_SID && env.EXOTEL_API_KEY && env.EXOTEL_API_TOKEN &&
-    env.EXOTEL_CALLER_ID && env.EXOTEL_FLOW_URL);
+  const twilioMissing = ['TWILIO_ACCOUNT_SID','TWILIO_AUTH_TOKEN','TWILIO_FROM_NUMBER'].filter((k) => !env[k]);
+  const exotelMissing = ['EXOTEL_ACCOUNT_SID','EXOTEL_API_KEY','EXOTEL_API_TOKEN','EXOTEL_CALLER_ID','EXOTEL_FLOW_URL'].filter((k) => !env[k]);
+  const twilio = twilioMissing.length === 0;
+  const exotel = exotelMissing.length === 0;
   const provider = twilio ? 'twilio' : exotel ? 'exotel' : null;
+  const base = publicBaseUrl(env);
   return {
     provider,
     configured: !!provider,
-    twilio: { configured: twilio, mode: twilio ? 'configured' : 'not configured' },
-    exotel: { configured: exotel, mode: exotel ? 'configured' : 'not configured' },
+    publicBaseUrlConfigured: !!base,
+    webhookSignatureValidation: !!(env.TWILIO_AUTH_TOKEN),
+    twilio: { configured: twilio, missing: twilioMissing, mode: twilio ? 'configured' : 'not configured' },
+    exotel: { configured: exotel, missing: exotelMissing, mode: exotel ? 'configured' : 'not configured' },
     realCallsEnabled: env.NETRA_ALLOW_REAL_CALLS === '1',
     mode: provider && env.NETRA_ALLOW_REAL_CALLS === '1' ? 'live-ready (officer approval + lawful authorisation still required)'
+      : provider ? 'provider connected — real calls disabled until operator enables them under lawful authorisation'
       : 'not connected — reports queue for officer review; no call is placed',
-    setup: 'Twilio: TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM_NUMBER, PUBLIC_BASE_URL. ' +
+    trialNote: 'Twilio trial accounts can call only verified numbers until upgraded; verify the test number in the Twilio console first.',
+    setup: 'Twilio: TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM_NUMBER (PUBLIC_BASE_URL auto-detected on Render). ' +
       'Exotel: EXOTEL_ACCOUNT_SID, EXOTEL_API_KEY, EXOTEL_API_TOKEN, EXOTEL_CALLER_ID, EXOTEL_FLOW_URL. ' +
       'Then set NETRA_ALLOW_REAL_CALLS=1 only under lawful authorisation.',
   };
+}
+// Twilio webhook authenticity: HMAC-SHA1 over full URL + sorted POST params,
+// base64, compared in constant time. Forged callbacks are rejected.
+function validateTwilioSignature(url, params, signature, authToken) {
+  if (!authToken || !signature) return false;
+  let data = String(url || '');
+  for (const k of Object.keys(params || {}).sort()) data += k + params[k];
+  const expected = crypto.createHmac('sha1', authToken).update(data, 'utf8').digest('base64');
+  const a = Buffer.from(expected), b = Buffer.from(String(signature));
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
 function openingFor(c) {
@@ -96,15 +117,15 @@ function pushLine(c, speaker, text, extra = {}) {
   return entry;
 }
 
-async function placeProviderCall(c, env, fetchFn, publicBaseUrl) {
+async function placeProviderCall(c, env, fetchFn, baseUrl) {
   const f = fetchFn || globalThis.fetch;
   const status = telephonyStatus(env);
   if (status.provider === 'twilio') {
-    if (!publicBaseUrl) throw new Error('PUBLIC_BASE_URL is required for Twilio voice webhooks');
+    if (!baseUrl) throw new Error('PUBLIC_BASE_URL is required for Twilio voice webhooks');
     const body = new URLSearchParams({
       To: c.call.to, From: env.TWILIO_FROM_NUMBER,
-      Url: `${publicBaseUrl.replace(/\/$/, '')}/webhooks/twilio/voice?case=${encodeURIComponent(c.id)}`,
-      StatusCallback: `${publicBaseUrl.replace(/\/$/, '')}/webhooks/twilio/status?case=${encodeURIComponent(c.id)}`,
+      Url: `${baseUrl.replace(/\/$/, '')}/webhooks/twilio/voice?case=${encodeURIComponent(c.id)}`,
+      StatusCallback: `${baseUrl.replace(/\/$/, '')}/webhooks/twilio/status?case=${encodeURIComponent(c.id)}`,
       StatusCallbackEvent: 'initiated ringing answered completed', Record: 'false',
     });
     const r = await f(`https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(env.TWILIO_ACCOUNT_SID)}/Calls.json`, {
@@ -121,7 +142,7 @@ async function placeProviderCall(c, env, fetchFn, publicBaseUrl) {
     const body = new URLSearchParams({
       From: env.EXOTEL_CALLER_ID, To: c.call.to, CallerId: env.EXOTEL_CALLER_ID,
       Url: env.EXOTEL_FLOW_URL, CallType: 'trans',
-      StatusCallback: publicBaseUrl ? `${publicBaseUrl.replace(/\/$/, '')}/webhooks/exotel/status?case=${encodeURIComponent(c.id)}` : '',
+      StatusCallback: baseUrl ? `${baseUrl.replace(/\/$/, '')}/webhooks/exotel/status?case=${encodeURIComponent(c.id)}` : '',
     });
     const auth = Buffer.from(`${env.EXOTEL_API_KEY}:${env.EXOTEL_API_TOKEN}`).toString('base64');
     const r = await f(`https://api.exotel.com/v1/Accounts/${encodeURIComponent(env.EXOTEL_ACCOUNT_SID)}/Calls/connect.json`, {
@@ -138,10 +159,11 @@ async function placeProviderCall(c, env, fetchFn, publicBaseUrl) {
 // Officer approval. mode:'demo' (default) simulates dial/ring/connect.
 // mode:'live' is refused unless every lawful/provider gate passes.
 async function approveOutboundCall(c, { mode = 'demo', lawfulAuthorization = false,
-  env = process.env, fetchFn, publicBaseUrl = env.PUBLIC_BASE_URL } = {}) {
+  env = process.env, fetchFn, publicBaseUrl: baseOverride } = {}) {
   if (c.status === 'completed') throw new Error('Call already completed');
   if (!safetyCheck(c.opening).safe) throw new Error('Opening blocked by safety guardrail');
   const status = telephonyStatus(env);
+  const baseUrl = baseOverride || publicBaseUrl(env);
   if (mode === 'live') {
     if (!status.configured) throw new Error('Call not placed: no Twilio/Exotel provider is connected. The report stays in the officer queue.');
     if (!status.realCallsEnabled) throw new Error('Live call refused: NETRA_ALLOW_REAL_CALLS is not enabled by the operator.');
@@ -149,7 +171,7 @@ async function approveOutboundCall(c, { mode = 'demo', lawfulAuthorization = fal
   }
   if (mode === 'live') {
     // Place first: a provider failure must leave the report queued, not active.
-    const placed = await placeProviderCall(c, env, fetchFn, publicBaseUrl);
+    const placed = await placeProviderCall(c, env, fetchFn, baseUrl);
     c.status = 'active'; c.autoEngage = true; c.approvedAt = new Date().toISOString();
     c.call.startedAt = new Date().toISOString(); c.call.mode = 'live';
     setState(c, 'dialing', 'Officer approved live call');
@@ -203,5 +225,5 @@ function endOutboundCall(c) {
   return endVoiceCall(c);
 }
 
-module.exports = { normalizePhone, telephonyStatus, newOutboundCall, approveOutboundCall,
+module.exports = { normalizePhone, telephonyStatus, publicBaseUrl, validateTwilioSignature, newOutboundCall, approveOutboundCall,
   demoStep, endOutboundCall, twiml, pushLine, setState, DEMO_SCRIPT };
