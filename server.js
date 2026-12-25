@@ -73,16 +73,16 @@ function readForm(req) {
   });
 }
 const callAttempts = {}; // phone -> [timestamps], anti-harassment rate limit
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.json': 'application/json' };
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   const p = url.pathname;
   try {
-    if (p === '/api/health') return send(res, 200, { status: 'ok', app: 'netra', version: '5.8.0', mode: 'human-spy+training-loop+nb-spam+12-voices+twilio-signed-webhooks',
+    if (p === '/api/health') return send(res, 200, { status: 'ok', app: 'netra', version: '5.9.0', mode: 'human-spy+training-loop+nb-spam+12-voices+twilio-signed-webhooks+mobile-pwa',
       autoEngage: autoEngageEnabled(), engine: engineStatus() });
     if (p === '/api/engine') return send(res, 200, engineStatus());
-    if (p === '/api/status') return send(res, 200, { version: '5.8.0', engine: engineStatus(),
+    if (p === '/api/status') return send(res, 200, { version: '5.9.0', engine: engineStatus(),
       connectors: connectorStatus(), telephony: telephonyStatus(),
       feed: state ? { generatedAt: state.generatedAt, feedStatus: state.feedStatus, stats: state.stats } : null });
 

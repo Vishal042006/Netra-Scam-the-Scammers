@@ -1,5 +1,7 @@
 # Netra — Scam the Scammers
 
+**v5.9 — Phone-optimised.** On phones the three flows become a thumb-reach bottom nav (safe-area aware), header and status strip compact to one line each, quick actions go 2×2, touch targets are 48px+, inputs are 16px (no iOS focus zoom), a Paste button fills the check box from the clipboard, and verdict/case results scroll into view. Installable PWA (manifest + icon) with a network-first offline shell; API responses are never cached, so verdicts and cases are always live.
+
 **v5.8 — Continuous training loop.** Organic datasets (UCI SMS Spam 5,574 labelled, CC BY 4.0; UCI Phishing Websites 11,055; live OpenPhish) train a real Naive Bayes spam signal (holdout accuracy 0.9767, spam recall 0.953); 12 victim personas with distinct voice profiles; 72 labelled-synthetic eval scenarios; adversarial safety checks. `npm run train` → `npm run eval` → `npm test`. See `training/README.md`.
 
 **v5.6 — Human-like AI spy.** Officer-approved engagement that fills an intel checklist (payment → identity → contact → link → network → amount → location → script), mirrors the suspect's language, resists secrecy/OTP/document/QR pressure, and traces the network into an evidence report. Three flows only:

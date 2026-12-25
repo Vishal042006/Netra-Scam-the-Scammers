@@ -1,7 +1,16 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Netra checks suspicious messages against live threat feeds, queues reported scam numbers for officer-approved engagement, and gives officers an evidence-backed triage queue.">
-<title>Netra — Scam the Scammers</title><link rel="stylesheet" href="style.css"></head>
+<meta name="theme-color" content="#14324f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Netra">
+<title>Netra — Scam the Scammers</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css"></head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
 <header>
@@ -48,9 +57,10 @@
   <div class="panel check-panel">
     <div class="panel-head"><div><h3>Suspicious message</h3><p>Nothing in the message is opened or visited. Links are checked passively.</p></div><span id="char-count" class="muted">0 characters</span></div>
     <label class="sr-only" for="public-text">Suspicious message or link</label>
-    <textarea id="public-text" rows="5" placeholder="Paste the suspicious WhatsApp, SMS or email message here…"></textarea>
-    <div class="row">
+    <textarea id="public-text" rows="5" enterkeyhint="done" autocapitalize="off" autocomplete="off" placeholder="Paste the suspicious WhatsApp, SMS or email message here…"></textarea>
+    <div class="row check-actions">
       <button id="btn-check" class="primary big" type="button">Check safety</button>
+      <button id="btn-paste" class="btn big" type="button">Paste</button>
       <button id="btn-mic" class="btn big" type="button">Speak instead</button>
       <button id="btn-clear" class="btn big" type="button">Clear</button>
     </div>
@@ -80,9 +90,9 @@
     <form class="panel" id="report-form">
       <div class="panel-head"><div><h3>Number and context</h3><p>Use the number that contacted you, including country code.</p></div></div>
       <label for="oc-number">Scammer number</label>
-      <input id="oc-number" inputmode="tel" autocomplete="off" placeholder="+91 98765 43210" required>
+      <input id="oc-number" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="next" placeholder="+91 98765 43210" required>
       <label for="oc-context">What did they say?</label>
-      <textarea id="oc-context" rows="4" placeholder="Paste their message, or briefly describe the call. Include any link, UPI ID or name they used."></textarea>
+      <textarea id="oc-context" rows="4" enterkeyhint="done" autocapitalize="off" autocomplete="off" placeholder="Paste their message, or briefly describe the call. Include any link, UPI ID or name they used."></textarea>
       <label for="oc-persona">Engagement profile</label>
       <select id="oc-persona"><option value="">Choose automatically from the scam type</option></select>
       <label class="check-line"><input type="checkbox" id="oc-reported"> This number contacted me or was reported for a scam.</label>
@@ -134,12 +144,12 @@
       <div class="panel-head"><div><h3>Incoming cases</h3><p>WhatsApp, Telegram and citizen forwards waiting for review.</p></div><span id="incoming-pending" class="pill high"></span></div>
       <div id="incoming-cases"><p class="muted">Loading cases…</p></div>
       <h4>Add a message received elsewhere</h4>
-      <textarea id="fwd-text" rows="3" placeholder="Paste the actual message a citizen received…"></textarea>
+      <textarea id="fwd-text" rows="3" enterkeyhint="done" autocapitalize="off" autocomplete="off" placeholder="Paste the actual message a citizen received…"></textarea>
       <button id="fwd-send" class="primary" type="button">Add to officer queue</button>
       <div id="fwd-verdict" aria-live="polite"></div>
     </div>
 
-    <div class="panel">
+    <div class="panel" id="selected-case">
       <div class="panel-head"><div><h3>Selected case</h3><p id="incoming-status">Choose a case from the queue.</p></div></div>
       <div class="row compact">
         <button id="i-approve" class="primary" type="button" disabled>Approve engagement</button>
@@ -147,7 +157,7 @@
       </div>
       <div id="incoming-chat" class="transcript"><p class="muted">The conversation will appear here.</p></div>
       <label for="incoming-next">Record a further message from the suspect</label>
-      <div class="row compact"><input id="incoming-next" placeholder="Paste the suspect's actual next message…"><button id="i-next" class="primary" type="button" disabled>Add</button></div>
+      <div class="row compact next-row"><input id="incoming-next" enterkeyhint="send" autocapitalize="off" autocomplete="off" placeholder="Paste the suspect's actual next message…"><button id="i-next" class="primary" type="button" disabled>Add</button></div>
     </div>
 
     <div class="panel">
@@ -162,7 +172,7 @@
   <div class="panel">
     <div class="panel-head"><div><h3>Threat-feed triage</h3><p>Every row is a published feed indicator or an officer-uploaded complaint. Source and fetch time stay attached.</p></div></div>
     <div class="row compact">
-      <input id="search" type="search" placeholder="Search domain or fraud type…">
+      <input id="search" type="search" enterkeyhint="search" autocapitalize="off" autocomplete="off" placeholder="Search domain or fraud type…">
       <select id="filter" aria-label="Risk level"><option value="">All risk levels</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select>
     </div>
     <div id="records"><p class="muted">Loading the live threat feed…</p></div>

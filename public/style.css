@@ -286,3 +286,121 @@ button.is-busy::before{content:"";position:absolute;left:15px;top:50%;width:14px
 @media(max-width:820px){.report-layout,.two-grid{grid-template-columns:1fr}.section-head{align-items:flex-start;flex-direction:column}.header-actions{margin-left:0;justify-content:flex-start}}
 @media(max-width:560px){.quick-grid{grid-template-columns:1fr}.panel{padding:18px}.verdict-top{align-items:flex-start}.score-ring{width:84px;height:84px}.report-card dl{grid-template-columns:1fr}.audit div{grid-template-columns:1fr;gap:2px}.panel-head{flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.checking span,.skeleton-row span,button.is-busy::before{animation:none}.reveal{animation:none}}
+
+/* ---- v5.9 phone optimisation: clean, simple, thumb-first ---- */
+html{-webkit-text-size-adjust:100%}
+body{overflow-x:clip}
+button,.btn,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button,.btn{min-height:48px}
+textarea,input,select{font-size:16px} /* 16px stops iOS focus zoom */
+.check-line input{width:22px;height:22px;flex:none}
+img,svg,pre{max-width:100%}
+.hash,.domain,.pill{overflow-wrap:anywhere}
+
+@media(max-width:760px){
+  /* Room for the fixed bottom nav + home-indicator safe area */
+  body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+  header,main,footer{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+  header{padding-top:16px}
+  main{padding-bottom:10px}
+  footer{padding-bottom:18px}
+
+  /* Compact brand row: logo + name + Call 1930 on one line */
+  .brand{gap:11px;align-items:center}
+  .logo{width:44px;height:44px;font-size:24px;border-radius:13px}
+  .brand-copy .eyebrow{display:none}
+  h1{font-size:30px}
+  .brand p{font-size:13px;margin-top:2px;line-height:1.4}
+  .header-actions{margin-left:auto;flex:none;flex-direction:column;align-items:flex-end;gap:7px}
+  .header-actions .engine{display:none} /* status chips below carry this */
+  .header-actions .btn{min-height:44px;padding:9px 16px}
+
+  /* Service status: one swipeable strip, not a tall wrap */
+  .status-strip{flex-wrap:nowrap;overflow-x:auto;margin:14px -14px 0;padding:2px 14px 6px;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .status-strip::-webkit-scrollbar{display:none}
+  .status-chip{flex:none;padding:7px 10px;font-size:12.5px}
+  .status-chip small{display:none}
+
+  /* 3 flows become a thumb-reach bottom nav */
+  .flow-cards{position:fixed;left:0;right:0;bottom:0;z-index:25;margin:0;gap:6px;
+    grid-template-columns:repeat(3,1fr);
+    background:rgba(255,255,255,.97);border-top:1px solid var(--line-2);
+    padding:8px max(10px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-right));
+    box-shadow:0 -6px 24px rgba(20,50,79,.10)}
+  .flow-card{align-items:center;text-align:center;gap:3px;padding:8px 4px;border-radius:14px;
+    box-shadow:none;min-height:60px;justify-content:center;animation:none}
+  .flow-card small{display:none}
+  .flow-card b{font-size:13.5px;line-height:1.2}
+  .flow-num{width:22px;height:22px;font-size:12px;margin:0}
+  .flow-card:hover{transform:none}
+  .flow-card.active{background:var(--navy);border-color:var(--navy)}
+  .flow-card.active b{color:#fff}
+  .flow-card.active .flow-num{background:var(--brass);color:#fff}
+
+  .section-head{margin:20px 0 12px;gap:12px}
+  .section-head h2{font-size:27px}
+  .section-head p{font-size:14px}
+  #btn-font{min-height:44px;padding:8px 14px}
+
+  /* Quick actions: 2x2, not four tall cards */
+  .quick-grid{grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+  .quick-card{padding:14px;min-height:82px;border-radius:14px}
+  .quick-card b{font-size:15px}
+  .quick-card small{font-size:12.5px;line-height:1.35}
+  .quick-card:hover{transform:none}
+
+  .panel{padding:16px;border-radius:16px;margin:12px 0}
+  .panel-head{flex-direction:row;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  .panel-head h3{font-size:17px}
+  textarea{padding:12px 14px}
+  #public-text{min-height:118px}
+
+  /* Check actions: big primary on its own line, rest share the next */
+  .check-actions{gap:9px}
+  .check-actions #btn-check{flex:1 1 100%;min-height:54px;font-size:17px}
+  .check-actions .btn{flex:1 1 0;padding:11px 8px;font-size:14.5px}
+  .row{gap:9px}
+  .row>button,.row>.btn{flex:1 1 auto}
+  .row.compact>input,.row.compact>select{flex:1 1 100%;min-width:0}
+  .next-row{flex-wrap:nowrap}
+  .next-row input{flex:1 1 auto;min-width:0}
+  .next-row button{flex:none;min-width:76px}
+
+  .verdict{padding:16px}
+  .verdict h3{font-size:24px}
+  .score-ring{width:78px;height:78px}
+  .score-ring b{font-size:24px}
+  .steps li{font-size:16px}
+  .timer b{font-size:25px}
+
+  /* Officer workspace stacks cleanly */
+  .stats{grid-template-columns:1fr 1fr}
+  .stat{padding:13px 14px;border-bottom:1px solid var(--line);font-size:11.5px}
+  .stat b{font-size:24px}
+  .stat:last-child{grid-column:span 2;border-bottom:0}
+  .case-row{align-items:flex-start}
+  .case-row button{flex:none;min-width:84px}
+  .rec{padding:13px 14px}
+  .rec-top{flex-wrap:wrap;gap:8px}
+  .msg{max-width:92%}
+  .transcript{max-height:340px;padding:11px}
+  .skeleton-row{grid-template-columns:1fr .5fr}
+  .skeleton-row span:last-child{display:none}
+  .report-card{padding:14px}
+  .report-card dl{grid-template-columns:1fr;gap:3px}
+  .report-card dt{margin-top:8px}
+  .audit div{grid-template-columns:1fr;gap:1px}
+  .officer-box{padding:14px}
+  #toast{bottom:calc(96px + env(safe-area-inset-bottom));width:max-content;max-width:92vw}
+}
+
+@media(max-width:380px){
+  .brand p{display:none} /* name + Call 1930 only on very small phones */
+  .quick-card b{font-size:14px}
+  .flow-card b{font-size:12.5px}
+}
+@media(hover:none){
+  button:hover,.btn:hover,.flow-card:hover,.quick-card:hover{transform:none;box-shadow:none}
+  .flow-card.active{box-shadow:none}
+}

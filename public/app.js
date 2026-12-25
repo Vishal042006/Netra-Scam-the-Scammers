@@ -59,7 +59,11 @@ function showTab(name) {
     renderIncomingQueue();
     renderMoneyTrail();
   }
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({ top: 0, behavior: reduceMotion || window.innerWidth <= 760 ? 'auto' : 'smooth' });
+}
+function scrollToEl(el) {
+  if (el && window.innerWidth <= 760) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 document.querySelectorAll('.flow-card').forEach((b) => b.onclick = () => showTab(b.dataset.tab));
 document.querySelectorAll('[data-tab-jump]').forEach((b) => b.onclick = () => showTab(b.dataset.tabJump));
@@ -98,6 +102,18 @@ async function loadStatus() {
 // ---------- Check a link ----------
 const publicText = $('#public-text');
 publicText.addEventListener('input', () => { $('#char-count').textContent = `${publicText.value.length} characters`; });
+$('#btn-paste').onclick = async () => {
+  try {
+    const text = await navigator.clipboard.readText();
+    if (!text.trim()) { toast('Clipboard is empty. Copy the suspicious message first.', 'error'); return; }
+    publicText.value = text;
+    publicText.dispatchEvent(new Event('input'));
+    toast('Message pasted. Now tap Check safety.');
+  } catch {
+    toast('Paste is blocked here. Long-press the box and tap Paste.', 'error');
+    publicText.focus();
+  }
+};
 $('#btn-clear').onclick = () => {
   publicText.value = '';
   publicText.dispatchEvent(new Event('input'));
@@ -158,6 +174,7 @@ $('#btn-check').onclick = async () => {
       catch { toast('Copy is not available in this browser.', 'error'); }
     };
     speak(`Netra verdict: ${v.verdict}. Risk score ${v.score} out of 100.`);
+    scrollToEl($('#verdict'));
   } catch (e) {
     $('#verdict').innerHTML = `<div class="verdict suspicious"><b>Check could not be completed.</b><p>${esc(e.message)} Do not click or pay until it is verified another way.</p></div>`;
   } finally { busy(btn, false); }
@@ -221,6 +238,7 @@ $('#report-form').addEventListener('submit', async (e) => {
       reportedScam: $('#oc-reported').checked,
     });
     renderOutbound();
+    scrollToEl($('.case-panel'));
     toast('Report queued for officer review. No call has been placed.');
     renderIncomingQueue();
   } catch (err) { toast(err.message, 'error'); }
@@ -421,6 +439,7 @@ async function renderIncomingQueue() {
       const fresh = await api('/api/incoming');
       incomingCase = fresh.cases.find((c) => c.id === b.dataset.pickIncoming);
       renderIncoming();
+      scrollToEl($('#selected-case'));
     });
     if (incomingCase) {
       const fresh = cases.find((c) => c.id === incomingCase.id);
@@ -489,3 +508,6 @@ $('#mt-refresh').onclick = renderMoneyTrail;
 setInterval(() => { if ($('#tab-officer').classList.contains('active')) renderIncomingQueue(); }, 5000);
 
 loadStatus();
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}
