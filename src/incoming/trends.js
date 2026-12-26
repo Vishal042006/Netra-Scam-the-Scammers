@@ -1,5 +1,5 @@
 'use strict';
-// Netra v5 — 2026 scam-trend detectors (v4 + Dec-2026 research) (research-backed, see README sources).
+// Netra v6.1 — 2026 scam-trend detectors (v4-v6 + 26-Dec-2026 research) (research-backed, see README sources).
 // Rising vectors in India/TN 2025-26 that v3 script markers missed:
 //  1. APK malware lures on WhatsApp (wedding invite / RTO e-challan / PM-Kisan /
 //     KYC app / reward-points) — installs SMS/OTP-stealing malware.
@@ -60,6 +60,21 @@ const TRENDS = [
     points: 30,
     advice: '⚠️ Being told to split money across accounts or convert it to USDT is money laundering. Stop, do not move it, and call 1930 — the golden hour matters for freezing.',
     collect: 'split amounts, destination accounts/UPI, wallet address, commission %, who gives instructions' },
+  { key: 'ghost_pairing', label: 'WhatsApp GhostPairing / device-link hijack',
+    re: /pairing code|linked device|link (a |your )?device|enter (your )?(mobile )?number.{0,40}(view|see).{0,20}(photo|image|video)|verify.{0,30}(view|see).{0,20}(photo|image)|view (the )?photo.{0,40}(verify|number|code)/i,
+    points: 45,
+    advice: '⚠️ Do not enter your number or a pairing code to view a photo — that links the scammer\'s device to your WhatsApp (CERT-In GhostPairing pattern). Open WhatsApp Settings → Linked devices and log out anything you do not recognise.',
+    collect: 'sender number, lure link domain, whether a pairing code was entered, linked-device list screenshot' },
+  { key: 'boss_scam_zip', label: 'Boss scam / ZIP bank-statement malware',
+    re: /(\.zip|\.rar)\b.{0,80}(bank statement|rbi|mca|ministry of corporate|statement|notice)|(bank statement|rbi|mca).{0,80}(\.zip|\.rar)\b|(boss|sir|md|director|ceo).{0,60}(transfer|pay).{0,40}(urgent|immediately|confidential|vendor|account)/i,
+    points: 45,
+    advice: '⚠️ I4C "Boss Scam": regulators never send ZIP bank statements on WhatsApp, and a boss ordering an urgent confidential transfer may be a hijacked account. Do not open the ZIP. Call the boss on a known number and verify before any payment.',
+    collect: 'ZIP file name, claimed sender, beneficiary account/UPI, claimed boss number, whether finance was instructed' },
+  { key: 'investment_withdrawal_trap', label: 'Fake trading / investment withdrawal-fee trap',
+    re: /withdraw(al)?.{0,50}(fee|tax|charge|pay|deposit).{0,40}(release|unlock|before|first)|(pay|deposit).{0,30}(tax|fee).{0,40}(withdraw|release (your )?(profit|funds|money))|guaranteed.{0,30}(double|profit|return)|double (your )?money.{0,40}(invest|trading|telegram|group)|trading (group|app).{0,60}(profit|guaranteed|withdraw)/i,
+    points: 40,
+    advice: '⚠️ Stop paying. A small first "profit" then a fee/tax to withdraw is the fake-trading trap — investment scams are the largest loss category in India. The balance on their app may not exist. Screenshot everything, call 1930, and tell your bank about each transfer.',
+    collect: 'app/group name, admin handle/number, beneficiary accounts per transfer, amounts + UTRs, withdrawal-fee demand' },
   { key: 'usdt_layering', label: 'Crypto / USDT conversion layering',
     re: /usdt|binance wallet|convert.*crypto|dollar.*convert.*transfer|crypto.*wallet address/i,
     points: 15,

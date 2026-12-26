@@ -28,6 +28,7 @@ const { moneyTrail } = require('./src/incoming/moneytrail');
 const { verifyOfficialChannel } = require('./src/incoming/govcheck');
 const { freezePacket, freezePacketText, muleSignals } = require('./src/incoming/freeze');
 const { officerActions } = require('./src/incoming/actions');
+const { recoveryPlan } = require('./src/incoming/recovery');
 const { telephonyStatus, publicBaseUrl, validateTwilioSignature, newOutboundCall, approveOutboundCall, demoStep, endOutboundCall, twiml, setState } = require('./src/call/outbound');
 
 const PORT = process.env.PORT || 4175;
@@ -81,10 +82,10 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   const p = url.pathname;
   try {
-    if (p === '/api/health') return send(res, 200, { status: 'ok', app: 'netra', version: '6.0.0', mode: 'human-spy+training-loop+nb-spam+12-voices+twilio-signed-webhooks+mobile-pwa+govcheck+golden-hour-freeze',
+    if (p === '/api/health') return send(res, 200, { status: 'ok', app: 'netra', version: '6.1.0', mode: 'human-spy+training-loop+nb-spam+12-voices+twilio-signed-webhooks+mobile-pwa+govcheck+golden-hour-freeze+ghostpairing+boss-scam-zip+investment-trap+recovery-plan',
       autoEngage: autoEngageEnabled(), engine: engineStatus() });
     if (p === '/api/engine') return send(res, 200, engineStatus());
-    if (p === '/api/status') return send(res, 200, { version: '6.0.0', engine: engineStatus(),
+    if (p === '/api/status') return send(res, 200, { version: '6.1.0', engine: engineStatus(),
       connectors: connectorStatus(), telephony: telephonyStatus(),
       feed: state ? { generatedAt: state.generatedAt, feedStatus: state.feedStatus, stats: state.stats } : null });
 
@@ -152,7 +153,7 @@ const server = http.createServer(async (req, res) => {
       ];
       audit('rescue-check', `verdict=${v.verdict} score=${v.score} feedListed=${feedCheck.feedListed}`);
       return send(res, 200, { ...v, shared, feedCheck, govCheck, muleSignals: muleSignals(body.text || ''), trends: detectTrends(body.text || ''),
-        domainChecks, reasons, checkedAt: new Date().toISOString() });
+        domainChecks, reasons, recovery: recoveryPlan({ text: body.text || '', hoursSinceLoss: body.hoursSinceLoss ?? null, amountInr: body.amountInr ?? null }), checkedAt: new Date().toISOString() });
     }
     if (p === '/api/triage' && req.method === 'POST') {
       const body = await readBody(req);
@@ -319,12 +320,19 @@ const server = http.createServer(async (req, res) => {
     }
     // v4: research-backed trend catalogue + live feed cross-check + money trail
     if (p === '/api/trends') return send(res, 200, { trends: trendCatalogue(),
-      note: 'Dec-2026 research: APK malware (26,268 complaints / ~Rs133cr in 2026, I4C crackdown), courier/customs + TRAI digital-arrest hooks, loan-app harassment, remote-access care, mule recruitment, deepfake family, UPI collect, USDT layering.' });
+      note: 'Dec-2026 research: APK malware (26,268 complaints / ~Rs133cr in 2026, I4C crackdown), courier/customs + TRAI digital-arrest hooks, loan-app harassment, remote-access care, mule recruitment, deepfake family, UPI collect, USDT layering; 26-Dec add: GhostPairing WhatsApp hijack (CERT-In CIAD-2025-0055, 19 Dec), I4C Boss-Scam ZIP, fake-trading withdrawal-fee trap (investment = largest loss category).' });
     if (p === '/api/check' && req.method === 'POST') {
       const b = await readBody(req);
       const feedCheck = await checkText(b.text || '');
       return send(res, 200, { feedCheck, govCheck: verifyOfficialChannel(b.text || ''),
-        muleSignals: muleSignals(b.text || ''), trends: detectTrends(b.text || '') });
+        muleSignals: muleSignals(b.text || ''), trends: detectTrends(b.text || ''),
+        recovery: recoveryPlan({ text: b.text || '', hoursSinceLoss: b.hoursSinceLoss ?? null, amountInr: b.amountInr ?? null }) });
+    }
+    if (p === '/api/recovery' && req.method === 'POST') {
+      const b = await readBody(req);
+      const plan = recoveryPlan({ text: b.text || '', hoursSinceLoss: b.hoursSinceLoss ?? null, amountInr: b.amountInr ?? null });
+      audit('recovery-plan', `urgency=${plan.urgency.tier} patterns=${plan.patterns.map((x) => x.key).join(',') || 'none'}`);
+      return send(res, 200, plan);
     }
     if (p === '/api/actions') {
       const c = spyCases[url.searchParams.get('case')] || cases[url.searchParams.get('case')];

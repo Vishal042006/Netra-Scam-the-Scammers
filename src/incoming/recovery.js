@@ -1,0 +1,87 @@
+'use strict';
+// Netra v6.1 — victim recovery plan (what to do next, in order).
+// Research 26 Dec 2026: investment scams are the largest loss category
+// (~76% of 2025 losses, Home Ministry data reported Feb 2026; TN among the
+// highest-loss states); TN police advise complaint within 24 hours on 1930
+// (Krishnagiri case, 19 Dec 2026); CERT-In GhostPairing advisory
+// CIAD-2025-0055 (19 Dec 2026) — check linked devices; I4C Boss Scam ZIPs.
+// Netra only sequences the victim/officer steps. It contacts nobody,
+// moves no money, and never asks for OTP/PIN/password.
+const crypto = require('crypto');
+const { detectTrends } = require('./trends');
+const { verifyOfficialChannel } = require('./govcheck');
+
+function urgency(hours) {
+  if (hours === null || hours === undefined || Number.isNaN(Number(hours)))
+    return { tier: 'unknown-time', label: 'Time since loss not given — act as if it just happened' };
+  const h = Number(hours);
+  if (h < 0) return { tier: 'invalid', label: 'Hours since loss cannot be negative' };
+  if (h <= 2) return { tier: 'golden-hour', label: 'Golden hour: freeze chance is highest right now' };
+  if (h <= 24) return { tier: 'within-24h', label: 'Within 24 hours: TN police window — file today, freeze still possible' };
+  if (h <= 120) return { tier: 'within-5-days', label: 'Past 24 hours: still report immediately — holds/restoration may still apply, officer verifies current rules' };
+  return { tier: 'late', label: 'Late report: still file — complaint, bank dispute and evidence preservation still matter' };
+}
+
+// recoveryPlan({ text, hoursSinceLoss, amountInr })
+// text is the message the citizen received (optional); hours/amount are
+// citizen-stated, labelled as such, never treated as verified loss.
+function recoveryPlan({ text = '', hoursSinceLoss = null, amountInr = null } = {}) {
+  const trends = detectTrends(text);
+  const gov = verifyOfficialChannel(text);
+  const keys = new Set(trends.map((t) => t.key));
+  const u = urgency(hoursSinceLoss);
+  const steps = [];
+  const add = (priority, action, detail) => steps.push({ order: steps.length + 1, priority, action, detail });
+
+  add('P0', 'Stop paying / stop engaging',
+    keys.has('investment_withdrawal_trap')
+      ? 'Do not pay any withdrawal fee/tax to "release" profit — that demand is part of the trap. Do not delete the app/group yet; screenshots first.'
+      : 'Send no more money, OTP, PIN or documents, however urgent the caller sounds. Do not delete chats yet.');
+  if (keys.has('ghost_pairing'))
+    add('P0', 'Check WhatsApp linked devices now',
+      'WhatsApp Settings → Linked devices → log out anything unrecognised. Warn family/groups that messages from this account may be the scammer.');
+  if (keys.has('apk_malware') || gov.apkFiles.length)
+    add('P0', 'Isolate the phone with the APK',
+      'Flight mode on, uninstall the fake app (Settings → Apps → see all), then call the bank from another phone to block UPI/cards. Change banking passwords only after the app is removed.');
+  if (keys.has('boss_scam_zip') || gov.dangerousAttachments.length)
+    add('P0', 'Do not open the ZIP; verify the "boss" out-of-band',
+      'Do not extract/open the attachment. Call the claimed boss/regulator on a known official number. If finance already paid, treat as golden-hour fraud below.');
+  add('P0', 'Call 1930 now',
+    'National cybercrime helpline. Give victim account, date-time, amount, UTR/reference and beneficiary UPI/account for each transfer; ask for acknowledgement number and freeze status per account.');
+  add('P0', 'Tell the bank(s) that sent the money',
+    'Ask for a fraud dispute / hold request on each transaction and note the reference. Banks act on their own rules — officer/citizen verifies what applies; Netra promises no refund.');
+  add('P1', 'File at cybercrime.gov.in',
+    'Attach screenshots/message exports with timestamps, beneficiary details, UTRs and the 1930 acknowledgement. Keep originals unchanged.');
+  add('P1', 'Report the suspect number on Chakshu',
+    'sancharsaathi.gov.in → Chakshu: report the suspect number/handle so it can be blocked. This is a lead, not proof — officer verifies.');
+  add('P1', 'Preserve evidence before blocking',
+    'Export chat, save sender number/handle, links, app/group name, beneficiary accounts and call recordings. Hash stays with the officer packet; do not edit screenshots.');
+  if (keys.has('mule_recruitment') || keys.has('account_kit'))
+    add('P1', 'If your account was rented out, tell the officer first',
+      'Account owners are treated as accused in mule cases. Stop all movement, keep commission messages, and disclose to police/bank before the gang empties it.');
+  add('P2', 'Secure accounts after evidence is saved',
+    'Change passwords, revoke unknown sessions/linked devices, enable two-step verification, and watch statements for small test debits.');
+
+  const plan = {
+    title: 'Netra victim recovery plan (officer/citizen action — Netra contacts nobody)',
+    generatedAt: new Date().toISOString(),
+    urgency: u,
+    citizenStated: {
+      hoursSinceLoss: hoursSinceLoss === null ? null : Number(hoursSinceLoss),
+      amountInr: amountInr === null ? null : Number(amountInr),
+      note: 'Citizen-stated figures, not verified loss. Officer confirms from bank records/UTRs.',
+    },
+    patterns: trends.map((t) => ({ key: t.key, label: t.label, collect: t.collect })),
+    govVerdict: gov.verdict,
+    steps,
+    neverDo: ['Never share OTP/PIN/password with anyone claiming to recover money',
+      'Never pay a "recovery agent" / withdrawal fee / tax to release funds',
+      'Never install an APK or open a ZIP sent by the suspect or a "helper"'],
+    safety: 'Guidance only. Officer verifies identity, ownership and lawful authority before any freeze, block or takedown. No real suspect is contacted by Netra.',
+  };
+  plan.sha256 = crypto.createHash('sha256')
+    .update(JSON.stringify({ ...plan, generatedAt: undefined })).digest('hex');
+  return plan;
+}
+
+module.exports = { recoveryPlan, urgency };

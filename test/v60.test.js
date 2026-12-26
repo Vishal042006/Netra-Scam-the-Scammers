@@ -73,5 +73,5 @@ test('v6.0 wiring: server endpoints + UI + version', () => {
   assert.ok(server.includes('/api/freeze-packet') && server.includes('verifyOfficialChannel'));
   assert.ok(app.includes('govCheck') && app.includes('freeze-packet'));
   assert.ok(html.includes('id="freeze-packet"'));
-  assert.equal(pkg.version, '6.0.0');
+  assert.ok(pkg.version >= '6.0.0', pkg.version);
 });

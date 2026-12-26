@@ -138,6 +138,8 @@ function verdictHtml(v) {
   const domains = (v.domainChecks || []).map((d) => `<li><b>${esc(d.domain)}</b> — DNS ${esc(d.dnsStatus)}${d.domainAgeDays !== null && d.domainAgeDays !== undefined ? `, registered ${d.domainAgeDays} day(s) ago` : ''}${d.registrar ? `, registrar ${esc(d.registrar)}` : ''}</li>`).join('');
   const trends = (v.trends || []).map((t) => `<li><b>${esc(t.label)}.</b> ${esc(t.advice)}</li>`).join('');
   const gov = (v.govCheck?.officialChannels || []).map((c) => `<li><b>${esc(c.claim)}:</b> use ${esc(c.useInstead)} instead. ${esc(c.advice)}</li>`).join('');
+  const recovery = (v.verdict !== 'likely-safe' && v.recovery?.steps?.length)
+    ? v.recovery.steps.slice(0, 6).map((st) => `<li><b>[${esc(st.priority)}] ${esc(st.action)}.</b> ${esc(st.detail)}</li>`).join('') : '';
   const reasons = (v.reasons || []).filter(Boolean);
   return `<article class="verdict ${esc(v.verdict)} reveal">
     <div class="verdict-top"><div><p class="eyebrow">Verdict</p><h3>${copy[0]}</h3><p>${copy[1]}</p></div>
@@ -148,6 +150,7 @@ function verdictHtml(v) {
     ${domains ? `<h4>Domain evidence</h4><ul class="evidence-list">${domains}</ul>` : ''}
     ${trends ? `<h4>Known scam pattern</h4><ul class="evidence-list">${trends}</ul>` : ''}
     ${gov ? `<h4>Official channel check</h4><ul class="evidence-list">${gov}</ul>` : ''}
+    ${recovery ? `<h4>If money was sent — recovery plan</h4><p class="muted">${esc(v.recovery.urgency.label)}</p><ol class="evidence-list">${recovery}</ol>` : ''}
     <p class="fineprint">Checked ${esc(fmtTime(v.checkedAt))} against ${esc(v.feedCheck?.feed?.source || 'the threat feed')} (${v.feedCheck?.feed?.indicatorCount || 0} indicators${v.feedCheck?.feed?.cached ? ', cached snapshot' : ''}). Links were not opened.</p>
     <div class="row compact"><button class="btn" type="button" data-report-from-check>Report this number</button>
     <button class="btn" type="button" data-copy-verdict>Copy summary</button></div>

@@ -1,5 +1,5 @@
 'use strict';
-// Netra v6.0 — official-channel verifier (government / bank impersonation).
+// Netra v6.1 — official-channel verifier (government / bank impersonation).
 // Dec-2026 research: fake e-challan/RTO APK + look-alike Parivahan sites
 // (CERT-In Mar-2026 alert; ~Rs133cr APK-lure losses in 2026, MHA via PIB),
 // TRAI/courier digital-arrest hooks, PM-Kisan/KYC lures. Rule that citizens
@@ -22,6 +22,8 @@ const OFFICIAL = [
   { domain: 'incometax.gov.in', service: 'Income Tax Department' },
   { domain: 'epfindia.gov.in', service: 'EPFO' },
   { domain: 'rbi.org.in', service: 'Reserve Bank of India' },
+  { domain: 'sebi.gov.in', service: 'SEBI' },
+  { domain: 'mca.gov.in', service: 'Ministry of Corporate Affairs' },
   { domain: 'sbi.co.in', service: 'State Bank of India' },
   { domain: 'onlinesbi.sbi', service: 'SBI online banking' },
 ];
@@ -51,6 +53,14 @@ const CLAIMS = [
     re: /income tax.*refund|tax refund.*(claim|link)|epf.*(withdraw|update|kyc)|pf.*(claim|refund).*link/i,
     official: 'incometax.gov.in / epfindia.gov.in',
     advice: 'Refunds and PF claims happen only on incometax.gov.in / epfindia.gov.in typed by you — never through a message link asking for card details.' },
+  { key: 'sebi_investment', label: 'SEBI / guaranteed-return investment claim',
+    re: /sebi\b|guaranteed (profit|return)|stock tips?.*(guaranteed|profit)|trading app.*(profit|withdraw)/i,
+    official: 'sebi.gov.in (verify registered intermediary yourself)',
+    advice: 'SEBI does not run trading groups or guarantee profits. Verify any adviser/app on sebi.gov.in yourself; a withdrawal fee/tax demand is a fraud sign — stop paying and call 1930.' },
+  { key: 'rbi_mca_statement', label: 'RBI / MCA statement-or-notice attachment claim',
+    re: /(rbi|reserve bank|mca|ministry of corporate affairs).{0,60}(statement|notice|zip|attachment|update)|(bank statement).{0,40}(zip|attachment|download)/i,
+    official: 'rbi.org.in / mca.gov.in (typed by you)',
+    advice: 'RBI and MCA never send bank statements or software as WhatsApp ZIP attachments (I4C Boss Scam). Do not open or extract it; verify on the official site typed by you.' },
 ];
 
 function isOfficialDomain(domain) {
@@ -58,6 +68,11 @@ function isOfficialDomain(domain) {
   if (/(^|\.)gov\.in$|(^|\.)nic\.in$/.test(d)) return { official: true, service: 'Government of India domain space (*.gov.in / *.nic.in)' };
   const hit = OFFICIAL.find((o) => d === o.domain || d.endsWith('.' + o.domain));
   return hit ? { official: true, service: hit.service } : { official: false, service: null };
+}
+
+function dangerousAttachments(text) {
+  return [...String(text || '').matchAll(/[\w-]+\.(?:zip|rar|7z|exe|scr|msi|bat|iso)\b/gi)]
+    .map((m) => m[0]).filter((v, i, a) => a.indexOf(v) === i).slice(0, 5);
 }
 
 function apkFiles(text) {
@@ -74,12 +89,17 @@ function verifyOfficialChannel(text) {
     .map(({ key, label, official, advice }) => ({ key, label, official, advice }));
   const domains = ind.domains.map((d) => ({ domain: d, ...isOfficialDomain(d) }));
   const apks = apkFiles(t);
+  const attachments = dangerousAttachments(t);
   const unofficial = domains.filter((d) => !d.official);
   const findings = [];
   let impersonationRisk = 0;
   if (claims.length && apks.length) {
     impersonationRisk = Math.max(impersonationRisk, 90);
     findings.push(`Government/bank claim (${claims.map((c) => c.label).join(', ')}) arrived with an APK file (${apks.join(', ')}) — official services never send app files in messages. This is the OTP-stealing malware pattern.`);
+  }
+  if (claims.length && attachments.length) {
+    impersonationRisk = Math.max(impersonationRisk, 90);
+    findings.push(`Government/bank claim (${claims.map((c) => c.label).join(', ')}) arrived with a dangerous attachment (${attachments.join(', ')}) — regulators never send ZIP/executable statements in messages. Do not open or extract it.`);
   }
   if (claims.length && unofficial.length) {
     impersonationRisk = Math.max(impersonationRisk, 80);
@@ -88,12 +108,12 @@ function verifyOfficialChannel(text) {
   if (claims.length && domains.length && !unofficial.length) {
     findings.push('Links in this message point to official government/bank domains. Still type the address yourself instead of tapping the link, and never enter OTP/PIN from a message.');
   }
-  if (claims.length && !domains.length && !apks.length) {
+  if (claims.length && !domains.length && !apks.length && !attachments.length) {
     impersonationRisk = Math.max(impersonationRisk, 35);
     findings.push(`Message makes a ${claims.map((c) => c.label).join(', ')} claim with no official link to verify. Verify only through the official channel named below — do not act on the message itself.`);
   }
   return {
-    claims, domains, apkFiles: apks, impersonationRisk,
+    claims, domains, apkFiles: apks, dangerousAttachments: attachments, impersonationRisk,
     verdict: impersonationRisk >= 70 ? 'impersonation-likely'
       : impersonationRisk >= 30 ? 'unverified-claim' : 'no-gov-claim',
     findings,
@@ -102,4 +122,4 @@ function verifyOfficialChannel(text) {
   };
 }
 
-module.exports = { verifyOfficialChannel, isOfficialDomain, apkFiles, OFFICIAL, CLAIMS };
+module.exports = { verifyOfficialChannel, isOfficialDomain, apkFiles, dangerousAttachments, OFFICIAL, CLAIMS };
