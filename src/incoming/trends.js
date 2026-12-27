@@ -1,5 +1,8 @@
 'use strict';
-// Netra v6.1 — 2026 scam-trend detectors (v4-v6 + 26-Dec-2026 research) (research-backed, see README sources).
+// Netra v6.2 — 2026 scam-trend detectors (v4-v6 + 27-Dec-2026 research) (research-backed, see README sources).
+// 27-Dec add: TN Cyber Crime Wing BGMI gaming-ID sale warning (1 Dec 2026),
+// AI voice-clone family-emergency warning (TN, 16 Dec 2026), CERT-In
+// CIAD-2026-0062 beneficiary/approval-record payment fraud (20 Nov 2026).
 // Rising vectors in India/TN 2025-26 that v3 script markers missed:
 //  1. APK malware lures on WhatsApp (wedding invite / RTO e-challan / PM-Kisan /
 //     KYC app / reward-points) — installs SMS/OTP-stealing malware.
@@ -21,7 +24,7 @@ const TRENDS = [
     advice: '⚠️ Never rent out your bank account — that is money laundering, and the account owner is the one the police will catch. Refuse, however attractive the commission.',
     collect: 'commission %, which bank, whether an account kit is requested, who the senior is, how payment is made' },
   { key: 'deepfake_family', label: 'Family-emergency / voice-clone impersonation',
-    re: /(amma|appa|mummy|papa).{0,40}(trouble|accident|hospital|police|kidnap|emergency|panam|money|urgent)|new number.*save|en (new|pudhu) number|phone (lost|broken|tholanj)|voice note.*emergency|son.*accident.*money|daughter.*hospital.*pay/i,
+    re: /(amma|appa|mummy|papa).{0,40}(trouble|accident|hospital|police|kidnap|emergency|panam|money|urgent)|new number.*save|en (new|pudhu) number|phone (lost|broken|tholanj)|voice note.*emergency|son.*accident.*money|daughter.*hospital.*pay|(son|daughter|amma|appa).{0,50}(unknown number|new number).{0,50}(money|urgent|help)|do not tell (anyone|amma|appa).{0,40}(money|transfer|pay)|voice.{0,30}(sounds like|clone).{0,40}(money|urgent)/i,
     points: 30,
     advice: '⚠️ Even if the voice sounds like family, call the old number to confirm. AI voice cloning is easy now. Never send money without confirming.',
     collect: 'claimed relation, new number, amount requested, where to send it, whether they will video-call' },
@@ -75,6 +78,16 @@ const TRENDS = [
     points: 40,
     advice: '⚠️ Stop paying. A small first "profit" then a fee/tax to withdraw is the fake-trading trap — investment scams are the largest loss category in India. The balance on their app may not exist. Screenshot everything, call 1930, and tell your bank about each transfer.',
     collect: 'app/group name, admin handle/number, beneficiary accounts per transfer, amounts + UTRs, withdrawal-fee demand' },
+  { key: 'gaming_id_sale', label: 'Gaming ID / UC sale scam (BGMI-type)',
+    re: /(bgmi|pubg|free ?fire).{0,50}(id|account|uc|skin).{0,40}(sale|sell|cheap|price|buy)|(id|account) for sale.{0,40}(bgmi|pubg|free ?fire|gaming)|gaming id.{0,30}(sale|sell)|uc (cheap|sale|discount).{0,30}(pay|upi)/i,
+    points: 35,
+    advice: '⚠️ TN Cyber Crime Wing warning (1 Dec 2026): fake BGMI ID sale ads on Instagram take payment, then the seller disappears without delivering the ID. Do not pay in advance to a DM seller.',
+    collect: 'seller handle, profile link, UPI ID, amount, chat screenshots' },
+  { key: 'beneficiary_change', label: 'Beneficiary / vendor account-change fraud',
+    re: /(beneficiary|vendor|supplier).{0,50}(bank )?(account|details).{0,30}(changed|change|updated|update|new)|(update|change).{0,30}(beneficiary|vendor|payee).{0,30}(account|details)|pay (to )?(this|the) new account.{0,40}(vendor|invoice|payment)|account details (have )?changed.{0,40}(pay|payment|invoice)/i,
+    points: 40,
+    advice: '⚠️ CERT-In CIAD-2026-0062: attackers alter beneficiary/approval records so the real payment system pays the wrong account. Hold the payment and verify the change by calling the vendor on the number from the original contract — never a number in the request.',
+    collect: 'old vs new account/IFSC, who requested the change, approval trail, vendor contact used for verification' },
   { key: 'usdt_layering', label: 'Crypto / USDT conversion layering',
     re: /usdt|binance wallet|convert.*crypto|dollar.*convert.*transfer|crypto.*wallet address/i,
     points: 15,

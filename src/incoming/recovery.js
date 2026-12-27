@@ -1,5 +1,5 @@
 'use strict';
-// Netra v6.1 — victim recovery plan (what to do next, in order).
+// Netra v6.2 — victim recovery plan (what to do next, in order).
 // Research 26 Dec 2026: investment scams are the largest loss category
 // (~76% of 2025 losses, Home Ministry data reported Feb 2026; TN among the
 // highest-loss states); TN police advise complaint within 24 hours on 1930
@@ -46,6 +46,12 @@ function recoveryPlan({ text = '', hoursSinceLoss = null, amountInr = null } = {
   if (keys.has('boss_scam_zip') || gov.dangerousAttachments.length)
     add('P0', 'Do not open the ZIP; verify the "boss" out-of-band',
       'Do not extract/open the attachment. Call the claimed boss/regulator on a known official number. If finance already paid, treat as golden-hour fraud below.');
+  if (keys.has('deepfake_family'))
+    add('P0', 'Call family back on the saved number', 'A familiar voice from an unknown number may be an AI voice clone (TN Cyber Crime Wing, 16 Dec 2026). Hang up, call the saved number, and use a family code word before any transfer.');
+  if (keys.has('gaming_id_sale'))
+    add('P1', 'Report the gaming-ID seller', 'Screenshot the Instagram handle, chat and UPI reference; report the handle on the platform and give the UPI ID to 1930/bank. Do not pay more to "unlock" delivery.');
+  if (keys.has('beneficiary_change'))
+    add('P0', 'Hold further vendor payments and audit payee changes', 'Freeze the changed beneficiary, verify with the vendor on the contract number, and review recent beneficiary/approval changes with a second approver (CERT-In CIAD-2026-0062).');
   add('P0', 'Call 1930 now',
     'National cybercrime helpline. Give victim account, date-time, amount, UTR/reference and beneficiary UPI/account for each transfer; ask for acknowledgement number and freeze status per account.');
   add('P0', 'Tell the bank(s) that sent the money',

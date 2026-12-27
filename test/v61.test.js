@@ -48,5 +48,5 @@ test('v6.1 wiring: server endpoints + UI recovery + version', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   assert.ok(server.includes('/api/recovery') && server.includes('recoveryPlan'));
   assert.ok(app.includes('recovery plan'));
-  assert.equal(pkg.version, '6.1.0');
+  assert.equal(pkg.version, '6.2.0');
 });

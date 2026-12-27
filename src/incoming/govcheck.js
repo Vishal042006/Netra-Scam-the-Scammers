@@ -1,5 +1,5 @@
 'use strict';
-// Netra v6.1 — official-channel verifier (government / bank impersonation).
+// Netra v6.2 — official-channel verifier (government / bank impersonation).
 // Dec-2026 research: fake e-challan/RTO APK + look-alike Parivahan sites
 // (CERT-In Mar-2026 alert; ~Rs133cr APK-lure losses in 2026, MHA via PIB),
 // TRAI/courier digital-arrest hooks, PM-Kisan/KYC lures. Rule that citizens
@@ -41,6 +41,10 @@ const CLAIMS = [
     re: /kyc.*(pending|expire|update|block)|account.*(blocked|freeze|suspend).*(kyc|verify)|bank.*kyc.*(link|app|immediately)/i,
     official: 'your bank branch / official bank app',
     advice: 'Banks never ask for KYC through a message link or APK. Open your official bank app or visit the branch; never share OTP/PIN.' },
+  { key: 'bank_service', label: 'Bank service / reward-points / app claim',
+    re: /bank.{0,40}(reward points|points expire|app update|verify account|net ?banking.*(link|login))|reward points.{0,40}(expire|redeem|bank)/i,
+    official: 'your bank app / *.bank.in site typed by you (service calls come from 1600-series numbers)',
+    advice: 'Real bank sites end in .bank.in and bank service/transactional calls come from the 1600 number series. A reward-points or app-update message linking elsewhere, or sending an APK, is phishing — open the official bank app yourself.' },
   { key: 'digital_arrest', label: 'Police / CBI / customs digital-arrest claim',
     re: /digital arrest|cbi\b|narcotics|customs.*(parcel|seized)|police.*(video call|arrest warrant)|money laundering.*(account|aadhaar)/i,
     official: '1930 / cybercrime.gov.in',
@@ -66,6 +70,7 @@ const CLAIMS = [
 function isOfficialDomain(domain) {
   const d = String(domain || '').toLowerCase().replace(/^www\./, '');
   if (/(^|\.)gov\.in$|(^|\.)nic\.in$/.test(d)) return { official: true, service: 'Government of India domain space (*.gov.in / *.nic.in)' };
+  if (/(^|\.)bank\.in$/.test(d)) return { official: true, service: 'Indian bank domain space (*.bank.in, RBI-mandated)' };
   const hit = OFFICIAL.find((o) => d === o.domain || d.endsWith('.' + o.domain));
   return hit ? { official: true, service: hit.service } : { official: false, service: null };
 }
