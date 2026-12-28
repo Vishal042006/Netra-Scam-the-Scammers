@@ -83,10 +83,10 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   const p = url.pathname;
   try {
-    if (p === '/api/health') return send(res, 200, { status: 'ok', app: 'netra', version: '6.2.0', mode: 'human-spy+training-loop+nb-spam+12-voices+twilio-signed-webhooks+mobile-pwa+govcheck+golden-hour-freeze+ghostpairing+boss-scam-zip+investment-trap+recovery-plan+gaming-id+voice-clone-callback+beneficiary-change+bank-in+verify-before-pay',
+    if (p === '/api/health') return send(res, 200, { status: 'ok', app: 'netra', version: '6.3.0', mode: 'human-spy+training-loop+nb-spam+12-voices+twilio-signed-webhooks+mobile-pwa+govcheck+golden-hour-freeze+ghostpairing+boss-scam-zip+investment-trap+recovery-plan+gaming-id+voice-clone-callback+beneficiary-change+bank-in+verify-before-pay+digital-arrest-senior+merchant-collect+rbi-compensation',
       autoEngage: autoEngageEnabled(), engine: engineStatus() });
     if (p === '/api/engine') return send(res, 200, engineStatus());
-    if (p === '/api/status') return send(res, 200, { version: '6.2.0', engine: engineStatus(),
+    if (p === '/api/status') return send(res, 200, { version: '6.3.0', engine: engineStatus(),
       connectors: connectorStatus(), telephony: telephonyStatus(),
       feed: state ? { generatedAt: state.generatedAt, feedStatus: state.feedStatus, stats: state.stats } : null });
 
@@ -321,17 +321,17 @@ const server = http.createServer(async (req, res) => {
     }
     // v4: research-backed trend catalogue + live feed cross-check + money trail
     if (p === '/api/trends') return send(res, 200, { trends: trendCatalogue(),
-      note: 'Dec-2026 research: APK malware (26,268 complaints / ~Rs133cr in 2026, I4C crackdown), courier/customs + TRAI digital-arrest hooks, loan-app harassment, remote-access care, mule recruitment, deepfake family, UPI collect, USDT layering; 26-Dec add: GhostPairing WhatsApp hijack (CERT-In CIAD-2025-0055, 19 Dec), I4C Boss-Scam ZIP, fake-trading withdrawal-fee trap (investment = largest loss category); 27-Dec add: TN BGMI gaming-ID sale (1 Dec), AI voice-clone family emergency (TN 16 Dec), CERT-In CIAD-2026-0062 beneficiary-change payment fraud, .bank.in/1600-series bank verification.' });
+      note: 'Dec-2026 research: APK malware (26,268 complaints / ~Rs133cr in 2026, I4C crackdown), courier/customs + TRAI digital-arrest hooks, loan-app harassment, remote-access care, mule recruitment, deepfake family, UPI collect, USDT layering; 26-Dec add: GhostPairing WhatsApp hijack (CERT-In CIAD-2025-0055, 19 Dec), I4C Boss-Scam ZIP, fake-trading withdrawal-fee trap (investment = largest loss category); 27-Dec add: TN BGMI gaming-ID sale (1 Dec), AI voice-clone family emergency (TN 16 Dec), CERT-In CIAD-2026-0062 beneficiary-change payment fraud, .bank.in/1600-series bank verification; 28-Dec add: Tiruchy senior digital arrest Rs7.6cr/2026 (Signal switch, forged warrant), merchant-style collect/QR refund shift after NPCI P2P-collect end, fake QR stickers, RBI 1-Jan-2027 compensation rules in recovery plan.' });
     if (p === '/api/check' && req.method === 'POST') {
       const b = await readBody(req);
       const feedCheck = await checkText(b.text || '');
       return send(res, 200, { feedCheck, govCheck: verifyOfficialChannel(b.text || ''),
         muleSignals: muleSignals(b.text || ''), trends: detectTrends(b.text || ''),
-        recovery: recoveryPlan({ text: b.text || '', hoursSinceLoss: b.hoursSinceLoss ?? null, amountInr: b.amountInr ?? null }), verifyBeforePay: verifyBeforePay(b.text || '') });
+        recovery: recoveryPlan({ text: b.text || '', hoursSinceLoss: b.hoursSinceLoss ?? null, amountInr: b.amountInr ?? null, transactionDate: b.transactionDate ?? null }), verifyBeforePay: verifyBeforePay(b.text || '') });
     }
     if (p === '/api/recovery' && req.method === 'POST') {
       const b = await readBody(req);
-      const plan = recoveryPlan({ text: b.text || '', hoursSinceLoss: b.hoursSinceLoss ?? null, amountInr: b.amountInr ?? null });
+      const plan = recoveryPlan({ text: b.text || '', hoursSinceLoss: b.hoursSinceLoss ?? null, amountInr: b.amountInr ?? null, transactionDate: b.transactionDate ?? null });
       audit('recovery-plan', `urgency=${plan.urgency.tier} patterns=${plan.patterns.map((x) => x.key).join(',') || 'none'}`);
       return send(res, 200, plan);
     }

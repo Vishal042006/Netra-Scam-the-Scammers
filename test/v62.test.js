@@ -55,5 +55,5 @@ test('v6.2 wiring: endpoint + check/rescue + UI + version', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   assert.ok(server.includes('/api/verify-before-pay') && server.includes('verifyBeforePay'));
   assert.ok(app.includes('Verify before you pay'));
-  assert.equal(pkg.version, '6.2.0');
+  assert.ok(['6.2.0','6.3.0'].includes(pkg.version));
 });

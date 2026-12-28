@@ -1,5 +1,10 @@
 'use strict';
-// Netra v6.2 — 2026 scam-trend detectors (v4-v6 + 27-Dec-2026 research) (research-backed, see README sources).
+// Netra v6.3 — 2026 scam-trend detectors (v4-v6.2 + 28-Dec-2026 research).
+// 28-Dec add: Tiruchy senior-citizen digital arrest (Rs7.6cr in 2026, Tamil-first,
+// forged warrant/Aadhaar on video, moved to Signal, week-long grooming — NIE
+// 28 Dec 2026); NPCI ended person-to-person UPI collect requests 1 Oct 2025, so
+// gangs shifted to merchant-style collect/QR/payment-link refunds (Business
+// Standard 24 Dec 2026); fake QR stickers pasted over shop QR codes (same).
 // 27-Dec add: TN Cyber Crime Wing BGMI gaming-ID sale warning (1 Dec 2026),
 // AI voice-clone family-emergency warning (TN, 16 Dec 2026), CERT-In
 // CIAD-2026-0062 beneficiary/approval-record payment fraud (20 Nov 2026).
@@ -88,6 +93,21 @@ const TRENDS = [
     points: 40,
     advice: '⚠️ CERT-In CIAD-2026-0062: attackers alter beneficiary/approval records so the real payment system pays the wrong account. Hold the payment and verify the change by calling the vendor on the number from the original contract — never a number in the request.',
     collect: 'old vs new account/IFSC, who requested the change, approval trail, vendor contact used for verification' },
+  { key: 'digital_arrest_senior', label: 'Digital arrest — senior-citizen grooming (Signal switch / forged warrant)',
+    re: /digital arrest|move (to|this to) signal|signal app.{0,40}(investigation|officer|police|case)|install signal.{0,40}(police|officer|investigation)|(arrest warrant|aadhaar card).{0,40}(video call|shown|screen)|stay on (the )?(video )?call.{0,40}(surveillance|investigation|do not disconnect)|do not tell (your )?(family|wife|husband|son|daughter).{0,50}(investigation|arrest|case|police)|retired.{0,60}(money laundering|drugs|human trafficking).{0,60}(officer|police|video)/i,
+    points: 50,
+    advice: '⚠️ No police, CBI, ED or court arrests anyone over a video call, and no real officer moves you to Signal or shows a warrant on screen. Tiruchy seniors lost Rs7.6 crore to this in 2026. Hang up, tell a family member, call 1930.',
+    collect: 'claimed agency/officer, app they moved you to, documents shown on video, days in contact, secrecy demand' },
+  { key: 'merchant_collect_refund', label: 'Merchant-style collect / QR / payment-link refund fraud',
+    re: /(refund|cashback|reward).{0,60}(approve|accept).{0,40}(request|payment)|approve.{0,40}(refund|cashback).{0,30}(pin|request)|(refund|cashback).{0,50}(scan|qr code|payment link).{0,40}(receive|claim|credit)|payment link.{0,40}(refund|cashback|receive money)|merchant request.{0,40}(refund|receive)/i,
+    points: 40,
+    advice: '⚠️ NPCI stopped person-to-person collect requests on 1 Oct 2025 — gangs now send merchant-style requests, QR codes and payment links dressed as refunds/cashback. Receiving money never needs a PIN, QR scan or approval; approving pays them.',
+    collect: 'request type (collect/QR/link), amount, UPI ID shown, claimed refund source, seller/buyer handle' },
+  { key: 'fake_qr_sticker', label: 'Fake QR sticker over shop QR code',
+    re: /(sticker|pasted|stuck).{0,40}(over|on).{0,30}(qr|upi)|(qr|upi).{0,40}(sticker|changed|replaced|different name)|scan.{0,30}shop qr.{0,50}(different|personal|unknown) name|payment (went|going) to.{0,40}(different|unknown|personal) (name|account).{0,40}qr/i,
+    points: 35,
+    advice: '⚠️ A sticker pasted over a shop QR sends customer money to the fraudster. Shopkeepers: check the QR daily and confirm the payee name matches your shop before handing over goods.',
+    collect: 'shop location, name shown on scan, photo of QR/sticker, when first noticed, amounts diverted' },
   { key: 'usdt_layering', label: 'Crypto / USDT conversion layering',
     re: /usdt|binance wallet|convert.*crypto|dollar.*convert.*transfer|crypto.*wallet address/i,
     points: 15,

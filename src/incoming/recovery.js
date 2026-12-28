@@ -1,5 +1,5 @@
 'use strict';
-// Netra v6.2 — victim recovery plan (what to do next, in order).
+// Netra v6.3 — victim recovery plan (what to do next, in order).
 // Research 26 Dec 2026: investment scams are the largest loss category
 // (~76% of 2025 losses, Home Ministry data reported Feb 2026; TN among the
 // highest-loss states); TN police advise complaint within 24 hours on 1930
@@ -25,7 +25,35 @@ function urgency(hours) {
 // recoveryPlan({ text, hoursSinceLoss, amountInr })
 // text is the message the citizen received (optional); hours/amount are
 // citizen-stated, labelled as such, never treated as verified loss.
-function recoveryPlan({ text = '', hoursSinceLoss = null, amountInr = null } = {}) {
+// RBI revised customer-liability directions reported to apply to transactions
+// on/after 1 Jan 2027: one-time compensation of 85% of net loss up to
+// Rs25,000 for losses up to Rs50,000; reporting within 5 days = zero
+// liability for third-party breaches (Business Standard, 24 Dec 2026).
+// Reported rules only — bank/officer verifies eligibility; Netra promises
+// no compensation. Citizen-stated amount/date, never verified loss.
+function rbiCompensation({ amountInr = null, hoursSinceLoss = null, transactionDate = null } = {}) {
+  const amt = amountInr === null || amountInr === undefined ? null : Number(amountInr);
+  const hrs = hoursSinceLoss === null || hoursSinceLoss === undefined ? null : Number(hoursSinceLoss);
+  const when = transactionDate ? new Date(transactionDate) : null;
+  const rulesApply = when && !Number.isNaN(when.getTime()) ? when >= new Date('2027-01-01T00:00:00+05:30') : null;
+  const within5Days = hrs === null || Number.isNaN(hrs) ? null : hrs <= 120;
+  let estimateInr = null;
+  if (rulesApply && amt !== null && !Number.isNaN(amt) && amt > 0 && amt <= 50000)
+    estimateInr = Math.min(Math.round(amt * 0.85), 25000);
+  return {
+    source: 'RBI revised customer-liability directions as reported 24 Dec 2026 (transactions on/after 1 Jan 2027)',
+    rulesApply, within5Days, estimateInr,
+    note: rulesApply === false
+      ? 'Transaction predates 1 Jan 2027, so the reported new compensation may not apply — bank dispute and 1930 freeze still matter.'
+      : rulesApply === null
+        ? 'Transaction date not given — if it is on/after 1 Jan 2027, reported one-time compensation is 85% of loss up to Rs25,000 for losses up to Rs50,000; reporting within 5 days matters. Bank verifies.'
+        : estimateInr !== null
+          ? 'Reported one-time compensation estimate: 85% of citizen-stated loss, capped at Rs25,000. Bank verifies eligibility — not a promise.'
+          : 'Loss above Rs50,000 or amount not given — reported small-fraud compensation cap may not cover it; bank verifies what applies.',
+  };
+}
+
+function recoveryPlan({ text = '', hoursSinceLoss = null, amountInr = null, transactionDate = null } = {}) {
   const trends = detectTrends(text);
   const gov = verifyOfficialChannel(text);
   const keys = new Set(trends.map((t) => t.key));
@@ -56,6 +84,12 @@ function recoveryPlan({ text = '', hoursSinceLoss = null, amountInr = null } = {
     'National cybercrime helpline. Give victim account, date-time, amount, UTR/reference and beneficiary UPI/account for each transfer; ask for acknowledgement number and freeze status per account.');
   add('P0', 'Tell the bank(s) that sent the money',
     'Ask for a fraud dispute / hold request on each transaction and note the reference. Banks act on their own rules — officer/citizen verifies what applies; Netra promises no refund.');
+  if (keys.has('digital_arrest_senior'))
+    add('P0', 'Tell a family member now — secrecy is the weapon', 'Digital-arrest gangs groom seniors for days, show forged warrants/Aadhaar on video and move victims to Signal (Tiruchy: Rs7.6 crore lost in 2026). No agency arrests over video call. Preserve the Signal number/chat before blocking.');
+  if (keys.has('merchant_collect_refund') || keys.has('fake_qr_sticker'))
+    add('P1', 'Screenshot the collect request / QR payee name', 'NPCI ended person-to-person collect requests on 1 Oct 2025; merchant-style requests, QR codes and payment links are the new refund lure. Save the UPI ID and name shown — the bank/1930 needs them for the freeze.');
+  const rbi = rbiCompensation({ amountInr, hoursSinceLoss, transactionDate });
+  add('P1', 'Ask the bank about RBI liability/compensation rules', rbi.note + (rbi.within5Days ? ' You are inside the reported 5-day reporting window — file the written dispute today and keep the acknowledgement.' : ''));
   add('P1', 'File at cybercrime.gov.in',
     'Attach screenshots/message exports with timestamps, beneficiary details, UTRs and the 1930 acknowledgement. Keep originals unchanged.');
   add('P1', 'Report the suspect number on Chakshu',
@@ -79,6 +113,7 @@ function recoveryPlan({ text = '', hoursSinceLoss = null, amountInr = null } = {
     },
     patterns: trends.map((t) => ({ key: t.key, label: t.label, collect: t.collect })),
     govVerdict: gov.verdict,
+    rbiCompensation: rbi,
     steps,
     neverDo: ['Never share OTP/PIN/password with anyone claiming to recover money',
       'Never pay a "recovery agent" / withdrawal fee / tax to release funds',
@@ -90,4 +125,4 @@ function recoveryPlan({ text = '', hoursSinceLoss = null, amountInr = null } = {
   return plan;
 }
 
-module.exports = { recoveryPlan, urgency };
+module.exports = { recoveryPlan, urgency, rbiCompensation };

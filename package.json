@@ -1,7 +1,7 @@
 {
   "name": "netra",
-  "version": "6.2.0",
-  "description": "Netra \u2014 Scam the Scammers. Human-like AI spy: 12 voice personas, NB spam model trained on organic UCI SMS, 72-scenario eval loop, officer-approved engagement, signed Twilio webhooks, network trace, official-channel govcheck, golden-hour freeze packet, GhostPairing/Boss-Scam/investment-trap/gaming-ID/beneficiary-change detectors, victim recovery plan, verify-before-pay callback protocol, .bank.in check, phone-optimised PWA.",
+  "version": "6.3.0",
+  "description": "Netra \u2014 Scam the Scammers. Human-like AI spy: 12 voice personas, NB spam model trained on organic UCI SMS, 72-scenario eval loop, officer-approved engagement, signed Twilio webhooks, network trace, official-channel govcheck, golden-hour freeze packet, GhostPairing/Boss-Scam/investment-trap/gaming-ID/beneficiary-change/senior-digital-arrest/merchant-collect-refund/fake-QR-sticker detectors, RBI 2027 compensation estimator, victim recovery plan, verify-before-pay callback protocol, .bank.in check, phone-optimised PWA.",
   "main": "server.js",
   "type": "commonjs",
   "license": "MIT",

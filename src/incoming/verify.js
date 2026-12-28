@@ -1,5 +1,5 @@
 'use strict';
-// Netra v6.2 — verify-before-pay callback protocol.
+// Netra v6.3 — verify-before-pay callback protocol.
 // Research 27 Dec 2026: TN Cyber Crime Wing warned 16 Dec 2026 about AI
 // voice-clone calls sounding like a son/daughter asking urgent money from an
 // unknown number (advice: hang up, call back on the saved number); TN Police /
@@ -46,6 +46,23 @@ const PROTOCOLS = {
       'Do not pay in advance to an Instagram/DM seller — TN Cyber Crime Wing (1 Dec 2026): sellers vanish after payment, no ID delivered.',
       'Account trading also risks a permanent game ban; there is no safe escrow in a DM deal.',
       'If you already paid, screenshot the handle, chat and UPI reference, then call 1930 and report the handle on the platform.',
+    ],
+  },
+  digital_arrest_senior: {
+    scenario: 'Digital arrest / officer on video call demanding secrecy',
+    steps: [
+      'Hang up. No police, CBI, ED, customs or judge arrests anyone over a video call — Tiruchy seniors lost Rs7.6 crore to this in 2026.',
+      'Tell a family member immediately. The secrecy demand and the move to Signal are the gang\u2019s control tools, not investigation procedure.',
+      'Do not transfer to any "verification" or "safe custody" account. Real agencies never ask for that.',
+      'Call 1930 and the local police station on a number you find yourself; preserve the caller number and any documents shown.',
+    ],
+  },
+  merchant_collect_refund: {
+    scenario: 'Refund / cashback collect request, QR or payment link',
+    steps: [
+      'Do not approve, scan or enter a PIN. Receiving money never requires any of these — approving a request pays the sender.',
+      'NPCI stopped person-to-person collect requests on 1 Oct 2025; a "refund" request today is merchant-style fraud or a fake QR/link.',
+      'Check refunds only inside the official app/order page you open yourself, never through a link or QR sent to you.',
     ],
   },
   investment_withdrawal_trap: {
