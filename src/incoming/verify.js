@@ -1,5 +1,5 @@
 'use strict';
-// Netra v6.3 — verify-before-pay callback protocol.
+// Netra v6.4 — verify-before-pay callback protocol.
 // Research 27 Dec 2026: TN Cyber Crime Wing warned 16 Dec 2026 about AI
 // voice-clone calls sounding like a son/daughter asking urgent money from an
 // unknown number (advice: hang up, call back on the saved number); TN Police /
@@ -63,6 +63,38 @@ const PROTOCOLS = {
       'Do not approve, scan or enter a PIN. Receiving money never requires any of these — approving a request pays the sender.',
       'NPCI stopped person-to-person collect requests on 1 Oct 2025; a "refund" request today is merchant-style fraud or a fake QR/link.',
       'Check refunds only inside the official app/order page you open yourself, never through a link or QR sent to you.',
+    ],
+  },
+  sebi_institutional_impersonation: {
+    scenario: 'Closed stock-tips group / institutional trading account',
+    steps: [
+      'Do not transfer to any third-party/personal account for trading. SEBI (PR 76/2026, 23 Nov 2026): impersonator groups push victims to unauthorised platforms and third-party bank accounts.',
+      'Verify the intermediary registration on sebi.gov.in typed by you, and trade only through your own demat/broker account in your name.',
+      'Free tips plus a special app or IPO quota guarantee is the lure — screenshot the group/admin before leaving.',
+    ],
+  },
+  fake_temple_booking: {
+    scenario: 'Temple room / darshan booking or refund link',
+    steps: [
+      'Book only on the official temple/trust website you type yourself — not a search-ad, WhatsApp number or look-alike domain.',
+      'A refund never needs a link, QR scan or PIN. Check status inside the official booking account only.',
+      'If you paid a fake site, save the domain, UPI ID and UTR and call 1930 immediately.',
+    ],
+  },
+  romance_gift_parcel: {
+    scenario: 'Online friend gift parcel / customs clearance fee',
+    steps: [
+      'Stop paying clearance/customs fees. A gift parcel from abroad followed by a customs demand is a documented fraud script.',
+      'Real customs duty is assessed through official channels, never UPI to a personal account over WhatsApp.',
+      'Preserve the profile, chat and every UTR; tell a family member and call 1930.',
+    ],
+  },
+  prepaid_task_escalation: {
+    scenario: 'Prepaid task / part-time job deposit',
+    steps: [
+      'Stop depositing. Small like/review earnings followed by prepaid tasks is an escalation ladder, not a job.',
+      'A genuine employer pays you; it never requires a deposit, recharge or security fee to unlock commission.',
+      'Screenshot the group, admin and deposits, then call 1930 — do not pay a final amount to withdraw.',
     ],
   },
   investment_withdrawal_trap: {

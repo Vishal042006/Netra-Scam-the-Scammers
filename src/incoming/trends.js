@@ -1,5 +1,11 @@
 'use strict';
-// Netra v6.3 — 2026 scam-trend detectors (v4-v6.2 + 28-Dec-2026 research).
+// Netra v6.4 — 2026 scam-trend detectors (v4-v6.3 + 29-Dec-2026 research).
+// 29-Dec add: SEBI PR 76/2026 (23 Nov 2026) closed groups impersonating
+// SEBI-registered intermediaries, fake institutional trading accounts,
+// third-party bank accounts; Dec-2026 cases: fake Tirumala room-booking
+// site + refund link (Rs1.86L), London gift-parcel + fake customs officer
+// (Ahmedabad Rs6.44L, 2 Dec 2026), prepaid task escalation after small
+// like/review payments (MHA/NCRP pattern).
 // 28-Dec add: Tiruchy senior-citizen digital arrest (Rs7.6cr in 2026, Tamil-first,
 // forged warrant/Aadhaar on video, moved to Signal, week-long grooming — NIE
 // 28 Dec 2026); NPCI ended person-to-person UPI collect requests 1 Oct 2025, so
@@ -108,6 +114,26 @@ const TRENDS = [
     points: 35,
     advice: '⚠️ A sticker pasted over a shop QR sends customer money to the fraudster. Shopkeepers: check the QR daily and confirm the payee name matches your shop before handing over goods.',
     collect: 'shop location, name shown on scan, photo of QR/sticker, when first noticed, amounts diverted' },
+  { key: 'sebi_institutional_impersonation', label: 'SEBI-intermediary impersonation / fake institutional trading account',
+    re: /institutional (trading )?account|sebi[- ]registered.{0,50}(group|tips|trading|join)|(closed|private|vip) (whatsapp |telegram )?group.{0,60}(stock tips|trading|sebi|broker)|free stock tips.{0,60}(app|account|deposit|group)|transfer.{0,40}third[- ]party (bank )?account.{0,40}(trading|investment|stock)|ipo quota.{0,40}(guaranteed|allotment|deposit)/i,
+    points: 45,
+    advice: '\u26a0\ufe0f SEBI warned 23 Nov 2026 (PR 76/2026): closed social-media groups impersonate SEBI-registered intermediaries, give free tips, then push you to unauthorised platforms and third-party bank accounts. A real broker never takes trading money into a personal/third-party account. Check registration on sebi.gov.in yourself.',
+    collect: 'group name/admin handle, claimed SEBI registration no., app name, third-party beneficiary account/UPI, tip screenshots' },
+  { key: 'fake_temple_booking', label: 'Fake temple / darshan / room booking site + refund link',
+    re: /(tirumala|tirupati|ttd|temple|darshan|vaishno devi|shirdi|sabarimala).{0,60}(room booking|booking|darshan ticket|seva).{0,60}(link|pay|refund|upi|whatsapp)|(room|darshan|temple) booking.{0,50}(refund link|pay now|upi id|whatsapp number)/i,
+    points: 40,
+    advice: '\u26a0\ufe0f Fake temple booking sites take room/darshan money, then send a "refund link" that drains more (Dec 2026 Tirumala case: Rs1.86 lakh). Book only on the official temple/trust site you type yourself; a refund never needs a link, QR or PIN.',
+    collect: 'booking site domain, WhatsApp number, UPI ID, refund-link domain, amount + UTR' },
+  { key: 'romance_gift_parcel', label: 'Romance / gift-parcel from abroad + customs fee',
+    re: /(gift|parcel|package).{0,50}(london|uk|usa|dubai|abroad|foreign).{0,80}(customs|clearance|fee|pay|held)|sending you a (gift|parcel).{0,80}(customs|clearance fee)|customs officer.{0,60}(gift|parcel).{0,40}(fee|pay|clearance)|met (online|on facebook|on instagram).{0,80}(gift|parcel|customs)/i,
+    points: 40,
+    advice: '\u26a0\ufe0f A new online friend sending a "gift parcel from London" then a customs officer demanding clearance fee is a known fraud (Ahmedabad, 2 Dec 2026: Rs6.44 lakh). Real customs does not collect fees over WhatsApp/UPI to personal accounts. Stop paying.',
+    collect: 'sender profile/handle, claimed country, customs caller number, fee amounts, beneficiary UPI/account' },
+  { key: 'prepaid_task_escalation', label: 'Prepaid task / part-time job deposit escalation',
+    re: /(like|review|rating) (videos|posts|hotels).{0,60}(earn|payment|commission)|prepaid task|task.{0,40}(deposit|recharge).{0,50}(earn|commission|withdraw|unlock)|part[- ]time job.{0,60}(deposit|prepaid|recharge|security fee)|complete (the )?task.{0,50}(deposit|pay).{0,40}(next|bigger|commission)/i,
+    points: 40,
+    advice: '\u26a0\ufe0f Small payments for liking videos/reviews, then "prepaid tasks" needing bigger and bigger deposits, is the task-scam ladder (MHA/NCRP). A real job never asks you to deposit to earn. Stop — the next deposit will be larger and withdrawal will be blocked.',
+    collect: 'task platform/group, admin handle, deposit amounts + UTRs, promised commission, beneficiary accounts' },
   { key: 'usdt_layering', label: 'Crypto / USDT conversion layering',
     re: /usdt|binance wallet|convert.*crypto|dollar.*convert.*transfer|crypto.*wallet address/i,
     points: 15,

@@ -1,5 +1,5 @@
 'use strict';
-// Netra v6.3 — victim recovery plan (what to do next, in order).
+// Netra v6.4 — victim recovery plan (what to do next, in order).
 // Research 26 Dec 2026: investment scams are the largest loss category
 // (~76% of 2025 losses, Home Ministry data reported Feb 2026; TN among the
 // highest-loss states); TN police advise complaint within 24 hours on 1930
@@ -88,6 +88,14 @@ function recoveryPlan({ text = '', hoursSinceLoss = null, amountInr = null, tran
     add('P0', 'Tell a family member now — secrecy is the weapon', 'Digital-arrest gangs groom seniors for days, show forged warrants/Aadhaar on video and move victims to Signal (Tiruchy: Rs7.6 crore lost in 2026). No agency arrests over video call. Preserve the Signal number/chat before blocking.');
   if (keys.has('merchant_collect_refund') || keys.has('fake_qr_sticker'))
     add('P1', 'Screenshot the collect request / QR payee name', 'NPCI ended person-to-person collect requests on 1 Oct 2025; merchant-style requests, QR codes and payment links are the new refund lure. Save the UPI ID and name shown — the bank/1930 needs them for the freeze.');
+  if (keys.has('sebi_institutional_impersonation'))
+    add('P0', 'Stop funding the third-party trading account', 'SEBI PR 76/2026: impersonator groups route money to third-party accounts via fake institutional accounts. List every beneficiary account/UTR for 1930/bank freeze and check the claimed registration on sebi.gov.in.');
+  if (keys.has('fake_temple_booking'))
+    add('P1', 'Save the fake booking domain and refund link', 'Screenshot the site domain, WhatsApp number, UPI ID and refund link without opening the link again. Re-book only on the official temple/trust site; give the domain to 1930 for takedown.');
+  if (keys.has('romance_gift_parcel'))
+    add('P1', 'Preserve the sender profile before blocking', 'Export the chat/profile and customs caller numbers; fees paid to personal UPI/accounts go to 1930/bank with UTRs. Tell a family member — isolation is part of the script.');
+  if (keys.has('prepaid_task_escalation'))
+    add('P0', 'Do not pay the next prepaid task', 'Each deposit is larger and withdrawal stays blocked. Screenshot task levels, admin handle and beneficiary accounts; total every deposit/UTR for the 1930 complaint.');
   const rbi = rbiCompensation({ amountInr, hoursSinceLoss, transactionDate });
   add('P1', 'Ask the bank about RBI liability/compensation rules', rbi.note + (rbi.within5Days ? ' You are inside the reported 5-day reporting window — file the written dispute today and keep the acknowledgement.' : ''));
   add('P1', 'File at cybercrime.gov.in',
