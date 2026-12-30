@@ -1,5 +1,9 @@
 'use strict';
-// Netra v6.4 — victim recovery plan (what to do next, in order).
+// Netra v6.5 — victim recovery plan (what to do next, in order).
+// 30-Dec add: pattern steps for deepfake-celebrity, AI-personalised phishing,
+// fake New Year event, pension life-certificate; I4C Money Restoration +
+// Grievance Redressal portals (Lok Sabha reply, 22 Dec 2026) for frozen-fund
+// release / restricted-account grievance — officer/bank confirms route.
 // Research 26 Dec 2026: investment scams are the largest loss category
 // (~76% of 2025 losses, Home Ministry data reported Feb 2026; TN among the
 // highest-loss states); TN police advise complaint within 24 hours on 1930
@@ -96,10 +100,20 @@ function recoveryPlan({ text = '', hoursSinceLoss = null, amountInr = null, tran
     add('P1', 'Preserve the sender profile before blocking', 'Export the chat/profile and customs caller numbers; fees paid to personal UPI/accounts go to 1930/bank with UTRs. Tell a family member — isolation is part of the script.');
   if (keys.has('prepaid_task_escalation'))
     add('P0', 'Do not pay the next prepaid task', 'Each deposit is larger and withdrawal stays blocked. Screenshot task levels, admin handle and beneficiary accounts; total every deposit/UTR for the 1930 complaint.');
+  if (keys.has('deepfake_celebrity_investment'))
+    add('P1', 'Preserve the deepfake ad before it is removed', 'Save the ad link, landing domain, impersonated person and manager number/chat. I4C warned 27 Dec 2026 about public-figure free-money deepfakes; report the ad on the platform and give every deposit UTR to 1930/bank.');
+  if (keys.has('ai_personalised_phishing'))
+    add('P0', 'Treat personal details in the message as leaked', 'CERT-In 28 Dec 2026: AI phishing personalises using job/service/recent activity. Change passwords from the official app (not the message link), revoke sessions, and warn family that follow-up calls may quote the same details.');
+  if (keys.has('fake_new_year_event'))
+    add('P1', 'Save seller page and pass before it disappears', 'Screenshot seller handle/page, poster, venue claimed, UPI payee name and payment reference, then call the real venue to confirm non-existence for the complaint. Do not pay a QR/link refund — receiving money never needs PIN.');
+  if (keys.has('pension_life_certificate'))
+    add('P0', 'Block pension-account access and warn family about impersonation', 'Call the pension-paying bank on its official number to block/reset access if OTP/details were shared. If face/voice was recorded, warn family/bank that AI impersonation calls may follow and agree a code word.');
   const rbi = rbiCompensation({ amountInr, hoursSinceLoss, transactionDate });
   add('P1', 'Ask the bank about RBI liability/compensation rules', rbi.note + (rbi.within5Days ? ' You are inside the reported 5-day reporting window — file the written dispute today and keep the acknowledgement.' : ''));
   add('P1', 'File at cybercrime.gov.in',
     'Attach screenshots/message exports with timestamps, beneficiary details, UTRs and the 1930 acknowledgement. Keep originals unchanged.');
+  add('P2', 'Ask about I4C Money Restoration / grievance route',
+    'I4C runs a Money Restoration Portal for genuine victims to seek release of frozen funds and a Grievance Redressal Portal if your own account was restricted during a probe (Lok Sabha reply, 22 Dec 2026). Ask 1930/bank/officer for the official route and eligibility — never pay an agent to release frozen money.');
   add('P1', 'Report the suspect number on Chakshu',
     'sancharsaathi.gov.in → Chakshu: report the suspect number/handle so it can be blocked. This is a lead, not proof — officer verifies.');
   add('P1', 'Preserve evidence before blocking',

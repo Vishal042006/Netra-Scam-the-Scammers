@@ -1,5 +1,5 @@
 'use strict';
-// Netra v6.2 — official-channel verifier (government / bank impersonation).
+// Netra v6.5 — official-channel verifier (30-Dec: pension/Jeevan Pramaan claim) (government / bank impersonation).
 // Dec-2026 research: fake e-challan/RTO APK + look-alike Parivahan sites
 // (CERT-In Mar-2026 alert; ~Rs133cr APK-lure losses in 2026, MHA via PIB),
 // TRAI/courier digital-arrest hooks, PM-Kisan/KYC lures. Rule that citizens
@@ -24,6 +24,7 @@ const OFFICIAL = [
   { domain: 'rbi.org.in', service: 'Reserve Bank of India' },
   { domain: 'sebi.gov.in', service: 'SEBI' },
   { domain: 'mca.gov.in', service: 'Ministry of Corporate Affairs' },
+  { domain: 'jeevanpramaan.gov.in', service: 'Jeevan Pramaan (Digital Life Certificate)' },
   { domain: 'sbi.co.in', service: 'State Bank of India' },
   { domain: 'onlinesbi.sbi', service: 'SBI online banking' },
 ];
@@ -61,6 +62,10 @@ const CLAIMS = [
     re: /sebi\b|guaranteed (profit|return)|stock tips?.*(guaranteed|profit)|trading app.*(profit|withdraw)/i,
     official: 'sebi.gov.in (verify registered intermediary yourself)',
     advice: 'SEBI does not run trading groups or guarantee profits. Verify any adviser/app on sebi.gov.in yourself; a withdrawal fee/tax demand is a fraud sign — stop paying and call 1930.' },
+  { key: 'pension_life_certificate', label: 'Pension / Jeevan Pramaan life-certificate claim',
+    re: /jeevan pramaan|life certificate|pension.{0,40}(will stop|stop|update|otp|fee)/i,
+    official: 'jeevanpramaan.gov.in / pension-paying bank or post office',
+    advice: 'Life certificate is given at the paying bank/post office or via jeevanpramaan.gov.in typed by you. No caller needs OTP, Aadhaar details or a fee to keep pension running, and no stranger should record your face/voice.' },
   { key: 'rbi_mca_statement', label: 'RBI / MCA statement-or-notice attachment claim',
     re: /(rbi|reserve bank|mca|ministry of corporate affairs).{0,60}(statement|notice|zip|attachment|update)|(bank statement).{0,40}(zip|attachment|download)/i,
     official: 'rbi.org.in / mca.gov.in (typed by you)',

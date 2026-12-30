@@ -1,5 +1,9 @@
 'use strict';
-// Netra v6.4 — verify-before-pay callback protocol.
+// Netra v6.5 — verify-before-pay callback protocol.
+// Research 30 Dec 2026: CERT-In AI-phishing advisory 28 Dec 2026 (verify via
+// separate channel); I4C deepfake free-money ads 27 Dec 2026; fake New Year
+// passes (Telangana/Karnataka police, Dec 2026); pension-helper face/voice
+// recording for AI impersonation (Telangana, 22-23 Dec 2026).
 // Research 27 Dec 2026: TN Cyber Crime Wing warned 16 Dec 2026 about AI
 // voice-clone calls sounding like a son/daughter asking urgent money from an
 // unknown number (advice: hang up, call back on the saved number); TN Police /
@@ -95,6 +99,38 @@ const PROTOCOLS = {
       'Stop depositing. Small like/review earnings followed by prepaid tasks is an escalation ladder, not a job.',
       'A genuine employer pays you; it never requires a deposit, recharge or security fee to unlock commission.',
       'Screenshot the group, admin and deposits, then call 1930 — do not pay a final amount to withdraw.',
+    ],
+  },
+  deepfake_celebrity_investment: {
+    scenario: 'Deepfake minister/celebrity investment or free-money ad',
+    steps: [
+      'Do not deposit. I4C (27 Dec 2026): manipulated videos of public figures promise free money — the face is imitated, however real it looks.',
+      'Check the claim on PIB / the ministry or SEBI site typed by you. A government-backed platform is never sold through a social-media ad form.',
+      'If a manager calls on WhatsApp after the form, treat that as part of the script; screenshot the ad, landing page and number.',
+    ],
+  },
+  ai_personalised_phishing: {
+    scenario: 'Personalised AI phishing message (knows your job/service)',
+    steps: [
+      'Do nothing inside the message — every button/link in it belongs to the sender (CERT-In, 28 Dec 2026).',
+      'Verify through a separate trusted channel: official app opened by you, saved number, or branch. Not a reply in the same chat.',
+      'Urgency is the warning sign; a genuine bank/service can wait ten minutes while you check. Never share OTP/PIN/password.',
+    ],
+  },
+  fake_new_year_event: {
+    scenario: 'New Year party pass / resort / strangers-party booking',
+    steps: [
+      'Call the venue on the number from its own website/Google Maps — never from the ad — and ask: is this event happening, and who sells tickets?',
+      'Check the seller page age/name changes and the UPI payee name; half-price VIP/couple passes sold only by DM are the documented pattern.',
+      'Do not share photos/ID for a strangers/singles party registration, and never install an APK to download a pass or greeting.',
+    ],
+  },
+  pension_life_certificate: {
+    scenario: 'Pension will stop / life-certificate helper',
+    steps: [
+      'Hang up. Pension/life certificate is never done over a caller\u2019s link, OTP or fee.',
+      'Use only the paying bank/post office or jeevanpramaan.gov.in typed by you (official Jeevan Pramaan face app from Play/App Store).',
+      'Do not let a stranger record your face/voice for pension or app help — short clips are used for AI impersonation.',
     ],
   },
   investment_withdrawal_trap: {

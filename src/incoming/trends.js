@@ -1,5 +1,13 @@
 'use strict';
-// Netra v6.4 — 2026 scam-trend detectors (v4-v6.3 + 29-Dec-2026 research).
+// Netra v6.5 — 2026 scam-trend detectors (v4-v6.4 + 30-Dec-2026 research).
+// 30-Dec add: CERT-In AI-Powered Phishing advisory (28 Dec 2026) — clean,
+// personalised AI messages using job/service/recent activity, verify via a
+// separate channel, urgency is the warning; I4C/PIB (27 Dec 2026) deepfake
+// ads of public figures promising free money (66 lakh+ complaints, ~Rs55,000cr
+// losses in 5 years, NCRB via MeitY); Telangana/Karnataka police Dec-2026 fake
+// New Year passes/resort/singles strangers-party (ad fraud +32% festive);
+// pension/Jeevan Pramaan life-certificate helpers recording face/voice for AI
+// impersonation (Telangana, 22-23 Dec 2026) + pension-will-stop OTP calls.
 // 29-Dec add: SEBI PR 76/2026 (23 Nov 2026) closed groups impersonating
 // SEBI-registered intermediaries, fake institutional trading accounts,
 // third-party bank accounts; Dec-2026 cases: fake Tirumala room-booking
@@ -134,6 +142,26 @@ const TRENDS = [
     points: 40,
     advice: '\u26a0\ufe0f Small payments for liking videos/reviews, then "prepaid tasks" needing bigger and bigger deposits, is the task-scam ladder (MHA/NCRP). A real job never asks you to deposit to earn. Stop — the next deposit will be larger and withdrawal will be blocked.',
     collect: 'task platform/group, admin handle, deposit amounts + UTRs, promised commission, beneficiary accounts' },
+  { key: 'deepfake_celebrity_investment', label: 'Deepfake celebrity/minister investment or free-money ad',
+    re: /(finance minister|prime minister|chief minister|celebrity|industrialist|tv anchor|famous (actor|personality)).{0,80}(video|ad|announc).{0,80}(invest|free money|earn|platform|return|medicine)|government[- ]backed (investment )?platform|deepfake.{0,40}(invest|free money|ad)|video ad.{0,50}(free money|guaranteed return|invest)/i,
+    points: 45,
+    advice: '\u26a0\ufe0f I4C warned 27 Dec 2026: manipulated videos of public figures promise free money / government-backed investment. Ministers and celebrities do not sell investment schemes in ads. Leave the form/chat, check PIB/official sites typed by you, and never deposit to a manager who calls afterwards.',
+    collect: 'person impersonated, ad platform + link, landing domain, manager number, first deposit demanded' },
+  { key: 'ai_personalised_phishing', label: 'AI-personalised phishing (clean grammar, knows your details)',
+    re: /(based on your|your recent|your job|your subscription|as a valued).{0,80}(verify|reset|confirm).{0,40}(account|password|payment|details)|verify your (bank )?account.{0,50}(urgent|immediately|within|link|click)|reset your password.{0,50}(urgent|immediately|link|click)/i,
+    points: 40,
+    advice: '\u26a0\ufe0f CERT-In (28 Dec 2026): AI phishing now reads cleanly and mentions your name, job or a service you use — correct grammar proves nothing, and urgency itself is the warning. Do nothing inside the message; verify through a separate trusted channel (official app / saved number) and never share OTP/PIN/password.',
+    collect: 'sender, personal detail used to personalise, claimed service, link domain, urgency deadline' },
+  { key: 'fake_new_year_event', label: 'Fake New Year party pass / resort / strangers-party booking',
+    re: /(new year|new year\u2019s eve|dec 31|31st december).{0,80}(pass|ticket|party|vip|couple entry|resort|villa).{0,80}(half price|discount|upi|pay|only \d+ left|offer)|strangers'? party|singles party.{0,60}(registration|fee|life partner)|half[- ]price.{0,40}(vip|couple) (pass|entry)/i,
+    points: 35,
+    advice: '\u26a0\ufe0f Telangana/Karnataka police (Dec 2026): fake New Year VIP/couple passes, resort deals and AI-video singles/strangers parties take UPI advance, then vanish; photos shared for registration can be used for blackmail. Call the venue on its own site/Maps number and ask if the event and seller are real before paying.',
+    collect: 'seller handle/page age, venue claimed, UPI payee name, pass price vs venue price, poster/video link' },
+  { key: 'pension_life_certificate', label: 'Pension / Jeevan Pramaan life-certificate helper fraud',
+    re: /(pension|jeevan pramaan|life certificate).{0,80}(will stop|stopped|update now|otp|fee|face scan|record|apk|pay)|(life certificate|pension).{0,40}(helper|agent).{0,60}(face|voice|record|otp)|record your (face|voice).{0,50}(pension|verification|app help)/i,
+    points: 40,
+    advice: '\u26a0\ufe0f No pension office calls to say pension will stop unless you share OTP/pay a fee, and strangers offering pension/app help have recorded faces/voices for AI impersonation (Telangana, Dec 2026). Give the life certificate only at the paying bank/post office or via jeevanpramaan.gov.in typed by you; never let a stranger film your face.',
+    collect: 'caller number, claimed office/bank, PPO/Aadhaar asked, fee/OTP demanded, whether face/voice was recorded' },
   { key: 'usdt_layering', label: 'Crypto / USDT conversion layering',
     re: /usdt|binance wallet|convert.*crypto|dollar.*convert.*transfer|crypto.*wallet address/i,
     points: 15,

@@ -83,10 +83,10 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   const p = url.pathname;
   try {
-    if (p === '/api/health') return send(res, 200, { status: 'ok', app: 'netra', version: '6.4.0', mode: 'human-spy+training-loop+nb-spam+12-voices+twilio-signed-webhooks+mobile-pwa+govcheck+golden-hour-freeze+ghostpairing+boss-scam-zip+investment-trap+recovery-plan+gaming-id+voice-clone-callback+beneficiary-change+bank-in+verify-before-pay+digital-arrest-senior+merchant-collect+rbi-compensation+sebi-institutional+temple-booking+gift-parcel+prepaid-task',
+    if (p === '/api/health') return send(res, 200, { status: 'ok', app: 'netra', version: '6.5.0', mode: 'human-spy+training-loop+nb-spam+12-voices+twilio-signed-webhooks+mobile-pwa+govcheck+golden-hour-freeze+ghostpairing+boss-scam-zip+investment-trap+recovery-plan+gaming-id+voice-clone-callback+beneficiary-change+bank-in+verify-before-pay+digital-arrest-senior+merchant-collect+rbi-compensation+sebi-institutional+temple-booking+gift-parcel+prepaid-task+deepfake-celebrity+ai-phishing+new-year-event+pension-life-cert+money-restoration',
       autoEngage: autoEngageEnabled(), engine: engineStatus() });
     if (p === '/api/engine') return send(res, 200, engineStatus());
-    if (p === '/api/status') return send(res, 200, { version: '6.4.0', engine: engineStatus(),
+    if (p === '/api/status') return send(res, 200, { version: '6.5.0', engine: engineStatus(),
       connectors: connectorStatus(), telephony: telephonyStatus(),
       feed: state ? { generatedAt: state.generatedAt, feedStatus: state.feedStatus, stats: state.stats } : null });
 
