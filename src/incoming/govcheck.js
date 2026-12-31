@@ -1,5 +1,5 @@
 'use strict';
-// Netra v6.5 — official-channel verifier (30-Dec: pension/Jeevan Pramaan claim) (government / bank impersonation).
+// Netra v6.6 — official-channel verifier (31-Dec: fake PM payout + bank-incident claim; 30-Dec: pension claim) (government / bank impersonation).
 // Dec-2026 research: fake e-challan/RTO APK + look-alike Parivahan sites
 // (CERT-In Mar-2026 alert; ~Rs133cr APK-lure losses in 2026, MHA via PIB),
 // TRAI/courier digital-arrest hooks, PM-Kisan/KYC lures. Rule that citizens
@@ -25,6 +25,7 @@ const OFFICIAL = [
   { domain: 'sebi.gov.in', service: 'SEBI' },
   { domain: 'mca.gov.in', service: 'Ministry of Corporate Affairs' },
   { domain: 'jeevanpramaan.gov.in', service: 'Jeevan Pramaan (Digital Life Certificate)' },
+  { domain: 'pib.gov.in', service: 'Press Information Bureau / PIB Fact Check' },
   { domain: 'sbi.co.in', service: 'State Bank of India' },
   { domain: 'onlinesbi.sbi', service: 'SBI online banking' },
 ];
@@ -66,6 +67,14 @@ const CLAIMS = [
     re: /jeevan pramaan|life certificate|pension.{0,40}(will stop|stop|update|otp|fee)/i,
     official: 'jeevanpramaan.gov.in / pension-paying bank or post office',
     advice: 'Life certificate is given at the paying bank/post office or via jeevanpramaan.gov.in typed by you. No caller needs OTP, Aadhaar details or a fee to keep pension running, and no stranger should record your face/voice.' },
+  { key: 'fake_government_payout', label: 'PM / government cash-payout claim',
+    re: /(prime minister|pm modi|pm narendra|government).{0,80}(rs\.? ?2,?500|2500|free money|new year (gift|payout|bonus)|giving).{0,60}(claim|link|register|citizen)?/i,
+    official: 'pib.gov.in (PIB Fact Check) / *.gov.in typed by you',
+    advice: 'PIB Fact Check: no PM Rs2,500 New Year payout exists. Government benefits are never claimed through forwarded links asking bank details, OTP or a fee.' },
+  { key: 'bank_incident', label: 'Bank cyber-incident / hacked-account claim',
+    re: /(bank|axis|saraswat).{0,60}(hacked|cyber (attack|incident)|data breach)|bank security team.{0,60}(otp|safe account|affected)/i,
+    official: 'official bank app / *.bank.in site typed by you / number on your card',
+    advice: 'Banks reporting cyber incidents in Dec 2026 did not ask customers to move money or share OTP. Verify inside the official app yourself; unknown debit = card number + 1930.' },
   { key: 'rbi_mca_statement', label: 'RBI / MCA statement-or-notice attachment claim',
     re: /(rbi|reserve bank|mca|ministry of corporate affairs).{0,60}(statement|notice|zip|attachment|update)|(bank statement).{0,40}(zip|attachment|download)/i,
     official: 'rbi.org.in / mca.gov.in (typed by you)',

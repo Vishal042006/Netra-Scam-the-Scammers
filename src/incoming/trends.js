@@ -1,5 +1,11 @@
 'use strict';
-// Netra v6.5 — 2026 scam-trend detectors (v4-v6.4 + 30-Dec-2026 research).
+// Netra v6.6 — 2026 scam-trend detectors (v4-v6.5 + 31-Dec-2026 research).
+// 31-Dec add: Suryapet/Dhanbad/Telangana police (30-31 Dec 2026) 'Happy New
+// Year.apk' greeting + gift-link warnings (a greeting never needs an app);
+// PIB Fact Check via Outlook Money (Dec 2026) — no PM Rs2,500 New Year payout
+// scheme exists; late-Dec bank cyber incidents (Axis 27 Dec, Saraswat 26-27
+// Dec, Jio Payments vendor 30 Dec; Hindu 30 Dec 2026) exploited by fake
+// 'bank security team' calls asking OTP / move-to-safe-account.
 // 30-Dec add: CERT-In AI-Powered Phishing advisory (28 Dec 2026) — clean,
 // personalised AI messages using job/service/recent activity, verify via a
 // separate channel, urgency is the warning; I4C/PIB (27 Dec 2026) deepfake
@@ -162,6 +168,21 @@ const TRENDS = [
     points: 40,
     advice: '\u26a0\ufe0f No pension office calls to say pension will stop unless you share OTP/pay a fee, and strangers offering pension/app help have recorded faces/voices for AI impersonation (Telangana, Dec 2026). Give the life certificate only at the paying bank/post office or via jeevanpramaan.gov.in typed by you; never let a stranger film your face.',
     collect: 'caller number, claimed office/bank, PPO/Aadhaar asked, fee/OTP demanded, whether face/voice was recorded' },
+  { key: 'new_year_greeting_apk', label: 'New Year greeting / e-card / gift APK or link',
+    re: /(happy new year|new year greeting|new year e-?card|new year gift).{0,80}(\.apk|install|download (the )?app|tap to (see|open|claim)|link|claim your gift)|(\.apk).{0,40}(new year|greeting|e-?card)|install.{0,40}(see|view|open).{0,30}(greeting|card|wish)/i,
+    points: 45,
+    advice: '\u26a0\ufe0f Police warned 30-31 Dec 2026 (Suryapet, Dhanbad, Telangana): a real New Year wish is text/photo/video inside WhatsApp — it never needs an app. A file like "Happy New Year.apk" or a gift-claim link can steal OTPs/banking details, even if it looks like it came from a known contact (call the sender first). If installed: flight mode on, uninstall, call bank from another phone, then 1930.',
+    collect: 'file name, sender number, link domain, permissions requested, whether sender account may be hijacked' },
+  { key: 'fake_government_payout', label: 'Fake PM/government cash payout (e.g. Rs2,500 New Year claim)',
+    re: /(prime minister|pm narendra|pm modi|government).{0,80}(giving|giving away|rs\.? ?2,?500|2500 rupees|free money|new year (gift|payout|bonus)).{0,80}(claim|link|register|every (citizen|resident)|all citizens)|claim.{0,40}(rs\.? ?2,?500|2500).{0,40}(new year|government|pm)/i,
+    points: 45,
+    advice: '\u26a0\ufe0f PIB Fact Check: there is no PM Rs2,500 New Year payout for every citizen — the forwarded claim is fake. Government money never arrives through a forwarded claim link asking bank details/OTP/fee. Check PIB/official *.gov.in typed by you; report the message on Chakshu and do not forward it.',
+    collect: 'forward text, claim-link domain, details/fee asked, sender number/group' },
+  { key: 'bank_incident_impersonation', label: 'Bank cyber-incident scare call (move money / share OTP to protect)',
+    re: /(bank|axis|saraswat|jio payments).{0,60}(hacked|cyber (attack|incident|security)|data (leak|breach)|system breach).{0,100}(otp|pin|move|transfer|safe account|verify|screen)|(cyber security team|bank security).{0,80}(account (is )?(affected|compromised)|otp|move your money|safe account)|move (your )?money.{0,50}(safe account|protect).{0,50}(bank|hacked|incident)/i,
+    points: 50,
+    advice: '\u26a0\ufe0f Several banks reported cyber incidents in late Dec 2026 (Axis 27 Dec, Saraswat, Jio Payments vendor 30 Dec) — no bank/RBI has asked customers to move money or share OTP to "protect" an account. Hang up, open the official bank app yourself (or *.bank.in typed by you), check recent transactions, and call the number on your card if a debit is unknown. Then 1930.',
+    collect: 'caller number, bank named, incident detail quoted, safe-account/UPI given, OTP/screen-share asked' },
   { key: 'usdt_layering', label: 'Crypto / USDT conversion layering',
     re: /usdt|binance wallet|convert.*crypto|dollar.*convert.*transfer|crypto.*wallet address/i,
     points: 15,

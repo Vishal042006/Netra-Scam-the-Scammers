@@ -1,5 +1,7 @@
 'use strict';
-// Netra v6.5 — verify-before-pay callback protocol.
+// Netra v6.6 — verify-before-pay callback protocol.
+// Research 31 Dec 2026: New Year greeting APK police warnings (30-31 Dec);
+// PIB Fact Check fake PM Rs2,500 payout; bank cyber-incident scare calls.
 // Research 30 Dec 2026: CERT-In AI-phishing advisory 28 Dec 2026 (verify via
 // separate channel); I4C deepfake free-money ads 27 Dec 2026; fake New Year
 // passes (Telangana/Karnataka police, Dec 2026); pension-helper face/voice
@@ -131,6 +133,30 @@ const PROTOCOLS = {
       'Hang up. Pension/life certificate is never done over a caller\u2019s link, OTP or fee.',
       'Use only the paying bank/post office or jeevanpramaan.gov.in typed by you (official Jeevan Pramaan face app from Play/App Store).',
       'Do not let a stranger record your face/voice for pension or app help — short clips are used for AI impersonation.',
+    ],
+  },
+  new_year_greeting_apk: {
+    scenario: 'New Year greeting / gift that needs an app or claim link',
+    steps: [
+      'Do not install. A greeting never needs an app — police warned 30-31 Dec 2026 about files like "Happy New Year.apk".',
+      'Call the sender on their saved number and ask if they sent it; a known contact\u2019s account may be hijacked.',
+      'If already installed: flight mode on, uninstall the app, call your bank from another phone to block UPI/cards, then 1930.',
+    ],
+  },
+  fake_government_payout: {
+    scenario: 'PM/government free-money payout claim link',
+    steps: [
+      'Do not claim. PIB Fact Check: no PM Rs2,500 New Year payout scheme exists.',
+      'Check any government scheme only on *.gov.in / PIB typed by you — never a forwarded link, and never pay a fee or share OTP to receive benefits.',
+      'Report the forward on Chakshu (sancharsaathi.gov.in) and warn the group it is fake instead of forwarding it.',
+    ],
+  },
+  bank_incident_impersonation: {
+    scenario: 'Bank hacked / cyber-incident scare call',
+    steps: [
+      'Hang up. No bank or RBI officer needs OTP/PIN/screen-share, and none asks you to move money to a safe account — even during a real bank cyber incident.',
+      'Open the official bank app yourself (or the *.bank.in site typed by you), check the last 2 weeks of transactions, and confirm alerts reach your number/email.',
+      'Unknown debit? Call the number on your card, then 1930, and keep the complaint reference. Preserve the caller number for Chakshu.',
     ],
   },
   investment_withdrawal_trap: {

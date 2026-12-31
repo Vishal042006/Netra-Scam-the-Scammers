@@ -1,5 +1,6 @@
 'use strict';
-// Netra v6.5 — victim recovery plan (what to do next, in order).
+// Netra v6.6 — victim recovery plan (what to do next, in order).
+// 31-Dec add: greeting-APK isolation, fake PM payout, bank-incident scare.
 // 30-Dec add: pattern steps for deepfake-celebrity, AI-personalised phishing,
 // fake New Year event, pension life-certificate; I4C Money Restoration +
 // Grievance Redressal portals (Lok Sabha reply, 22 Dec 2026) for frozen-fund
@@ -108,6 +109,12 @@ function recoveryPlan({ text = '', hoursSinceLoss = null, amountInr = null, tran
     add('P1', 'Save seller page and pass before it disappears', 'Screenshot seller handle/page, poster, venue claimed, UPI payee name and payment reference, then call the real venue to confirm non-existence for the complaint. Do not pay a QR/link refund — receiving money never needs PIN.');
   if (keys.has('pension_life_certificate'))
     add('P0', 'Block pension-account access and warn family about impersonation', 'Call the pension-paying bank on its official number to block/reset access if OTP/details were shared. If face/voice was recorded, warn family/bank that AI impersonation calls may follow and agree a code word.');
+  if (keys.has('new_year_greeting_apk'))
+    add('P0', 'Isolate the greeting-APK phone before banking', 'Flight mode on, uninstall the greeting app (Settings > Apps), call the bank from another phone to block UPI/cards, and warn the sender/contact whose account may be hijacked. Change passwords only after removal.');
+  if (keys.has('fake_government_payout'))
+    add('P1', 'Preserve the fake payout forward', 'Screenshot the PM/government payout claim, claim-link domain and sender/group without opening the link again. PIB Fact Check says no such Rs2,500 scheme exists — give the domain/number to 1930/Chakshu and warn the group.');
+  if (keys.has('bank_incident_impersonation'))
+    add('P0', 'Check the real account in the official app', 'Do not move money on a caller\u2019s instruction. Open the official bank app yourself, list unknown debits, call the card number to dispute/block, then 1930 with caller number and any safe-account/UPI given.');
   const rbi = rbiCompensation({ amountInr, hoursSinceLoss, transactionDate });
   add('P1', 'Ask the bank about RBI liability/compensation rules', rbi.note + (rbi.within5Days ? ' You are inside the reported 5-day reporting window — file the written dispute today and keep the acknowledgement.' : ''));
   add('P1', 'File at cybercrime.gov.in',
