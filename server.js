@@ -30,6 +30,7 @@ const { freezePacket, freezePacketText, muleSignals } = require('./src/incoming/
 const { officerActions } = require('./src/incoming/actions');
 const { recoveryPlan } = require('./src/incoming/recovery');
 const { verifyBeforePay } = require('./src/incoming/verify');
+const { dailyCheck, dailyBrief, checkPhoneNumber, familyWarning } = require('./src/incoming/daily');
 const { telephonyStatus, publicBaseUrl, validateTwilioSignature, newOutboundCall, approveOutboundCall, demoStep, endOutboundCall, twiml, setState } = require('./src/call/outbound');
 
 const PORT = process.env.PORT || 4175;
@@ -83,10 +84,10 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   const p = url.pathname;
   try {
-    if (p === '/api/health') return send(res, 200, { status: 'ok', app: 'netra', version: '6.6.0', mode: 'human-spy+training-loop+nb-spam+12-voices+twilio-signed-webhooks+mobile-pwa+govcheck+golden-hour-freeze+ghostpairing+boss-scam-zip+investment-trap+recovery-plan+gaming-id+voice-clone-callback+beneficiary-change+bank-in+verify-before-pay+digital-arrest-senior+merchant-collect+rbi-compensation+sebi-institutional+temple-booking+gift-parcel+prepaid-task+deepfake-celebrity+ai-phishing+new-year-event+pension-life-cert+money-restoration+new-year-greeting-apk+fake-pm-payout+bank-incident',
+    if (p === '/api/health') return send(res, 200, { status: 'ok', app: 'netra', version: '6.7.0', mode: 'human-spy+training-loop+nb-spam+12-voices+twilio-signed-webhooks+mobile-pwa+govcheck+golden-hour-freeze+ghostpairing+boss-scam-zip+investment-trap+recovery-plan+gaming-id+voice-clone-callback+beneficiary-change+bank-in+verify-before-pay+digital-arrest-senior+merchant-collect+rbi-compensation+sebi-institutional+temple-booking+gift-parcel+prepaid-task+deepfake-celebrity+ai-phishing+new-year-event+pension-life-cert+money-restoration+new-year-greeting-apk+fake-pm-payout+bank-incident+daily-life-shield+upi-qr-check+sender-id-check+phone-series+family-warning+hardening-checklist',
       autoEngage: autoEngageEnabled(), engine: engineStatus() });
     if (p === '/api/engine') return send(res, 200, engineStatus());
-    if (p === '/api/status') return send(res, 200, { version: '6.6.0', engine: engineStatus(),
+    if (p === '/api/status') return send(res, 200, { version: '6.7.0', engine: engineStatus(),
       connectors: connectorStatus(), telephony: telephonyStatus(),
       feed: state ? { generatedAt: state.generatedAt, feedStatus: state.feedStatus, stats: state.stats } : null });
 
@@ -154,7 +155,7 @@ const server = http.createServer(async (req, res) => {
       ];
       audit('rescue-check', `verdict=${v.verdict} score=${v.score} feedListed=${feedCheck.feedListed}`);
       return send(res, 200, { ...v, shared, feedCheck, govCheck, muleSignals: muleSignals(body.text || ''), trends: detectTrends(body.text || ''),
-        domainChecks, reasons, recovery: recoveryPlan({ text: body.text || '', hoursSinceLoss: body.hoursSinceLoss ?? null, amountInr: body.amountInr ?? null }), verifyBeforePay: verifyBeforePay(body.text || ''), checkedAt: new Date().toISOString() });
+        domainChecks, reasons, recovery: recoveryPlan({ text: body.text || '', hoursSinceLoss: body.hoursSinceLoss ?? null, amountInr: body.amountInr ?? null }), verifyBeforePay: verifyBeforePay(body.text || ''), daily: { ...dailyCheck(body.text || ''), familyWarning: familyWarning({ text: body.text || '', verdict: v.verdict, score: v.score, patternLabel: (detectTrends(body.text || '')[0] || {}).label || null }) }, checkedAt: new Date().toISOString() });
     }
     if (p === '/api/triage' && req.method === 'POST') {
       const body = await readBody(req);
@@ -327,7 +328,7 @@ const server = http.createServer(async (req, res) => {
       const feedCheck = await checkText(b.text || '');
       return send(res, 200, { feedCheck, govCheck: verifyOfficialChannel(b.text || ''),
         muleSignals: muleSignals(b.text || ''), trends: detectTrends(b.text || ''),
-        recovery: recoveryPlan({ text: b.text || '', hoursSinceLoss: b.hoursSinceLoss ?? null, amountInr: b.amountInr ?? null, transactionDate: b.transactionDate ?? null }), verifyBeforePay: verifyBeforePay(b.text || '') });
+        recovery: recoveryPlan({ text: b.text || '', hoursSinceLoss: b.hoursSinceLoss ?? null, amountInr: b.amountInr ?? null, transactionDate: b.transactionDate ?? null }), verifyBeforePay: verifyBeforePay(b.text || ''), daily: dailyCheck(b.text || '') });
     }
     if (p === '/api/recovery' && req.method === 'POST') {
       const b = await readBody(req);
@@ -341,6 +342,14 @@ const server = http.createServer(async (req, res) => {
       audit('verify-before-pay', `protocols=${plan.protocols.map((x) => x.key).join(',') || 'none'}`);
       return send(res, 200, plan);
     }
+    if (p === '/api/daily' && req.method === 'POST') {
+      const b = await readBody(req);
+      const daily = dailyCheck(b.text || '');
+      if (b.phone) daily.phones = [checkPhoneNumber(b.phone), ...daily.phones];
+      audit('daily-check', `upi=${daily.upi ? daily.upi.risk : 'none'} sender=${daily.senderId ? daily.senderId.risk : 'none'}`);
+      return send(res, 200, daily);
+    }
+    if (p === '/api/daily-brief') return send(res, 200, dailyBrief(new Date(), trendCatalogue()));
     if (p === '/api/actions') {
       const c = spyCases[url.searchParams.get('case')] || cases[url.searchParams.get('case')];
       if (!c) return send(res, 404, { error: 'case not found — pass ?case=<id>' });

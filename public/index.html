@@ -78,6 +78,21 @@
       <li>Never share an OTP, PIN or password with anyone.</li>
     </ol>
   </div>
+  <div class="panel daily-panel" id="daily-shield">
+    <div class="panel-head"><div><h3>Daily Life Shield</h3><p>Everyday tools: check a UPI QR before scanning, an SMS sender, or a calling number — and protect your family phone.</p></div>
+    <span class="pill" id="hardening-score">Phone safety 0%</span></div>
+    <div id="daily-brief" aria-live="polite"><p class="muted">Loading today's prevention brief…</p></div>
+    <label for="daily-input">UPI ID, QR text, SMS header, or phone number</label>
+    <div class="row compact next-row">
+      <input id="daily-input" enterkeyhint="done" autocapitalize="off" autocomplete="off" placeholder="e.g. upi://pay?pa=name@okhdfcbank&amp;am=500  ·  VM-HDFCBK  ·  1600xxxxxx">
+      <button id="btn-daily" class="primary" type="button">Check</button>
+    </div>
+    <p class="fineprint">Tip: long-press a QR code in your payment app to copy its text, then paste it here before paying. Nothing you enter here is stored on the server.</p>
+    <div id="daily-result" aria-live="polite"></div>
+    <h4>Phone-hardening checklist</h4>
+    <p class="muted">Tick each item once it is done on your phone. Progress is saved only in this browser.</p>
+    <div id="hardening-list"></div>
+  </div>
 </section>
 
 <section id="tab-report" class="tab" aria-labelledby="report-title">

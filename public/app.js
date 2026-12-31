@@ -167,6 +167,7 @@ $('#btn-check').onclick = async () => {
   $('#verdict').innerHTML = '<div class="checking" aria-label="Checking"><span></span><span></span><span></span><p>Checking wording, threat feeds and domain records…</p></div>';
   try {
     const v = await post('/api/rescue', { text });
+    window.__netraFamilyWarning = v.daily?.familyWarning || null;
     $('#verdict').innerHTML = verdictHtml(v);
     const reportBtn = document.querySelector('[data-report-from-check]');
     if (reportBtn) reportBtn.onclick = () => {
@@ -530,3 +531,100 @@ loadStatus();
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }
+
+// ---------- Daily Life Shield (v6.7) ----------
+function dailyHtml(d) {
+  if (!d) return '';
+  const warn = (w) => `<li><b>${esc(w.level.toUpperCase())}:</b> ${esc(w.text)}</li>`;
+  let html = '';
+  if (d.upi) {
+    html += `<h4>UPI / QR check — risk ${esc(d.upi.risk)}</h4>
+      <p>${d.upi.vpa ? `Payee UPI ID: <b>${esc(d.upi.vpa)}</b>` : ''}${d.upi.handleBank ? ` (${esc(d.upi.handleBank)})` : ''}${d.upi.payeeName ? ` · Display name: <b>${esc(d.upi.payeeName)}</b>` : ''}${d.upi.amount ? ` · Amount filled in: <b>Rs ${esc(d.upi.amount)}</b>` : ''}</p>
+      <ul class="evidence-list">${d.upi.warnings.map(warn).join('')}</ul>
+      <p class="fineprint">${esc(d.upi.rule)}</p>`;
+  }
+  if (d.senderId) {
+    html += `<h4>SMS sender check — risk ${esc(d.senderId.risk)}</h4>
+      <ul class="evidence-list">${d.senderId.warnings.map(warn).join('')}</ul>`;
+  }
+  if (d.phones && d.phones.length) {
+    html += `<h4>Number check</h4><ul class="evidence-list">${d.phones.map((ph) =>
+      `<li><b>${esc(ph.input)} — ${esc(ph.label)}.</b> ${esc(ph.guidance)}</li>`).join('')}</ul>`;
+  }
+  return html;
+}
+function familyWarningHtml(d) {
+  if (!d || !d.familyWarning) return '';
+  return `<h4>Warn your family</h4>
+    <p class="muted">One ready-to-forward warning in English and Tamil. Links and numbers inside it are defanged, so forwarding cannot hurt anyone.</p>
+    <div class="row compact">
+      <button class="btn" type="button" data-copy-family="english">Copy English warning</button>
+      <button class="btn" type="button" data-copy-family="tamil">Copy Tamil warning</button>
+      <a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(d.familyWarning.english)}">Share on WhatsApp</a>
+    </div>`;
+}
+const _verdictHtmlDaily = verdictHtml;
+verdictHtml = function (v) {
+  const base = _verdictHtmlDaily(v);
+  if (!v.daily) return base;
+  const extra = dailyHtml(v.daily) + familyWarningHtml(v.daily);
+  return extra ? base.replace(/<\/article>\s*$/, extra + '</article>') : base;
+};
+document.addEventListener('click', async (e) => {
+  const btn = e.target.closest('[data-copy-family]');
+  if (!btn || !window.__netraFamilyWarning) return;
+  try {
+    await navigator.clipboard.writeText(window.__netraFamilyWarning[btn.dataset.copyFamily]);
+    toast('Family warning copied. Paste it in your family group.');
+  } catch { toast('Copy is not available in this browser.', 'error'); }
+});
+async function runDailyCheck() {
+  const value = $('#daily-input').value.trim();
+  if (!value) { toast('Enter a UPI ID, QR text, SMS header or phone number first.', 'error'); $('#daily-input').focus(); return; }
+  const btn = $('#btn-daily');
+  busy(btn, true, 'Checking…');
+  try {
+    const isPhone = /^[+\d][\d\s-]{5,}$/.test(value) && !value.includes('@');
+    const d = await post('/api/daily', isPhone ? { text: '', phone: value } : { text: value });
+    const html = dailyHtml(d);
+    $('#daily-result').innerHTML = html || '<p class="muted">Nothing recognisable found. Paste the full UPI/QR text, the SMS header (like VM-HDFCBK), or the calling number.</p>';
+    scrollToEl($('#daily-result'));
+  } catch (e) { toast(e.message, 'error'); } finally { busy(btn, false); }
+}
+$('#btn-daily').onclick = runDailyCheck;
+$('#daily-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') runDailyCheck(); });
+
+async function loadDailyBrief() {
+  try {
+    const b = await api('/api/daily-brief');
+    const scam = b.scamOfTheDay
+      ? `<p><b>Scam pattern to know today:</b> ${esc(b.scamOfTheDay.label)}</p><p>${esc(b.scamOfTheDay.advice)}</p>` : '';
+    $('#daily-brief').innerHTML = `${scam}<p class="fineprint">${esc(b.note)}</p>`;
+    renderHardening(b.checklist || []);
+  } catch { $('#daily-brief').innerHTML = '<p class="muted">Daily brief unavailable right now. The checks below still work.</p>'; }
+}
+function renderHardening(items) {
+  let done = {};
+  try { done = JSON.parse(localStorage.getItem('netra-hardening') || '{}'); } catch { done = {}; }
+  const list = $('#hardening-list');
+  list.innerHTML = items.map((item) => `
+    <label class="check-line hardening-item">
+      <input type="checkbox" data-hardening="${esc(item.key)}" ${done[item.key] ? 'checked' : ''}>
+      <span><b>${esc(item.title)}.</b> ${esc(item.steps)}</span>
+    </label>`).join('');
+  const updateScore = () => {
+    const total = items.length || 1;
+    const count = items.filter((i) => done[i.key]).length;
+    $('#hardening-score').textContent = `Phone safety ${Math.round((count / total) * 100)}% (${count}/${total})`;
+  };
+  list.querySelectorAll('[data-hardening]').forEach((box) => {
+    box.onchange = () => {
+      done[box.dataset.hardening] = box.checked;
+      try { localStorage.setItem('netra-hardening', JSON.stringify(done)); } catch { /* private mode */ }
+      updateScore();
+      if (items.every((i) => done[i.key])) toast('Phone fully hardened. Now do the same on your parents\u2019 phones.');
+    };
+  });
+  updateScore();
+}
+loadDailyBrief();

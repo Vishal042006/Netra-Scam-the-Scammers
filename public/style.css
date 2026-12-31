@@ -404,3 +404,10 @@ img,svg,pre{max-width:100%}
   button:hover,.btn:hover,.flow-card:hover,.quick-card:hover{transform:none;box-shadow:none}
   .flow-card.active{box-shadow:none}
 }
+
+/* Daily Life Shield (v6.7) */
+.daily-panel .hardening-item{align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);line-height:1.45}
+.daily-panel .hardening-item input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--accent,#1769aa)}
+.daily-panel .hardening-item:last-child{border-bottom:0}
+#daily-brief p{margin:6px 0;line-height:1.5}
+#daily-result h4{margin-top:16px}

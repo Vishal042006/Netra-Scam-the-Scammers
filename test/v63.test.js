@@ -42,6 +42,6 @@ test('v6.3 wiring: version + transactionDate passthrough', () => {
   const root = path.join(__dirname, '..');
   const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.ok(['6.3.0','6.4.0','6.5.0','6.6.0'].includes(pkg.version));
-  assert.ok((server.includes('6.3.0')||server.includes('6.4.0')||server.includes('6.5.0')||server.includes('6.6.0')) && server.includes('transactionDate'));
+  assert.ok(['6.3.0','6.4.0','6.5.0','6.6.0','6.7.0'].includes(pkg.version));
+  assert.ok((server.includes('6.3.0')||server.includes('6.4.0')||server.includes('6.5.0')||server.includes('6.6.0')||server.includes('6.7.0')) && server.includes('transactionDate'));
 });
