@@ -30,6 +30,6 @@ test('v6.6 wiring: version bumped', () => {
   const root = path.join(__dirname, '..');
   const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.equal(pkg.version, '6.7.0');
-  assert.ok(server.includes('6.7.0') && server.includes('new-year-greeting-apk'));
+  assert.equal(pkg.version, '6.8.0');
+  assert.ok((server.includes('6.7.0')||server.includes('6.8.0')) && server.includes('new-year-greeting-apk'));
 });

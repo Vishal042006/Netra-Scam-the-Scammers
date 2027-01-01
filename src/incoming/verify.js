@@ -1,5 +1,7 @@
 'use strict';
-// Netra v6.6 — verify-before-pay callback protocol.
+// Netra v6.8 — verify-before-pay callback protocol.
+// 1-Jan-2027 add: fake recovery agent, fake RBI compensation claim,
+// fake SIM-binding verification (in-app only, graded transition).
 // Research 31 Dec 2026: New Year greeting APK police warnings (30-31 Dec);
 // PIB Fact Check fake PM Rs2,500 payout; bank cyber-incident scare calls.
 // Research 30 Dec 2026: CERT-In AI-phishing advisory 28 Dec 2026 (verify via
@@ -157,6 +159,30 @@ const PROTOCOLS = {
       'Hang up. No bank or RBI officer needs OTP/PIN/screen-share, and none asks you to move money to a safe account — even during a real bank cyber incident.',
       'Open the official bank app yourself (or the *.bank.in site typed by you), check the last 2 weeks of transactions, and confirm alerts reach your number/email.',
       'Unknown debit? Call the number on your card, then 1930, and keep the complaint reference. Preserve the caller number for Chakshu.',
+    ],
+  },
+  fake_recovery_agent: {
+    scenario: 'Someone offers to recover your lost money for a fee',
+    steps: [
+      'Stop. A fee/tax/deposit to release recovered money is the second scam — whoever really holds the money can deduct a fee, so demanding payment first proves they hold nothing.',
+      'Real routes are free: 1930, cybercrime.gov.in, your bank dispute, police, RBI Ombudsman at cms.rbi.org.in. RBI has no recovery agents and holds no individual accounts.',
+      'Knowing your name/loss amount is not proof of office — victim lists are sold between gangs. Preserve the chat/number and report it on Chakshu as a new fraud.',
+    ],
+  },
+  fake_rbi_compensation_claim: {
+    scenario: 'RBI Rs25,000 compensation claim link/agent',
+    steps: [
+      'Do not use the link or pay the agent. Reported RBI compensation (from 1 Jan 2027) is decided by your own bank, not claimed from RBI directly.',
+      'Report to your bank in writing AND to 1930/cybercrime.gov.in within 5 calendar days of the fraud; keep both acknowledgements — that window protects eligibility.',
+      'If the bank rejects/delays, escalate free to the RBI Ombudsman at cms.rbi.org.in typed by you. Never share OTP/PIN to receive compensation.',
+    ],
+  },
+  sim_binding_verification: {
+    scenario: 'WhatsApp/Telegram SIM-binding re-verification message',
+    steps: [
+      'Do not tap the link or share any code. Legitimate SIM-binding prompts appear only inside the official app; existing accounts get a graded transition, not a sudden block.',
+      'Open WhatsApp/Telegram yourself, keep the registered SIM in this phone, and follow only in-app Settings > Account guidance.',
+      'Report the sender/link on Chakshu (sancharsaathi.gov.in). A code shared with anyone can hand over the account.',
     ],
   },
   investment_withdrawal_trap: {

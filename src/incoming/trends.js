@@ -1,5 +1,14 @@
 'use strict';
-// Netra v6.6 — 2026 scam-trend detectors (v4-v6.5 + 31-Dec-2026 research).
+// Netra v6.8 — scam-trend detectors (v4-v6.7 + 1-Jan-2027 research).
+// 1-Jan add: RBI revised liability/compensation live for transactions on/after
+// 1 Jan 2027 (85% capped Rs25,000, loss <=Rs50,000, report bank + 1930/portal
+// within 5 calendar days, once-in-lifetime pilot — NDTV/Business Standard
+// reporting of RBI directions) creates a fake 'compensation claim agent'
+// opening; recovery-agent second scam (caller knows the loss, demands fee/tax
+// to release frozen money — official 1930/bank/RBI Ombudsman routes are free);
+// DoT SIM-binding for WhatsApp/Telegram etc live 1 Jan 2027 with graded
+// transition for existing accounts (PIB 12 Dec 2026 via press; legitimate
+// prompt is in-app only, never an SMS/forwarded verification link/code).
 // 31-Dec add: Suryapet/Dhanbad/Telangana police (30-31 Dec 2026) 'Happy New
 // Year.apk' greeting + gift-link warnings (a greeting never needs an app);
 // PIB Fact Check via Outlook Money (Dec 2026) — no PM Rs2,500 New Year payout
@@ -183,6 +192,21 @@ const TRENDS = [
     points: 50,
     advice: '\u26a0\ufe0f Several banks reported cyber incidents in late Dec 2026 (Axis 27 Dec, Saraswat, Jio Payments vendor 30 Dec) — no bank/RBI has asked customers to move money or share OTP to "protect" an account. Hang up, open the official bank app yourself (or *.bank.in typed by you), check recent transactions, and call the number on your card if a debit is unknown. Then 1930.',
     collect: 'caller number, bank named, incident detail quoted, safe-account/UPI given, OTP/screen-share asked' },
+  { key: 'fake_recovery_agent', label: 'Fake recovery agent / cyber-cell officer (second scam after a loss)',
+    re: /(recover(y|ed)? (agent|department|team|officer)|fund recovery|money recovery (agent|service)|cyber (cell|crime) officer.{0,80}(recovered|frozen|release)|we (have )?recovered your (money|funds|amount)|your (money|amount|funds).{0,40}(recovered|frozen).{0,80}(pay|fee|charge|tax|deposit)|recover your (lost )?(money|funds).{0,80}(fee|upfront|%|processing|deposit)|release (your )?(frozen )?(money|funds).{0,60}(fee|charge|tax|pay first))/i,
+    points: 50,
+    advice: '\u26a0\ufe0f This is the second scam that follows the first. Nobody who really holds your money needs more money to release it: 1930, cybercrime.gov.in, your bank, police and the RBI Ombudsman (cms.rbi.org.in) are free, and RBI holds no individual accounts or recovery agents. Knowing your loss amount proves nothing — victim details are sold between gangs and scraped from public posts. Stop paying, preserve the chat, and report this contact on 1930/Chakshu as a new fraud.',
+    collect: 'claimed agency/officer name, how they knew the loss amount, fee/tax demanded, beneficiary UPI/account, fake court/RBI document shown' },
+  { key: 'fake_rbi_compensation_claim', label: 'Fake RBI Rs25,000 fraud-compensation claim agent/link',
+    re: /(rbi|reserve bank).{0,80}(compensation|rs\.? ?25,?000|25000|85%).{0,100}(claim (here|now|link)|apply (here|now|through)|processing fee|agent|register|pay|otp|form link)|claim your (rbi )?(fraud )?compensation.{0,60}(link|fee|agent|apply|register)|compensation of (rs\.? ?25,?000|25000).{0,80}(claim|apply|fee|link)/i,
+    points: 50,
+    advice: '\u26a0\ufe0f The RBI compensation reported from 1 Jan 2027 (85% of net loss, capped Rs25,000, gross loss up to Rs50,000, once in a lifetime) is claimed through YOUR OWN BANK after reporting to the bank and 1930/cybercrime.gov.in within 5 calendar days — there is no RBI claim link, agent or processing fee, and RBI does not contact individuals to pay compensation. File the written dispute with your bank today and keep the acknowledgement; anyone charging to file it is scamming you again.',
+    collect: 'claim-link domain, agent number/handle, fee demanded, bank details/OTP asked, fake RBI letter shown' },
+  { key: 'sim_binding_verification', label: 'Fake SIM-binding / WhatsApp re-verification link or code',
+    re: /((sim binding|sim check).{0,60}(verify|verification|link|code|otp|blocked|deactivat|will stop)|re-?verify (your )?sim|sim verification|whatsapp.{0,50}(sim|verify|verification).{0,60}(link|code|otp|will (stop|be blocked|be deactivated)|blocked)|telegram.{0,50}(sim|verify).{0,60}(link|code|otp|blocked)|verify your sim.{0,60}(link|click|code|otp)|(whatsapp|telegram|signal) will (stop|be blocked|be deactivated).{0,80}(verify|link|code|click|sim))/i,
+    points: 45,
+    advice: '\u26a0\ufe0f SIM binding is real from 1 Jan 2027, but existing WhatsApp/Telegram accounts move through a graded transition — no sudden switch-off, and the legitimate check appears only INSIDE the official app. Never verify through an SMS/forwarded link, never share the registration code/OTP, and never pay anyone to keep WhatsApp working. Keep your registered SIM in the phone; if a prompt appears, open the app yourself and follow Settings > Account guidance there.',
+    collect: 'sender number, verification-link domain, code/OTP asked, app named, deadline/block threat quoted' },
   { key: 'usdt_layering', label: 'Crypto / USDT conversion layering',
     re: /usdt|binance wallet|convert.*crypto|dollar.*convert.*transfer|crypto.*wallet address/i,
     points: 15,

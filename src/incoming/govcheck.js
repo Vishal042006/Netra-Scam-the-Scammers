@@ -1,5 +1,5 @@
 'use strict';
-// Netra v6.6 — official-channel verifier (31-Dec: fake PM payout + bank-incident claim; 30-Dec: pension claim) (government / bank impersonation).
+// Netra v6.8 — official-channel verifier (1-Jan-2027: recovery-agent, RBI compensation, SIM-binding claims; 31-Dec: fake PM payout + bank-incident).
 // Dec-2026 research: fake e-challan/RTO APK + look-alike Parivahan sites
 // (CERT-In Mar-2026 alert; ~Rs133cr APK-lure losses in 2026, MHA via PIB),
 // TRAI/courier digital-arrest hooks, PM-Kisan/KYC lures. Rule that citizens
@@ -22,6 +22,8 @@ const OFFICIAL = [
   { domain: 'incometax.gov.in', service: 'Income Tax Department' },
   { domain: 'epfindia.gov.in', service: 'EPFO' },
   { domain: 'rbi.org.in', service: 'Reserve Bank of India' },
+  { domain: 'cms.rbi.org.in', service: 'RBI Integrated Ombudsman (free complaint route)' },
+  { domain: 'cert-in.org.in', service: 'CERT-In' },
   { domain: 'sebi.gov.in', service: 'SEBI' },
   { domain: 'mca.gov.in', service: 'Ministry of Corporate Affairs' },
   { domain: 'jeevanpramaan.gov.in', service: 'Jeevan Pramaan (Digital Life Certificate)' },
@@ -75,6 +77,18 @@ const CLAIMS = [
     re: /(bank|axis|saraswat).{0,60}(hacked|cyber (attack|incident)|data breach)|bank security team.{0,60}(otp|safe account|affected)/i,
     official: 'official bank app / *.bank.in site typed by you / number on your card',
     advice: 'Banks reporting cyber incidents in Dec 2026 did not ask customers to move money or share OTP. Verify inside the official app yourself; unknown debit = card number + 1930.' },
+  { key: 'fake_recovery_agent', label: 'Recovery-agent / frozen-money release claim',
+    re: /recover(y|ed)? (agent|department|team)|fund recovery|money recovery|release (your )?(frozen )?(money|funds).{0,60}(fee|charge|tax)|cyber (cell|crime) officer.{0,80}(recovered|frozen|release)/i,
+    official: '1930 / cybercrime.gov.in / your bank / cms.rbi.org.in (all free)',
+    advice: 'No police, court, bank or RBI officer charges a fee to release recovered money, and RBI holds no individual accounts. A recovery fee demand is a second scam \u2014 report it on 1930/Chakshu.' },
+  { key: 'fake_rbi_compensation', label: 'RBI fraud-compensation claim',
+    re: /(rbi|reserve bank).{0,80}(compensation|rs\.? ?25,?000|25000|85%)|claim your (rbi )?(fraud )?compensation/i,
+    official: 'your own bank (written dispute) + 1930/cybercrime.gov.in within 5 days; cms.rbi.org.in to escalate',
+    advice: 'Reported RBI compensation from 1 Jan 2027 is decided by your own bank after timely reporting \u2014 there is no RBI claim link, agent or processing fee.' },
+  { key: 'sim_binding', label: 'SIM-binding / messaging-app re-verification claim',
+    re: /sim binding|sim check|re-?verify (your )?sim|sim verification|verify your sim/i,
+    official: 'inside the official WhatsApp/Telegram app only (Settings > Account)',
+    advice: 'SIM binding from 1 Jan 2027 uses a graded in-app transition for existing accounts. Verification links/codes sent by SMS or forward are fraud \u2014 never share the registration code.' },
   { key: 'rbi_mca_statement', label: 'RBI / MCA statement-or-notice attachment claim',
     re: /(rbi|reserve bank|mca|ministry of corporate affairs).{0,60}(statement|notice|zip|attachment|update)|(bank statement).{0,40}(zip|attachment|download)/i,
     official: 'rbi.org.in / mca.gov.in (typed by you)',

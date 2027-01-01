@@ -115,6 +115,12 @@ function recoveryPlan({ text = '', hoursSinceLoss = null, amountInr = null, tran
     add('P1', 'Preserve the fake payout forward', 'Screenshot the PM/government payout claim, claim-link domain and sender/group without opening the link again. PIB Fact Check says no such Rs2,500 scheme exists — give the domain/number to 1930/Chakshu and warn the group.');
   if (keys.has('bank_incident_impersonation'))
     add('P0', 'Check the real account in the official app', 'Do not move money on a caller\u2019s instruction. Open the official bank app yourself, list unknown debits, call the card number to dispute/block, then 1930 with caller number and any safe-account/UPI given.');
+  if (keys.has('fake_recovery_agent'))
+    add('P0', 'Cut off the recovery agent \u2014 this is a second fraud', 'Do not pay any fee/tax/percentage to release recovered money. 1930, cybercrime.gov.in, your bank and the RBI Ombudsman (cms.rbi.org.in) are free; RBI appoints no recovery agents. Preserve the agent chat/number/beneficiary and report it on 1930/Chakshu as a separate fraud, with any second payment UTRs added to the freeze request.');
+  if (keys.has('fake_rbi_compensation_claim'))
+    add('P0', 'Claim RBI compensation only through your own bank', 'Reported rules from 1 Jan 2027: 85% of net loss capped at Rs25,000 for gross losses up to Rs50,000, once in a lifetime, if reported to the bank and 1930/cybercrime.gov.in within 5 calendar days. File the written bank dispute today, keep acknowledgements, and escalate free via cms.rbi.org.in if rejected \u2014 no agent or claim link is involved.');
+  if (keys.has('sim_binding_verification'))
+    add('P0', 'Do not share the SIM/registration code', 'SIM-binding checks are in-app only with a graded transition for existing accounts. If a code was shared, check WhatsApp Settings > Linked devices, log out unknowns, enable two-step verification, and warn contacts the account may be impersonated. Report the sender on Chakshu.');
   const rbi = rbiCompensation({ amountInr, hoursSinceLoss, transactionDate });
   add('P1', 'Ask the bank about RBI liability/compensation rules', rbi.note + (rbi.within5Days ? ' You are inside the reported 5-day reporting window — file the written dispute today and keep the acknowledgement.' : ''));
   add('P1', 'File at cybercrime.gov.in',
