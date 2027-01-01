@@ -31,6 +31,8 @@ const { officerActions } = require('./src/incoming/actions');
 const { recoveryPlan } = require('./src/incoming/recovery');
 const { verifyBeforePay } = require('./src/incoming/verify');
 const { dailyCheck, dailyBrief, checkPhoneNumber, familyWarning } = require('./src/incoming/daily');
+const { moneyGuard } = require('./src/incoming/moneyguard');
+const { evidencePacket } = require('./src/incoming/evidencevault');
 const { telephonyStatus, publicBaseUrl, validateTwilioSignature, newOutboundCall, approveOutboundCall, demoStep, endOutboundCall, twiml, setState } = require('./src/call/outbound');
 
 const PORT = process.env.PORT || 4175;
@@ -84,10 +86,10 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   const p = url.pathname;
   try {
-    if (p === '/api/health') return send(res, 200, { status: 'ok', app: 'netra', version: '6.8.0', mode: 'human-spy+training-loop+nb-spam+12-voices+twilio-signed-webhooks+mobile-pwa+govcheck+golden-hour-freeze+ghostpairing+boss-scam-zip+investment-trap+recovery-plan+gaming-id+voice-clone-callback+beneficiary-change+bank-in+verify-before-pay+digital-arrest-senior+merchant-collect+rbi-compensation+sebi-institutional+temple-booking+gift-parcel+prepaid-task+deepfake-celebrity+ai-phishing+new-year-event+pension-life-cert+money-restoration+new-year-greeting-apk+fake-pm-payout+bank-incident+daily-life-shield+upi-qr-check+sender-id-check+phone-series+family-warning+hardening-checklist+fake-recovery-agent+rbi-compensation-claim+sim-binding-check',
+    if (p === '/api/health') return send(res, 200, { status: 'ok', app: 'netra', version: '7.0.0', mode: 'human-spy+training-loop+nb-spam+12-voices+twilio-signed-webhooks+mobile-pwa+govcheck+golden-hour-freeze+ghostpairing+boss-scam-zip+investment-trap+recovery-plan+gaming-id+voice-clone-callback+beneficiary-change+bank-in+verify-before-pay+digital-arrest-senior+merchant-collect+rbi-compensation+sebi-institutional+temple-booking+gift-parcel+prepaid-task+deepfake-celebrity+ai-phishing+new-year-event+pension-life-cert+money-restoration+new-year-greeting-apk+fake-pm-payout+bank-incident+daily-life-shield+upi-qr-check+sender-id-check+phone-series+family-warning+hardening-checklist+fake-recovery-agent+rbi-compensation-claim+sim-binding-check+money-guard+evidence-vault+live-proof',
       autoEngage: autoEngageEnabled(), engine: engineStatus() });
     if (p === '/api/engine') return send(res, 200, engineStatus());
-    if (p === '/api/status') return send(res, 200, { version: '6.8.0', engine: engineStatus(),
+    if (p === '/api/status') return send(res, 200, { version: '7.0.0', engine: engineStatus(),
       connectors: connectorStatus(), telephony: telephonyStatus(),
       feed: state ? { generatedAt: state.generatedAt, feedStatus: state.feedStatus, stats: state.stats } : null });
 
@@ -155,7 +157,7 @@ const server = http.createServer(async (req, res) => {
       ];
       audit('rescue-check', `verdict=${v.verdict} score=${v.score} feedListed=${feedCheck.feedListed}`);
       return send(res, 200, { ...v, shared, feedCheck, govCheck, muleSignals: muleSignals(body.text || ''), trends: detectTrends(body.text || ''),
-        domainChecks, reasons, recovery: recoveryPlan({ text: body.text || '', hoursSinceLoss: body.hoursSinceLoss ?? null, amountInr: body.amountInr ?? null }), verifyBeforePay: verifyBeforePay(body.text || ''), daily: { ...dailyCheck(body.text || ''), familyWarning: familyWarning({ text: body.text || '', verdict: v.verdict, score: v.score, patternLabel: (detectTrends(body.text || '')[0] || {}).label || null }) }, checkedAt: new Date().toISOString() });
+        domainChecks, reasons, recovery: recoveryPlan({ text: body.text || '', hoursSinceLoss: body.hoursSinceLoss ?? null, amountInr: body.amountInr ?? null }), verifyBeforePay: verifyBeforePay(body.text || ''), moneyGuard: moneyGuard({ text: body.text || '', amountInr: body.amountInr ?? null, usualAmountInr: body.usualAmountInr ?? null, firstTimePayee: !!body.firstTimePayee, method: body.method }), daily: { ...dailyCheck(body.text || ''), familyWarning: familyWarning({ text: body.text || '', verdict: v.verdict, score: v.score, patternLabel: (detectTrends(body.text || '')[0] || {}).label || null }) }, checkedAt: new Date().toISOString() });
     }
     if (p === '/api/triage' && req.method === 'POST') {
       const body = await readBody(req);
@@ -328,7 +330,7 @@ const server = http.createServer(async (req, res) => {
       const feedCheck = await checkText(b.text || '');
       return send(res, 200, { feedCheck, govCheck: verifyOfficialChannel(b.text || ''),
         muleSignals: muleSignals(b.text || ''), trends: detectTrends(b.text || ''),
-        recovery: recoveryPlan({ text: b.text || '', hoursSinceLoss: b.hoursSinceLoss ?? null, amountInr: b.amountInr ?? null, transactionDate: b.transactionDate ?? null }), verifyBeforePay: verifyBeforePay(b.text || ''), daily: dailyCheck(b.text || '') });
+        recovery: recoveryPlan({ text: b.text || '', hoursSinceLoss: b.hoursSinceLoss ?? null, amountInr: b.amountInr ?? null, transactionDate: b.transactionDate ?? null }), verifyBeforePay: verifyBeforePay(b.text || ''), moneyGuard: moneyGuard({ text: b.text || '', amountInr: b.amountInr ?? null, usualAmountInr: b.usualAmountInr ?? null, firstTimePayee: !!b.firstTimePayee, method: b.method }), daily: dailyCheck(b.text || '') });
     }
     if (p === '/api/recovery' && req.method === 'POST') {
       const b = await readBody(req);
@@ -350,6 +352,30 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, daily);
     }
     if (p === '/api/daily-brief') return send(res, 200, dailyBrief(new Date(), trendCatalogue()));
+    // v7.0 FirstCheq Money track: explainable pre-payment decision +
+    // complaint-ready evidence packet + honest live-proof impact counts.
+    if (p === '/api/money-guard' && req.method === 'POST') {
+      const b = await readBody(req);
+      const g = moneyGuard(b);
+      audit('money-guard', `score=${g.score} decision=${g.decision}`);
+      return send(res, 200, g);
+    }
+    if (p === '/api/evidence-vault' && req.method === 'POST') {
+      const b = await readBody(req);
+      if (!String(b.text || '').trim()) return send(res, 400, { error: 'Paste the suspicious message first' });
+      const packet = evidencePacket(b);
+      audit('evidence-vault', `pattern=${packet.pattern} sha256=${packet.sha256.slice(0, 12)}`);
+      return send(res, 200, packet);
+    }
+    if (p === '/api/impact') return send(res, 200, {
+      version: '7.0.0', track: 'FirstCheq Build with AI — Money',
+      scamPatterns: trendCatalogue().length,
+      casesThisSession: allCases().length,
+      feedIndicatorsLoaded: state?.records?.length ?? 0,
+      feedGeneratedAt: state?.generatedAt ?? null,
+      engine: engineStatus(), connectors: connectorStatus(),
+      note: 'Live counts from this server only. No invented users, losses prevented, or traction.',
+    });
     if (p === '/api/actions') {
       const c = spyCases[url.searchParams.get('case')] || cases[url.searchParams.get('case')];
       if (!c) return send(res, 404, { error: 'case not found — pass ?case=<id>' });

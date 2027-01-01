@@ -411,3 +411,4 @@ img,svg,pre{max-width:100%}
 .daily-panel .hardening-item:last-child{border-bottom:0}
 #daily-brief p{margin:6px 0;line-height:1.5}
 #daily-result h4{margin-top:16px}
+#mg-amount,#mg-usual{flex:1 1 160px}

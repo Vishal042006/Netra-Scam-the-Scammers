@@ -93,6 +93,24 @@
     <p class="muted">Tick each item once it is done on your phone. Progress is saved only in this browser.</p>
     <div id="hardening-list"></div>
   </div>
+  <div class="panel" id="money-guard-panel">
+    <div class="panel-head"><div><h3>Money Guard — before you pay</h3><p>The 60 seconds before a payment decide most losses. Enter the amount and Netra shows an explainable STOP / PAUSE / PROCEED decision — every point is shown, no black box.</p></div>
+    <span class="pill">Money track</span></div>
+    <div class="row compact next-row">
+      <input id="mg-amount" type="number" inputmode="numeric" min="1" placeholder="Amount you are about to pay (Rs)">
+      <input id="mg-usual" type="number" inputmode="numeric" min="1" placeholder="Your usual payment (Rs)">
+      <select id="mg-method" aria-label="Payment method"><option value="upi">UPI</option><option value="imps">IMPS</option><option value="neft">NEFT</option><option value="rtgs">RTGS</option><option value="card">Card</option><option value="wallet">Wallet</option><option value="crypto">Crypto / USDT</option></select>
+    </div>
+    <label class="check-line"><input type="checkbox" id="mg-first"> This is a first-time payee</label>
+    <p class="fineprint">Uses the suspicious message in the box above plus these amounts. Nothing is paid and nobody is contacted.</p>
+    <div class="row compact">
+      <button id="btn-money-guard" class="primary" type="button">Should I pay?</button>
+      <button id="btn-evidence" class="btn" type="button">Build evidence packet</button>
+      <button id="btn-proof" class="btn" type="button">Run live proof</button>
+    </div>
+    <div id="mg-result" aria-live="polite"></div>
+    <div id="proof-result" aria-live="polite"></div>
+  </div>
 </section>
 
 <section id="tab-report" class="tab" aria-labelledby="report-title">

@@ -628,3 +628,80 @@ function renderHardening(items) {
   updateScore();
 }
 loadDailyBrief();
+
+// ---------- v7.0 Money Guard + Evidence Vault + Live Proof ----------
+function mgHtml(g) {
+  const cls = g.score >= 55 ? 'crit' : g.score >= 30 ? 'high' : 'low';
+  const factors = g.factors.map((f) => `<li><b>+${f.points} ${esc(f.label)}.</b> ${esc(f.detail)}</li>`).join('');
+  const checks = g.checks.map((c) => `<li>${esc(c)}</li>`).join('');
+  return `<article class="verdict suspicious"><div class="row compact"><span class="pill ${cls}">${esc(g.decision)}</span>
+    <b>Risk ${g.score}/100</b>${g.amountRatio ? `<span class="muted">${g.amountRatio}x your usual amount</span>` : ''}
+    <span class="muted">${esc(g.method)} — reversal: ${esc(g.reversibility)}</span></div>
+    <h4>Why — every point explained</h4><ul class="reasons">${factors}</ul>
+    <p><b>Safer path:</b> ${esc(g.safeAlternative)}</p>
+    <h4>30-second checks</h4><ol class="steps">${checks}</ol>
+    <p class="fineprint">${esc(g.note)}</p></article>`;
+}
+$('#btn-money-guard').onclick = async () => {
+  const btn = $('#btn-money-guard'); busy(btn, true, 'Deciding…');
+  try {
+    const g = await post('/api/money-guard', {
+      text: $('#public-text').value, amountInr: Number($('#mg-amount').value) || null,
+      usualAmountInr: Number($('#mg-usual').value) || null,
+      firstTimePayee: $('#mg-first').checked, method: $('#mg-method').value,
+    });
+    $('#mg-result').innerHTML = mgHtml(g); scrollToEl($('#mg-result'));
+  } catch (e) { toast(e.message, 'error'); } finally { busy(btn, false); }
+};
+$('#btn-evidence').onclick = async () => {
+  const text = $('#public-text').value.trim();
+  if (!text) { toast('Paste the suspicious message above first.', 'error'); $('#public-text').focus(); return; }
+  const btn = $('#btn-evidence'); busy(btn, true, 'Building packet…');
+  try {
+    const p = await post('/api/evidence-vault', { text, amountInr: Number($('#mg-amount').value) || null });
+    window.__netraPacket = p;
+    $('#mg-result').innerHTML = `<article class="verdict suspicious"><h4>Evidence packet ready</h4>
+      <p><b>${esc(p.pattern)}</b> — ${esc(p.goldenHour)}</p>
+      <p class="fineprint">SHA-256 ${esc(p.sha256)}</p>
+      <h4>Call 1930 — say this</h4><p>${esc(p.drafts.call1930Script)}</p>
+      <div class="row compact"><button class="btn" type="button" data-copy-packet="bankDispute">Copy bank dispute</button>
+      <button class="btn" type="button" data-copy-packet="ncrpComplaint">Copy cybercrime.gov.in complaint</button>
+      <button class="btn" type="button" data-download-packet>Download packet</button></div>
+      <ol class="steps">${p.checklist.map((c) => `<li>${esc(c)}</li>`).join('')}</ol>
+      <p class="fineprint">${esc(p.note)}</p></article>`;
+    scrollToEl($('#mg-result'));
+  } catch (e) { toast(e.message, 'error'); } finally { busy(btn, false); }
+};
+document.addEventListener('click', async (e) => {
+  const copy = e.target.closest('[data-copy-packet]');
+  if (copy && window.__netraPacket) {
+    try { await navigator.clipboard.writeText(window.__netraPacket.drafts[copy.dataset.copyPacket]); toast('Copied. Paste it where it is needed.'); }
+    catch { toast('Copy is not available in this browser.', 'error'); }
+  }
+  if (e.target.closest('[data-download-packet]') && window.__netraPacket) {
+    const blob = new Blob([JSON.stringify(window.__netraPacket, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = 'netra-evidence-packet.json'; a.click(); URL.revokeObjectURL(a.href);
+  }
+});
+$('#btn-proof').onclick = async () => {
+  const btn = $('#btn-proof'); busy(btn, true, 'Running live checks…');
+  const cases = [
+    { label: 'Test case: refund collect trap', text: 'Your refund of Rs 4,999 is ready. Approve the collect request and enter PIN to receive it immediately.', amountInr: 4999, usualAmountInr: 500, firstTimePayee: true },
+    { label: 'Test case: recovery-agent second scam', text: 'Your frozen money can be released. Pay the processing fee now and do not tell your bank.', amountInr: 15000, usualAmountInr: 1000, firstTimePayee: true },
+    { label: 'Test case: normal small payment', text: 'Lunch money for today, thanks!', amountInr: 200, usualAmountInr: 500, firstTimePayee: false },
+  ];
+  try {
+    const impact = await api('/api/impact');
+    const rows = [];
+    for (const s of cases) {
+      const t0 = performance.now();
+      const g = await post('/api/money-guard', s);
+      rows.push(`<li><b>${esc(s.label)}:</b> ${esc(g.decision)} — risk ${g.score}/100 in ${Math.round(performance.now() - t0)} ms</li>`);
+    }
+    $('#proof-result').innerHTML = `<article class="verdict suspicious"><h4>Live proof — real engine, labelled test cases</h4>
+      <p>${impact.scamPatterns} scam patterns tracked · version ${esc(impact.version)} · ${esc(impact.track)}</p>
+      <ul class="reasons">${rows.join('')}</ul><p class="fineprint">${esc(impact.note)}</p></article>`;
+    scrollToEl($('#proof-result'));
+  } catch (e) { toast(e.message, 'error'); } finally { busy(btn, false); }
+};
