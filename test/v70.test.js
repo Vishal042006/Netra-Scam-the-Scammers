@@ -44,7 +44,7 @@ test('v7 evidence vault: packet with drafts, defanged link, hash, golden hour', 
 test('v7 wiring: version, endpoints, UI panel', () => {
   const root = path.join(__dirname, '..');
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-  assert.equal(pkg.version, '7.0.0');
+  assert.ok(['7.0.0','7.1.0'].includes(pkg.version));
   const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
   for (const r of ['/api/money-guard', '/api/evidence-vault', '/api/impact']) assert.ok(server.includes(r), r);
   const html = fs.readFileSync(path.join(root, 'public/index.html'), 'utf8');

@@ -121,6 +121,12 @@ function recoveryPlan({ text = '', hoursSinceLoss = null, amountInr = null, tran
     add('P0', 'Claim RBI compensation only through your own bank', 'Reported rules from 1 Jan 2027: 85% of net loss capped at Rs25,000 for gross losses up to Rs50,000, once in a lifetime, if reported to the bank and 1930/cybercrime.gov.in within 5 calendar days. File the written bank dispute today, keep acknowledgements, and escalate free via cms.rbi.org.in if rejected \u2014 no agent or claim link is involved.');
   if (keys.has('sim_binding_verification'))
     add('P0', 'Do not share the SIM/registration code', 'SIM-binding checks are in-app only with a graded transition for existing accounts. If a code was shared, check WhatsApp Settings > Linked devices, log out unknowns, enable two-step verification, and warn contacts the account may be impersonated. Report the sender on Chakshu.');
+  if (keys.has('ussd_call_forwarding'))
+    add('P0', 'Cancel call forwarding right now', 'Dial ##002# to erase all call forwarding, then check with *#21#. Bank verification and WhatsApp/Telegram authentication calls may have been landing on the fraudster\u2019s phone (I4C / TN Police advisory). Change banking/messaging passwords, check linked devices, and list every unknown debit for the 1930 complaint.');
+  if (keys.has('sim_box_recruitment'))
+    add('P0', 'Stop the SIMs/accounts before police trace them to you', 'Do not activate more SIMs or move the device. Note every SIM/account handed over, check sancharsaathi.gov.in for connections in your name and request disconnection of unknown ones, and disclose the recruiter chat/commission offer to police — TN Cyber Crime Wing treats SIM-box operators as part of the digital-arrest network.');
+  if (keys.has('fake_housing_allotment'))
+    add('P1', 'Preserve the allotment promise and every payment', 'Save the agent\u2019s number, fake allotment letter/receipts and each UTR/cash receipt. Verify your real status at the housing board office, then give the agent details to 1930/local police — Chennai CCB\u2019s 30 Dec 2026 case shows these agents collect from many families at once, so other victims\u2019 complaints strengthen the freeze.');
   const rbi = rbiCompensation({ amountInr, hoursSinceLoss, transactionDate });
   add('P1', 'Ask the bank about RBI liability/compensation rules', rbi.note + (rbi.within5Days ? ' You are inside the reported 5-day reporting window — file the written dispute today and keep the acknowledgement.' : ''));
   add('P1', 'File at cybercrime.gov.in',

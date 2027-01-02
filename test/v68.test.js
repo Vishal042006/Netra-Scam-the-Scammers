@@ -45,7 +45,7 @@ test('v6.8 recovery + govcheck wiring', () => {
 
 test('v6.8 wiring: version bumped', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
-  assert.ok(['6.8.0','7.0.0'].includes(pkg.version));
+  assert.ok(['6.8.0','7.0.0','7.1.0'].includes(pkg.version));
   const server = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
   assert.match(server, /fake-recovery-agent\+rbi-compensation-claim\+sim-binding-check/);
 });

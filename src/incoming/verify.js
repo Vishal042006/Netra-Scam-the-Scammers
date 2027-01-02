@@ -185,6 +185,30 @@ const PROTOCOLS = {
       'Report the sender/link on Chakshu (sancharsaathi.gov.in). A code shared with anyone can hand over the account.',
     ],
   },
+  ussd_call_forwarding: {
+    scenario: 'Delivery agent asks you to dial a code to confirm a parcel',
+    steps: [
+      'Do not dial anything. No courier needs a USSD code from you — codes beginning *21*/*61*/*67* switch on call forwarding to the number inside the code (I4C / TN Police Cyber Crime Wing advisory).',
+      'If a parcel is genuinely expected, check tracking inside the courier app/site you open yourself, or call the courier on its official number.',
+      'Already dialled it? Dial ##002# to cancel all forwarding, verify with *#21#, then change banking and WhatsApp/Telegram passwords and watch for unknown debits. Money moved = 1930 immediately.',
+    ],
+  },
+  sim_box_recruitment: {
+    scenario: 'Commission offered for SIMs, accounts or keeping a SIM box/device',
+    steps: [
+      'Refuse. TN Cyber Crime Wing dismantled 44 SIM boxes routing digital-arrest calls and warns against commission for accounts, SIM boxes or transporting gadgets — the SIM/account holder is who police trace first.',
+      'Do not hand over SIMs, ID copies or OTPs for "bulk activation", and do not keep an unknown box/device plugged in at home.',
+      'Check SIMs issued in your name on sancharsaathi.gov.in and report the recruiter number on Chakshu; preserve the chat and commission offer as evidence.',
+    ],
+  },
+  fake_housing_allotment: {
+    scenario: 'Government housing allotment promised by an agent for advance payment',
+    steps: [
+      'Do not pay the agent. Chennai CCB case (30 Dec 2026): about 100 people allegedly lost over Rs3.21 crore on promised Slum Clearance Board allotments.',
+      'Verify at the housing board office itself or on a *.gov.in site typed by you: is there an open application, is your name on a waitlist, what is the official payment route?',
+      'Pay only against an official challan/receipt in the board\u2019s name — never cash/UPI to a personal account, and never for a "quota" confirmation.',
+    ],
+  },
   investment_withdrawal_trap: {
     scenario: 'Investment / trading withdrawal demand',
     steps: [

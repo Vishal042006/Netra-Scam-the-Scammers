@@ -82,8 +82,8 @@ test('v6.7 wiring: version, routes, UI panel', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   const html = fs.readFileSync(path.join(root, 'public/index.html'), 'utf8');
   const app = fs.readFileSync(path.join(root, 'public/app.js'), 'utf8');
-  assert.ok(['6.8.0','7.0.0'].includes(pkg.version));
-  assert.ok((server.includes('6.8.0')||server.includes('7.0.0')) && server.includes('/api/daily') && server.includes('/api/daily-brief'));
+  assert.ok(['6.8.0','7.0.0','7.1.0'].includes(pkg.version));
+  assert.ok((server.includes('6.8.0')||(server.includes('7.0.0')||server.includes('7.1.0'))) && server.includes('/api/daily') && server.includes('/api/daily-brief'));
   assert.ok(html.includes('Daily Life Shield') && html.includes('hardening-list'));
   assert.ok(app.includes('loadDailyBrief') && app.includes('data-copy-family'));
 });

@@ -86,10 +86,10 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   const p = url.pathname;
   try {
-    if (p === '/api/health') return send(res, 200, { status: 'ok', app: 'netra', version: '7.0.0', mode: 'human-spy+training-loop+nb-spam+12-voices+twilio-signed-webhooks+mobile-pwa+govcheck+golden-hour-freeze+ghostpairing+boss-scam-zip+investment-trap+recovery-plan+gaming-id+voice-clone-callback+beneficiary-change+bank-in+verify-before-pay+digital-arrest-senior+merchant-collect+rbi-compensation+sebi-institutional+temple-booking+gift-parcel+prepaid-task+deepfake-celebrity+ai-phishing+new-year-event+pension-life-cert+money-restoration+new-year-greeting-apk+fake-pm-payout+bank-incident+daily-life-shield+upi-qr-check+sender-id-check+phone-series+family-warning+hardening-checklist+fake-recovery-agent+rbi-compensation-claim+sim-binding-check+money-guard+evidence-vault+live-proof',
+    if (p === '/api/health') return send(res, 200, { status: 'ok', app: 'netra', version: '7.1.0', mode: 'human-spy+training-loop+nb-spam+12-voices+twilio-signed-webhooks+mobile-pwa+govcheck+golden-hour-freeze+ghostpairing+boss-scam-zip+investment-trap+recovery-plan+gaming-id+voice-clone-callback+beneficiary-change+bank-in+verify-before-pay+digital-arrest-senior+merchant-collect+rbi-compensation+sebi-institutional+temple-booking+gift-parcel+prepaid-task+deepfake-celebrity+ai-phishing+new-year-event+pension-life-cert+money-restoration+new-year-greeting-apk+fake-pm-payout+bank-incident+daily-life-shield+upi-qr-check+sender-id-check+phone-series+family-warning+hardening-checklist+fake-recovery-agent+rbi-compensation-claim+sim-binding-check+money-guard+evidence-vault+live-proof+ussd-call-forwarding+sim-box-recruitment+fake-housing-allotment',
       autoEngage: autoEngageEnabled(), engine: engineStatus() });
     if (p === '/api/engine') return send(res, 200, engineStatus());
-    if (p === '/api/status') return send(res, 200, { version: '7.0.0', engine: engineStatus(),
+    if (p === '/api/status') return send(res, 200, { version: '7.1.0', engine: engineStatus(),
       connectors: connectorStatus(), telephony: telephonyStatus(),
       feed: state ? { generatedAt: state.generatedAt, feedStatus: state.feedStatus, stats: state.stats } : null });
 
@@ -368,7 +368,7 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, packet);
     }
     if (p === '/api/impact') return send(res, 200, {
-      version: '7.0.0', track: 'FirstCheq Build with AI — Money',
+      version: '7.1.0', track: 'FirstCheq Build with AI — Money',
       scamPatterns: trendCatalogue().length,
       casesThisSession: allCases().length,
       feedIndicatorsLoaded: state?.records?.length ?? 0,
